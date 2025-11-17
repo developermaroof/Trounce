@@ -30,11 +30,35 @@ const formSchema = z.object({
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
 interface StripePaymentFormProps {
   agencyId: string;
   amount: number;
   paymentPlanId: string;
 }
+
+/* ------------------------------------------------------------------ */
+/* ✔ SAFE COLOR EXTRACTOR - Filters out OKLCH, LAB, LCH, etc.         */
+/* ------------------------------------------------------------------ */
+const safeColor = (variable: string, fallback: string) => {
+  if (typeof window === "undefined") return fallback;
+
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(variable)
+    .trim();
+
+  // Stripe only accepts HEX, RGB, HSL
+  if (
+    value.startsWith("oklch") ||
+    value.startsWith("oklab") ||
+    value.startsWith("lch") ||
+    value.startsWith("lab")
+  ) {
+    return fallback;
+  }
+
+  return value || fallback;
+};
 
 export const StripePaymentForm = ({
   agencyId,
@@ -49,6 +73,7 @@ export const StripePaymentForm = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const router = useRouter();
+  const stripePaymentExecutionMutation = UseStripePaymentExecution();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -60,8 +85,9 @@ export const StripePaymentForm = ({
     },
   });
 
-  const stripePaymentExecutionMutation = UseStripePaymentExecution();
-
+  /* ------------------------------------------------------------------ */
+  /* 🎯 FORM SUBMIT HANDLER                                              */
+  /* ------------------------------------------------------------------ */
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     setCardError("");
@@ -92,7 +118,6 @@ export const StripePaymentForm = ({
         },
       },
     });
-    console.log(paymentMethod);
 
     if (error) {
       setCardError(error.message || "Card error");
@@ -101,30 +126,49 @@ export const StripePaymentForm = ({
     }
 
     const payload = {
-      agencyId: agencyId,
+      agencyId,
       token: {
         ...values,
       },
-      paymentMethodId: paymentMethod.id,
-      amount: amount,
-      paymentPlanId: paymentPlanId,
+      paymentMethodId: paymentMethod!.id,
+      amount,
+      paymentPlanId,
       paymentPlan: "Diamond",
       paymentType: "Monthly/yearly",
     };
 
     stripePaymentExecutionMutation.mutate(payload, {
-      onSuccess: (data) => {
-        console.log(data);
+      onSuccess: () => {
         setSuccessMessage("Payment successful!");
         setCardError("");
         router.replace("/dashboard");
       },
-      onError: (error: unknown) => {
-        console.log(error);
+      onError: () => {
+        setCardError("Payment failed. Try again.");
       },
     });
 
     setIsSubmitting(false);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* 🎨 SAFE COLORS FOR STRIPE STYLING                                   */
+  /* ------------------------------------------------------------------ */
+
+  const stripeStyles = {
+    base: {
+      fontSize: "16px",
+      color: safeColor("--foreground", "#000000"),
+      iconColor: safeColor("--foreground", "#000000"),
+      backgroundColor: safeColor("--card", "#ffffff"),
+      "::placeholder": {
+        color: safeColor("--muted-foreground", "#888888"),
+      },
+    },
+    invalid: {
+      color: "#ff4d4f",
+      iconColor: "#ff4d4f",
+    },
   };
 
   return (
@@ -136,8 +180,11 @@ export const StripePaymentForm = ({
           <Card className="shadow-xl">
             <form
               onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-6  p-6 rounded-xl   w-full max-w-xl"
+              className="space-y-6 p-6 rounded-xl w-full max-w-xl"
             >
+              {/* ---------------------------------------------------------- */}
+              {/* USER FIELDS                                                */}
+              {/* ---------------------------------------------------------- */}
               <div className="space-y-4">
                 <FormField
                   control={form.control}
@@ -152,6 +199,7 @@ export const StripePaymentForm = ({
                     </FormItem>
                   )}
                 />
+
                 <FormField
                   control={form.control}
                   name="email"
@@ -169,6 +217,7 @@ export const StripePaymentForm = ({
                     </FormItem>
                   )}
                 />
+
                 <FormField
                   control={form.control}
                   name="address"
@@ -182,6 +231,7 @@ export const StripePaymentForm = ({
                     </FormItem>
                   )}
                 />
+
                 <FormField
                   control={form.control}
                   name="country"
@@ -197,6 +247,9 @@ export const StripePaymentForm = ({
                 />
               </div>
 
+              {/* ---------------------------------------------------------- */}
+              {/* CARD ELEMENT                                               */}
+              {/* ---------------------------------------------------------- */}
               <div className="mt-4">
                 <label className="block text-sm font-medium mb-2 text-foreground">
                   Card Information
@@ -204,44 +257,25 @@ export const StripePaymentForm = ({
                 <div className="p-3 border border-border rounded-md bg-card">
                   <CardElement
                     options={{
-                      style: {
-                        base: {
-                          fontSize: "16px",
-                          color: getComputedStyle(document.documentElement)
-                            .getPropertyValue("--foreground")
-                            .trim(),
-                          iconColor: getComputedStyle(document.documentElement)
-                            .getPropertyValue("--foreground")
-                            .trim(),
-                          backgroundColor: getComputedStyle(
-                            document.documentElement
-                          )
-                            .getPropertyValue("--card")
-                            .trim(),
-                          "::placeholder": {
-                            color: getComputedStyle(document.documentElement)
-                              .getPropertyValue("--muted-foreground")
-                              .trim(),
-                          },
-                        },
-                        invalid: {
-                          color: "#ff4d4f",
-                          iconColor: "#ff4d4f",
-                        },
-                      },
+                      style: stripeStyles,
                     }}
                   />
                 </div>
               </div>
 
+              {/* ---------------------------------------------------------- */}
+              {/* ERRORS / STATUS                                            */}
+              {/* ---------------------------------------------------------- */}
               {cardError && <p className="text-sm text-red-500">{cardError}</p>}
               {successMessage && (
                 <p className="text-sm text-green-500">{successMessage}</p>
               )}
 
+              {/* ---------------------------------------------------------- */}
+              {/* SUBMIT BUTTON                                              */}
+              {/* ---------------------------------------------------------- */}
               <Button type="submit" disabled={isSubmitting} className="w-full">
-                {/* {isSubmitting ? "Processing..." : `Pay $${amount}.00`} */}
-                Pay
+                {isSubmitting ? "Processing..." : `Pay $${amount}.00`}
               </Button>
             </form>
           </Card>
