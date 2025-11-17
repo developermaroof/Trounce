@@ -21,7 +21,7 @@ const Pricing = () => {
   if (isLoading) return <AuthLoading />;
 
   return (
-    <section className="py-32 px-4">
+    <section id="pricing" className="py-32 px-4">
       <div className="container mx-auto">
         <div className=" flex  flex-col gap-6">
           <h2 className="text-pretty text-4xl font-bold lg:text-6xl">

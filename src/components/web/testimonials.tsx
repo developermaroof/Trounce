@@ -4,7 +4,7 @@ import Image from "next/image";
 
 const Testimonials = () => {
   return (
-    <section className="py-16 px-4">
+    <section id="testimonials" className="py-16 px-4">
       <div className="container mx-auto">
         <h1 className="text-pretty text-4xl font-bold lg:text-6xl mb-4">
           Testimonials

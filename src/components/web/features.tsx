@@ -24,7 +24,7 @@ const Features = ({
   feature4,
 }: FeaturesProps) => {
   return (
-    <section className="py-16 px-4">
+    <section id="features" className="py-16 px-4">
       <div className="container mx-auto">
         <div className="mb-24 flex flex-col items-center gap-6">
           <h1 className="text-center text-3xl font-semibold lg:max-w-3xl lg:text-5xl">

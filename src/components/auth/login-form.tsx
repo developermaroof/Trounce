@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -148,7 +147,6 @@ export function LoginForm({
                 <FormControl>
                   <Input placeholder="me@example.com" type="email" {...field} />
                 </FormControl>
-                <FormDescription>Enter your registered email.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -167,7 +165,6 @@ export function LoginForm({
                     {...field}
                   />
                 </FormControl>
-                <FormDescription>Enter your account password.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}

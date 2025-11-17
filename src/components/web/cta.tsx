@@ -26,7 +26,7 @@ const Cta = ({
   items = defaultItems,
 }: Cta4Props) => {
   return (
-    <section className="py-16 px-4">
+    <section id="contact" className="py-16 px-4">
       <div className="container mx-auto">
         <div className="flex justify-center">
           <div className="max-w-5xl">

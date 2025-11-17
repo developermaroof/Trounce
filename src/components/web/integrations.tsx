@@ -1,61 +1,71 @@
-import Image from "next/image";
 import React from "react";
 import { Button } from "../ui/button";
-import placeholder from "@/assets/placeholder.svg";
+import { Facebook, Instagram, Twitter, Linkedin, Youtube, MessageCircle, ShoppingCart, Mail } from "lucide-react";
+import Image from "next/image";
+import facebookIcon from "@/assets/facebook.svg";
+import instagramIcon from "@/assets/instagram.svg";
+import twitterIcon from "@/assets/twitter.svg";
+import linkedinIcon from "@/assets/linkedin.svg";
+import pinterestIcon from "@/assets/pinterest.svg";
 
 const DATA = [
   {
     id: 1,
-    icon: placeholder,
-    title: "Google Sheets",
+    icon: facebookIcon,
+    iconComponent: <Facebook className="h-5 w-5" />,
+    title: "Facebook",
     description:
-      "Easily sync your data with Google Sheets for seamless automation.",
+      "Schedule and publish posts to your Facebook pages and groups automatically.",
   },
   {
     id: 2,
-    icon: placeholder,
-    title: "Slack",
+    icon: instagramIcon,
+    iconComponent: <Instagram className="h-5 w-5" />,
+    title: "Instagram",
     description:
-      "Receive updates and notifications directly in your Slack channels.",
+      "Share photos and stories to Instagram with automatic scheduling.",
   },
   {
     id: 3,
-    icon: placeholder,
-    title: "Sketch",
+    icon: twitterIcon,
+    iconComponent: <Twitter className="h-5 w-5" />,
+    title: "Twitter / X",
     description:
-      "Import your designs from Sketch and streamline your design process",
+      "Tweet and manage your X (formerly Twitter) presence effortlessly.",
   },
   {
     id: 4,
-    icon: placeholder,
-    title: "Gatsby",
-    description: "Build blazing-fast websites with Gatsby integration.",
+    icon: linkedinIcon,
+    iconComponent: <Linkedin className="h-5 w-5" />,
+    title: "LinkedIn",
+    description: "Post professional content and engage with your network.",
   },
   {
     id: 5,
-    icon: placeholder,
-    title: "Shopify",
+    icon: pinterestIcon,
+    iconComponent: <MessageCircle className="h-5 w-5" />,
+    title: "Pinterest",
     description:
-      "Sync your Shopify store data and streamline order management.",
+      "Pin images and ideas to your Pinterest boards automatically.",
   },
   {
     id: 6,
-    icon: placeholder,
-    title: "Github",
+    iconComponent: <Youtube className="h-5 w-5" />,
+    title: "YouTube",
     description:
-      "Automate your workflows and track changes with Github integration.",
+      "Schedule video uploads and manage your YouTube channel content.",
   },
   {
     id: 7,
-    icon: placeholder,
-    title: "Figma",
-    description: "Sync your Figma designs and streamline your design process.",
+    iconComponent: <ShoppingCart className="h-5 w-5" />,
+    title: "Shopify",
+    description: "Sync your Shopify store and create product posts automatically.",
   },
   {
     id: 8,
-    icon: placeholder,
-    title: "Dropbox",
-    description: "Sync your Dropbox files and streamline your file management.",
+    iconComponent: <Mail className="h-5 w-5" />,
+    title: "Email Marketing",
+    description: "Integrate with email platforms for comprehensive campaigns.",
   },
 ];
 
@@ -70,23 +80,27 @@ const Integration = ({
   data = DATA,
 }: IntegrationProps) => {
   return (
-    <section className="py-16 px-4">
+    <section id="integrations" className="py-16 px-4">
       <div className="container mx-auto">
         <h1 className="mb-8 text-left text-3xl font-semibold">{title}</h1>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {data.map(({ id, icon, title, description }) => (
+          {data.map(({ id, icon, iconComponent, title, description }) => (
             <div
               key={id}
               className="flex min-h-[140px] flex-col items-start rounded-xl border bg-background p-6 shadow-sm transition hover:shadow-md"
             >
               <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-md bg-muted">
-                <Image
-                  src={icon}
-                  alt={title}
-                  width={32}
-                  height={32}
-                  className="h-8 w-8 object-contain"
-                />
+                {icon ? (
+                  <Image
+                    src={icon}
+                    alt={title}
+                    width={32}
+                    height={32}
+                    className="h-6 w-6 object-contain"
+                  />
+                ) : (
+                  iconComponent
+                )}
               </div>
               <div className="mb-1 text-base font-medium">{title}</div>
               <div className="text-xs leading-snug text-muted-foreground">

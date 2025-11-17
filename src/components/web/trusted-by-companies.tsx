@@ -1,5 +1,4 @@
 "use client";
-import placeholder from "@/assets/placeholder.svg";
 import AutoScroll from "embla-carousel-auto-scroll";
 
 import {
@@ -7,96 +6,74 @@ import {
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
-import Image from "next/image";
 
-interface Logo {
+interface Company {
   id: string;
-  description: string;
-  image: string;
-  className?: string;
+  name: string;
 }
 
 interface TrustedByCompaniesProps {
   heading?: string;
-  logos?: Logo[];
+  companies?: Company[];
   className?: string;
 }
 
 const TrustedByCompanies = ({
-  logos = [
+  companies = [
     {
-      id: "logo-1",
-      description: "Logo 1",
-      image: placeholder,
-      className: "h-7 w-auto",
+      id: "company-1",
+      name: "TechCorp",
     },
     {
-      id: "logo-2",
-      description: "Logo 2",
-      image: placeholder,
-      className: "h-7 w-auto",
+      id: "company-2",
+      name: "DigitalFlow",
     },
     {
-      id: "logo-3",
-      description: "Logo 3",
-      image: placeholder,
-      className: "h-7 w-auto",
+      id: "company-3",
+      name: "BrandBoost",
     },
     {
-      id: "logo-4",
-      description: "Logo 4",
-      image: placeholder,
-      className: "h-7 w-auto",
+      id: "company-4",
+      name: "SocialHub",
     },
     {
-      id: "logo-5",
-      description: "Logo 5",
-      image: placeholder,
-      className: "h-7 w-auto",
+      id: "company-5",
+      name: "MediaWorks",
     },
     {
-      id: "logo-6",
-      description: "Logo 6",
-      image: placeholder,
-      className: "h-7 w-auto",
+      id: "company-6",
+      name: "CreativeMinds",
     },
     {
-      id: "logo-7",
-      description: "Logo 7",
-      image: placeholder,
-      className: "h-7 w-auto",
+      id: "company-7",
+      name: "GrowthPro",
     },
     {
-      id: "logo-8",
-      description: "Logo 8",
-      image: placeholder,
-      className: "h-7 w-auto",
+      id: "company-8",
+      name: "EngageNow",
     },
   ],
 }: TrustedByCompaniesProps) => {
   return (
     <section className="py-8 overflow-x-hidden">
       <div className="pt-10 md:pt-16 lg:pt-20">
+        <p className="text-center text-sm text-muted-foreground mb-8">
+          Trusted by leading companies worldwide
+        </p>
         <div className="relative mx-auto flex items-center justify-center lg:container">
           <Carousel
             opts={{ loop: true }}
-            plugins={[AutoScroll({ playOnInit: true })]}
+            plugins={[AutoScroll({ playOnInit: true, speed: 1 })]}
           >
             <CarouselContent className="ml-0">
-              {logos.map((logo) => (
+              {companies.map((company) => (
                 <CarouselItem
-                  key={logo.id}
-                  className="flex basis-1/4 justify-center pl-0 sm:basis-1/5 md:basis-1/5 lg:basis-1/6"
+                  key={company.id}
+                  className="flex basis-1/3 justify-center pl-0 sm:basis-1/4 md:basis-1/5 lg:basis-1/6"
                 >
                   <div className="mx-10 flex shrink-0 items-center justify-center">
-                    <div>
-                      <Image
-                        width={100}
-                        height={100}
-                        src={logo.image}
-                        alt={logo.description}
-                        className={logo.className}
-                      />
+                    <div className="text-xl font-bold text-muted-foreground/60 hover:text-muted-foreground transition-colors">
+                      {company.name}
                     </div>
                   </div>
                 </CarouselItem>

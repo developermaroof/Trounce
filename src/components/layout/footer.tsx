@@ -34,28 +34,28 @@ const defaultSections = [
   {
     title: "Product",
     links: [
-      { name: "Overview", href: "#" },
-      { name: "Pricing", href: "#" },
-      { name: "Marketplace", href: "#" },
-      { name: "Features", href: "#" },
+      { name: "Features", href: "/" },
+      { name: "Pricing", href: "/pricing" },
+      { name: "Scheduling", href: "/scheduling" },
+      { name: "AI Copywriting", href: "/copywriting" },
     ],
   },
   {
-    title: "Company",
+    title: "Solutions",
     links: [
-      { name: "About", href: "#" },
-      { name: "Team", href: "#" },
-      { name: "Blog", href: "#" },
-      { name: "Careers", href: "#" },
+      { name: "Ecommerce", href: "/ecommerce" },
+      { name: "Professionals", href: "/professionals" },
+      { name: "Automation", href: "/automation" },
+      { name: "API", href: "/api" },
     ],
   },
   {
     title: "Resources",
     links: [
-      { name: "Help", href: "#" },
-      { name: "Sales", href: "#" },
-      { name: "Advertise", href: "#" },
-      { name: "Privacy", href: "#" },
+      { name: "Help Center", href: "/help-center" },
+      { name: "Contact", href: "/contact" },
+      { name: "Privacy Policy", href: "/privacy" },
+      { name: "Terms of Service", href: "/terms" },
     ],
   },
 ];
@@ -75,15 +75,15 @@ const defaultLegalLinks = [
 
 const Footer = ({
   logo = {
-    url: "https://www.frontend.com",
+    url: "/",
     src: placeholder,
-    alt: "logo",
-    title: "Frontend.com",
+    alt: "Trounce Logo",
+    title: "Trounce",
   },
   sections = defaultSections,
-  description = "A collection of components for your startup business or side project.",
+  description = "AI-powered social media management platform. Schedule posts, generate content, and manage all your social channels in one place.",
 
-  copyright = "© 2024 Frontend.com. All rights reserved.",
+  copyright = "© 2024 Trounce. All rights reserved.",
   legalLinks = defaultLegalLinks,
 }: FooterProps) => {
   return (

@@ -13,6 +13,16 @@ const nextConfig: NextConfig = {
         hostname: "media.licdn.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "deifkwefumgah.cloudfront.net",
+        pathname: "/**",
+      },
     ],
   },
 };

@@ -1,7 +1,6 @@
 import { LoginForm } from "@/components/auth/login-form";
 import { GalleryVerticalEnd } from "lucide-react";
 import Image from "next/image";
-import placeholder from "@/assets/placeholder.svg";
 import Link from "next/link";
 
 export default function LoginPage() {
@@ -13,7 +12,7 @@ export default function LoginPage() {
             <div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
               <GalleryVerticalEnd className="size-4" />
             </div>
-            Frontend
+            Trounce
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-center">
@@ -24,8 +23,8 @@ export default function LoginPage() {
       </div>
       <div className="bg-muted relative hidden lg:block">
         <Image
-          src={placeholder}
-          alt="Image"
+          src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&h=1200&fit=crop&q=80"
+          alt="Social media marketing"
           fill
           className="object-cover dark:brightness-[0.2] dark:grayscale"
         />

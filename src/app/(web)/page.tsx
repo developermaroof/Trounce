@@ -4,7 +4,6 @@ import HeroSplit from "@/components/web/hero-split";
 import Integration from "@/components/web/integrations";
 import Timeline from "@/components/web/timeline";
 import TrustedByCompanies from "@/components/web/trusted-by-companies";
-import placeholder from "@/assets/placeholder.svg";
 import {
   BarChart,
   Database,
@@ -17,7 +16,6 @@ import Stats from "@/components/web/stats";
 import Testimonials from "@/components/web/testimonials";
 import Faqs from "@/components/web/faqs";
 import FeaturesTwo from "@/components/web/features-two";
-import { Loading } from "@/components/shared/loading";
 
 const heroContent = {
   title: "AI meets Social Media",
@@ -30,27 +28,27 @@ const heroContent = {
     {
       title: "Insights",
       icon: <SquareKanban />,
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop&q=80",
     },
     {
       title: "Metrics",
       icon: <BarChart />,
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop&q=80",
     },
     {
       title: "Trends",
       icon: <PieChart />,
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1543286386-713bdd548da4?w=1200&h=800&fit=crop&q=80",
     },
     {
       title: "Sources",
       icon: <Database />,
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=800&fit=crop&q=80",
     },
     {
       title: "Models",
       icon: <Layers />,
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=1200&h=800&fit=crop&q=80",
     },
   ],
 };
@@ -63,25 +61,25 @@ const featuresContent = {
     title: "AI Writing",
     description:
       "Our AI assistant helps you generate marketing text for social media posts or blogs in 26 languages.",
-    image: placeholder,
+    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=600&fit=crop&q=80",
   },
   feature2: {
     title: "Automation",
     description:
       "Plan, schedule and approve content at optimal times. Even for years upfront.",
-    image: placeholder,
+    image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&h=600&fit=crop&q=80",
   },
   feature3: {
     title: "Scheduling",
     description:
       "Instant recommendations on performance or reach with automated reporting.",
-    image: placeholder,
+    image: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=800&h=600&fit=crop&q=80",
   },
   feature4: {
     title: "Analytics",
     description:
       "Ensuring fast loading times and smooth performance through optimized code and assets.",
-    image: placeholder,
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop&q=80",
   },
 };
 
@@ -101,24 +99,24 @@ const timelineContent = {
   },
   features: [
     {
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=600&h=400&fit=crop&q=80",
       title: "Dedicated Support",
       description:
         "Expanded operations to 5 new countries, reaching millions of new users.",
     },
     {
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=600&h=400&fit=crop&q=80",
       title: "Series B Funding",
       description:
         "Secured $50M in Series B funding to accelerate product development.",
     },
     {
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400&fit=crop&q=80",
       title: "Product Launch",
       description: "Successfully launched our flagship product to market.",
     },
     {
-      image: placeholder,
+      image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=400&fit=crop&q=80",
       title: "Company Founded",
       description: "Started with a vision to revolutionize the industry.",
     },
@@ -132,15 +130,15 @@ const heroContent1 = {
   buttons: {
     primary: {
       text: "Start Free",
-      url: "/start",
+      url: "/signup",
     },
     secondary: {
       text: "See Examples",
-      url: "/examples",
+      url: "#features",
     },
   },
   image: {
-    src: placeholder,
+    src: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&h=700&fit=crop&q=80",
     alt: "Ecommerce integration preview",
   },
   reverse: false,
@@ -153,15 +151,15 @@ const heroContent2 = {
   buttons: {
     primary: {
       text: "Try AI Tools",
-      url: "/tools",
+      url: "/signup",
     },
     secondary: {
       text: "See How It Works",
-      url: "/how-it-works",
+      url: "#features",
     },
   },
   image: {
-    src: placeholder,
+    src: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1000&h=700&fit=crop&q=80",
     alt: "AI caption generator UI",
   },
   reverse: true,
@@ -174,15 +172,15 @@ const heroContent3 = {
   buttons: {
     primary: {
       text: "Start Scheduling",
-      url: "/schedule",
+      url: "/signup",
     },
     secondary: {
       text: "For Agencies",
-      url: "/agencies",
+      url: "#pricing",
     },
   },
   image: {
-    src: placeholder,
+    src: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=1000&h=700&fit=crop&q=80",
     alt: "Social media calendar interface",
   },
   reverse: false,
@@ -251,9 +249,8 @@ function Home() {
         items={faqItems}
       />
       <Testimonials />
-      <Cta />
       <FeaturesTwo />
-      <Loading />
+      <Cta />
     </>
   );
 }

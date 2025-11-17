@@ -49,12 +49,9 @@ const Navbar = ({ features, resources }: NavbarProps) => {
     <section className="py-4">
       <div className="lg:container px-4 mx-auto">
         <nav className="flex items-center justify-between">
-          <Link
-            href="https://www.frontend.com"
-            className="flex items-center gap-2"
-          >
+          <Link href="/" className="flex items-center gap-2">
             <span className="text-lg font-semibold tracking-tighter">
-              Frontend.com
+              Trounce
             </span>
           </Link>
 
@@ -85,7 +82,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <NavigationMenuLink
-                  href="#"
+                  href="/pricing"
                   className={navigationMenuTriggerStyle()}
                 >
                   Pricing
@@ -93,7 +90,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <NavigationMenuLink
-                  href="#"
+                  href="/#integrations"
                   className={navigationMenuTriggerStyle()}
                 >
                   Integrations
@@ -101,10 +98,10 @@ const Navbar = ({ features, resources }: NavbarProps) => {
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <NavigationMenuLink
-                  href="#"
+                  href="/#testimonials"
                   className={navigationMenuTriggerStyle()}
                 >
-                  Get Paid!
+                  Testimonials
                 </NavigationMenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>
@@ -135,10 +132,12 @@ const Navbar = ({ features, resources }: NavbarProps) => {
 
           <div className="hidden items-center gap-4 lg:flex">
             <ModeToggle />
-            <Button variant="outline">
-              <Link href={"/login"}>Sign in</Link>
+            <Button variant="outline" asChild>
+              <Link href="/login">Sign in</Link>
             </Button>
-            <Button>Start for free</Button>
+            <Button asChild>
+              <Link href="/signup">Start for free</Link>
+            </Button>
           </div>
 
           <Sheet>
@@ -153,12 +152,9 @@ const Navbar = ({ features, resources }: NavbarProps) => {
             <SheetContent side="top" className="max-h-screen overflow-auto">
               <SheetHeader>
                 <SheetTitle>
-                  <Link
-                    href="https://www.frontend.com"
-                    className="flex items-center gap-2"
-                  >
+                  <Link href="/" className="flex items-center gap-2">
                     <span className="text-lg font-semibold tracking-tighter">
-                      Frontend.com
+                      Trounce
                     </span>
                   </Link>
                 </SheetTitle>
@@ -194,20 +190,24 @@ const Navbar = ({ features, resources }: NavbarProps) => {
                 </Accordion>
 
                 <div className="flex flex-col gap-6">
-                  <Link href="#" className="font-medium">
-                    Templates
+                  <Link href="/#integrations" className="font-medium">
+                    Integrations
                   </Link>
-                  <Link href="#" className="font-medium">
-                    Blog
+                  <Link href="/#testimonials" className="font-medium">
+                    Testimonials
                   </Link>
-                  <Link href="#" className="font-medium">
-                    Pricing
+                  <Link href="/#faqs" className="font-medium">
+                    FAQs
                   </Link>
                 </div>
 
                 <div className="mt-6 flex flex-col gap-4">
-                  <Button variant="outline">Sign in</Button>
-                  <Button>Start for free</Button>
+                  <Button variant="outline" asChild>
+                    <Link href="/login">Sign in</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link href="/signup">Start for free</Link>
+                  </Button>
                 </div>
               </div>
             </SheetContent>
