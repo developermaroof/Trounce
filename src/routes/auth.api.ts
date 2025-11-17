@@ -1,0 +1,107 @@
+import instance from "@/lib/axios";
+
+export interface RegisterTempUserData {
+  token: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+  agencyName: string;
+  workspaceName: string;
+  streetAddress: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  [key: string]: unknown;
+}
+
+interface SignUpData {
+  email: string;
+  browserName?: string;
+  browserVersion?: string;
+  osName?: string;
+  osVersion?: string;
+  deviceType?: string;
+  userAgent?: string;
+  screenResolution?: string;
+  timezone?: string;
+  language?: string;
+  platform?: string;
+  [key: string]: unknown;
+}
+
+interface LoginData {
+  email: string;
+  password: string;
+  browserName?: string;
+  browserVersion?: string;
+  osName?: string;
+  osVersion?: string;
+  deviceType?: string;
+  userAgent?: string;
+  screenResolution?: string;
+  timezone?: string;
+  language?: string;
+  platform?: string;
+  [key: string]: unknown;
+}
+
+interface GoogleLoginData {
+  token: string;
+  [key: string]: unknown;
+}
+
+interface FacebookLoginData {
+  token: string;
+  [key: string]: unknown;
+}
+
+export interface UpdateUserData {
+  name?: string;
+  email?: string;
+  [key: string]: unknown;
+}
+
+export interface UpdatePasswordData {
+  password: string;
+  [key: string]: unknown;
+}
+
+export const registerTempUser = (data: RegisterTempUserData) =>
+  instance.post(`/tempuser/temptoken`, data);
+
+export const tempUserSignUp = (data: SignUpData) =>
+  instance.post(`/tempuser/signup`, data);
+
+export const signUp = (data: SignUpData) =>
+  instance.post("/users/signUpEmail", data);
+
+export const login = (data: LoginData) => instance.post("/users/login", data);
+
+export const googleLogin = (data: GoogleLoginData) =>
+  instance.post("/users/google-login", data);
+
+export const facebookLogin = (data: FacebookLoginData) =>
+  instance.post("/users/facebook-login", data);
+
+export const updateUser = (userId: string, data: UpdateUserData) =>
+  instance.put(`/users/updateUser/${userId}`, data);
+
+export const updatePassword = (userId: string, data: UpdatePasswordData) =>
+  instance.put(`/users/updatePassword/${userId}`, data);
+
+export const getUserDetails = (token: string) =>
+  instance.get(`/users/details-by-token`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const getAllUserDetails = () => instance.get("/users/getAllUserDetails");
+
+export const getAllWorkspaceByUserId = (userId: string) =>
+  instance.get(`/users/getallworkspacebyuserid?userId=${userId}`);
+
+export const getUserDetailsByToken = (token: string) =>
+  instance.post(`/users/details-by-token`, { token });
+
+export const logoutUser = (token: string) =>
+  instance.post(`/users/logoutUser`, { token });
