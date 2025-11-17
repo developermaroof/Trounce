@@ -1,10 +1,11 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
 export interface UserData {
   fullName: string;
   userType: string;
   userID: string;
-  userId: string; 
+  userId: string;
   agencyId: string;
   agencyName: string;
   email: string;
@@ -52,24 +53,37 @@ interface UserAuthStoreData {
   clearAuth: () => void;
 }
 
-export const useUserAuthStore = create<UserAuthStoreData>((set) => ({
-  user: null,
-  plan: null,
-  selectedPlan: null,
-
-  setUser: (data: UserData | null) => {
-    set({ user: data });
-  },
-
-  setSelectedPlanInfo: (plan: PlanData, selectedPlan: SelectedPlanData) => {
-    set({ plan, selectedPlan });
-  },
-
-  clearAuth: () => {
-    set({
+export const useUserAuthStore = create<UserAuthStoreData>()(
+  persist(
+    (set) => ({
       user: null,
       plan: null,
       selectedPlan: null,
-    });
-  },
-}));
+
+      setUser: (data: UserData | null) => {
+        set({ user: data });
+      },
+
+      setSelectedPlanInfo: (plan: PlanData, selectedPlan: SelectedPlanData) => {
+        // Save to localStorage automatically via persist middleware
+        set({ plan, selectedPlan });
+      },
+
+      clearAuth: () => {
+        set({
+          user: null,
+          plan: null,
+          selectedPlan: null,
+        });
+      },
+    }),
+    {
+      name: "user-auth-storage", // localStorage key
+      partialize: (state) => ({
+        user: state.user,
+        plan: state.plan,
+        selectedPlan: state.selectedPlan,
+      }),
+    }
+  )
+);

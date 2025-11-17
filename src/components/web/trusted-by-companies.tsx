@@ -60,10 +60,11 @@ const TrustedByCompanies = ({
         <p className="text-center text-sm text-muted-foreground mb-8">
           Trusted by leading companies worldwide
         </p>
-        <div className="relative mx-auto flex items-center justify-center lg:container">
+        <div className="relative mx-auto flex items-center justify-center lg:container overflow-hidden">
           <Carousel
             opts={{ loop: true }}
             plugins={[AutoScroll({ playOnInit: true, speed: 1 })]}
+            className="w-full"
           >
             <CarouselContent className="ml-0">
               {companies.map((company) => (
@@ -80,8 +81,10 @@ const TrustedByCompanies = ({
               ))}
             </CarouselContent>
           </Carousel>
-          <div className="absolute inset-y-0 left-0 w-12 bg-linear-to-r from-background to-transparent"></div>
-          <div className="absolute inset-y-0 right-0 w-12 bg-linear-to-l from-background to-transparent"></div>
+          {/* Left fade overlay */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-24 md:w-32 lg:w-40 bg-gradient-to-r from-background via-background/80 to-transparent z-10"></div>
+          {/* Right fade overlay */}
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-24 md:w-32 lg:w-40 bg-gradient-to-l from-background via-background/80 to-transparent z-10"></div>
         </div>
       </div>
     </section>

@@ -83,7 +83,7 @@ const Footer = ({
   sections = defaultSections,
   description = "AI-powered social media management platform. Schedule posts, generate content, and manage all your social channels in one place.",
 
-  copyright = "© 2024 Trounce. All rights reserved.",
+  copyright = "© 2025 Trounce. All rights reserved.",
   legalLinks = defaultLegalLinks,
 }: FooterProps) => {
   return (

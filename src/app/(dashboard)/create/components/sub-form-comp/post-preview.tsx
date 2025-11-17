@@ -176,7 +176,7 @@ const TwitterPreview: React.FC = () => {
         </div>
       )}
       <div className="flex justify-between text-xs text-muted-foreground pt-2 border-t">
-        <span>10:30 AM · Mar 15, 2024</span>
+        <span>10:30 AM · Mar 15, 2025</span>
         <span>🌐</span>
       </div>
     </div>
