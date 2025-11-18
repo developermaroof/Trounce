@@ -23,8 +23,8 @@ export default function LoginPage() {
       </div>
       <div className="bg-muted relative hidden lg:block">
         <Image
-          src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&h=1200&fit=crop&q=80"
-          alt="Social media marketing"
+          src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8bG9naW4lMjBwYWdlfGVufDB8fDB8fHww"
+          alt="login page"
           fill
           className="object-cover dark:brightness-[0.2] dark:grayscale"
         />

@@ -27,26 +27,10 @@ import { NavUser } from "./nav-user";
 import { useAuth } from "@/hooks/use-auth";
 import { useAgencyStore } from "@/app/(dashboard)/settings/store/use-agency-store";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
+import { WorkspaceDialog } from "@/components/dashboard/workspace-dialog";
 import { useEffect } from "react";
 
 const data = {
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
   navMain: [
     {
       title: "Dashboard",
@@ -114,17 +98,20 @@ export function DashboardSidebar({
         };
 
   return (
-    <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
-      </SidebarHeader>
-      <SidebarContent>
-        <NavMain items={data.navMain} />
-      </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={userData} />
-      </SidebarFooter>
-      <SidebarRail />
-    </Sidebar>
+    <>
+      <Sidebar collapsible="icon" {...props}>
+        <SidebarHeader>
+          <TeamSwitcher />
+        </SidebarHeader>
+        <SidebarContent>
+          <NavMain items={data.navMain} />
+        </SidebarContent>
+        <SidebarFooter>
+          <NavUser user={userData} />
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
+      <WorkspaceDialog />
+    </>
   );
 }

@@ -7,6 +7,7 @@ import { CalendarDay, CalendarProps } from "./types/index";
 import { cn } from "@/lib/utils";
 import { useCalendarStore } from "@/app/(dashboard)/calendar/store/use-calender-store";
 import { useUserAuthStore } from "@/store/use-auth-user-store";
+import { useCreateSheetStore } from "@/app/(dashboard)/create/store/use-create-post-store";
 import {
   useCalendarPosts,
   getPostsForDate,
@@ -17,6 +18,7 @@ import { Post } from "@/routes/posts.api";
 const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
   const { selectedDate } = useCalendarStore();
   const user = useUserAuthStore((state) => state.user);
+  const { setOpenCreatePostSheet } = useCreateSheetStore();
   const [selectedPost, setSelectedPost] = React.useState<Post | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
 
@@ -81,6 +83,7 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
 
   const handleAddEvent = (day: CalendarDay, e: React.MouseEvent) => {
     e.stopPropagation();
+    setOpenCreatePostSheet(true);
     onAddEvent?.(day.fullDate);
   };
 
@@ -93,6 +96,11 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setSelectedPost(null);
+  };
+
+  const handleOpenCreatePost = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setOpenCreatePostSheet(true);
   };
 
   const gridLayout = useMemo(() => {
@@ -182,7 +190,10 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
         )}
 
         {(!day.posts || day.posts.length === 0) && (
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-card/95 border border-border rounded-sm m-0.5 p-2 backdrop-blur-sm">
+          <div 
+            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-card/95 border border-border rounded-sm m-0.5 p-2 backdrop-blur-sm cursor-pointer"
+            onClick={handleOpenCreatePost}
+          >
             <div className="flex justify-between items-start mb-2">
               <span className="text-xs font-medium text-destructive">
                 {day.date}{" "}
@@ -216,7 +227,7 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
                 </div>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2 pointer-events-none">
                 <div className="mb-2">
                   <Skeleton className="h-6 w-6 rounded-full bg-neutral-500" />
                 </div>
@@ -229,8 +240,8 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
 
                 <Skeleton className="h-6 w-full bg-neutral-500 mb-2" />
 
-                <div className="absolute bottom-2 left-2 right-2">
-                  <div className="flex items-center space-x-1.5 p-1.5 rounded bg-muted/40 border border-border/50">
+                <div className="absolute bottom-2 left-2 right-2 pointer-events-auto">
+                  <div className="flex items-center space-x-1.5 p-1.5 rounded bg-muted/40 border border-border/50 hover:bg-muted/60 transition-colors">
                     <Plus className="h-2.5 w-2.5 text-muted-foreground" />
                     <span className="text-xs text-muted-foreground">
                       New post

@@ -8,7 +8,6 @@ import {
   ResizableHandle,
 } from "@/components/ui/resizable";
 import Image from "next/image";
-import Placeholderimg from "@/assets/placeholder.svg";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal, Search, Check, Calendar } from "lucide-react";
@@ -357,15 +356,15 @@ export default function CreatePostsPage() {
           className="rounded-lg border bg-background p-4 gap-4"
         >
           <ResizablePanel defaultSize={40} minSize={20} maxSize={60}>
-            <Card className="h-full">
-              <CardContent className="p-4 flex items-center justify-center h-full">
+            <Card className="h-full overflow-hidden">
+              <CardContent className="p-0 flex items-center justify-center h-full relative">
                 <Image
-                  src={Placeholderimg}
-                  alt="Post Preview"
-                  className="rounded-md max-w-full h-auto"
-                  width={300}
-                  height={400}
+                  src="https://images.unsplash.com/photo-1683721003111-070bcc053d8b?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGNyZWF0ZXBvc3QlMjBzb2NpYWwlMjBtZWRpYXxlbnwwfHwwfHx8MA%3D%3D"
+                  alt="Social Media Content Creation"
+                  className="rounded-md object-cover"
+                  fill
                   priority
+                  sizes="(max-width: 768px) 100vw, 40vw"
                 />
               </CardContent>
             </Card>

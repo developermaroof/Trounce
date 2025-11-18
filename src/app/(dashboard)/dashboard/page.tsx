@@ -18,7 +18,10 @@ import {
   Activity,
   UserCheck,
 } from "lucide-react";
+import Link from "next/link";
 import { useUserAuthStore } from "@/store/use-auth-user-store";
+import { useWorkspaceStore } from "@/store/use-workspace-store";
+import { useCreateSheetStore } from "@/app/(dashboard)/create/store/use-create-post-store";
 import {
   useAgencyWorkspaces,
   useAgencyUsers,
@@ -31,6 +34,8 @@ import {
 
 export default function Home() {
   const user = useUserAuthStore((state) => state.user);
+  const { setWorkspaceDialogOpen } = useWorkspaceStore();
+  const { setOpenCreatePostSheet } = useCreateSheetStore();
   const agencyId = user?.agencyId || "";
   const token = user?.token || "";
   const workspaceId = user?.workspaceId || "";
@@ -145,11 +150,13 @@ export default function Home() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
-            <Calendar className="h-4 w-4 mr-2" />
-            View Calendar
-          </Button>
-          <Button size="sm">
+          <Link href="/calendar">
+            <Button variant="outline" size="sm">
+              <Calendar className="h-4 w-4 mr-2" />
+              View Calendar
+            </Button>
+          </Link>
+          <Button size="sm" onClick={() => setOpenCreatePostSheet(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Create Post
           </Button>
@@ -318,14 +325,16 @@ export default function Home() {
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" onClick={() => setWorkspaceDialogOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
               Add Workspace
             </Button>
-            <Button variant="secondary" size="sm">
-              <Users className="mr-2 h-4 w-4" />
-              Invite Team
-            </Button>
+            <Link href="/team">
+              <Button variant="secondary" size="sm">
+                <Users className="mr-2 h-4 w-4" />
+                Invite Team
+              </Button>
+            </Link>
           </div>
         </CardContent>
       </Card>

@@ -23,8 +23,8 @@ export default function SignupPage() {
       </div>
       <div className="bg-muted relative hidden lg:block">
         <Image
-          src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&h=1200&fit=crop&q=80"
-          alt="Team collaboration"
+          src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8c2lnbnVwfGVufDB8fDB8fHww"
+          alt="signup page"
           fill
           className="object-cover dark:brightness-[0.2] dark:grayscale"
         />
