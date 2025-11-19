@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint"
   },
-  "engines":{
+  "engines": {
     "node": "22.18.0"
   },
   "dependencies": {
@@ -41,6 +41,7 @@
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.12",
     "lucide-react": "^0.525.0",
+    "motion": "^12.23.24",
     "next": "15.3.5",
     "next-themes": "^0.4.6",
     "openai": "^5.16.0",

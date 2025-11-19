@@ -139,7 +139,7 @@ export function LoginForm({
             <div className="flex-shrink-0 w-full pr-0">
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
-                className="flex flex-col gap-4 w-full"
+                className="flex flex-col gap-4 w-65 ml-4"
               >
                 <FormField
                   control={form.control}
@@ -186,7 +186,7 @@ export function LoginForm({
             </div>
 
             {/* MAGIC LINK FORM */}
-            <div className="flex-shrink-0 w-full pl-0">
+            <div className="flex-shrink-0 w-65 ml-4 pl-0">
               <SignupForm className="flex flex-col gap-4 w-full" />
             </div>
           </div>

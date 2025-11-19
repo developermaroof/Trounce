@@ -4,6 +4,7 @@ import HeroSplit from "@/components/web/hero-split";
 import Integration from "@/components/web/integrations";
 import Timeline from "@/components/web/timeline";
 import TrustedByCompanies from "@/components/web/trusted-by-companies";
+import type { Metadata } from "next";
 import {
   BarChart,
   Database,
@@ -16,6 +17,7 @@ import Stats from "@/components/web/stats";
 import Testimonials from "@/components/web/testimonials";
 import Faqs from "@/components/web/faqs";
 import FeaturesTwo from "@/components/web/features-two";
+import ProfessionalTabs from "@/components/web/professionaltabs";
 
 const heroContent = {
   title: "AI meets Social Media",
@@ -138,9 +140,10 @@ const heroContent1 = {
     },
   },
   image: {
-    src: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&h=700&fit=crop&q=80",
-    alt: "Ecommerce integration preview",
-  },
+  src: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&h=700&fit=crop&q=80",
+  alt: "Ecommerce integration preview",
+},
+
   reverse: false,
 };
 
@@ -231,10 +234,16 @@ const faqItems = [
   },
 ];
 
+export const metadata: Metadata = {
+  title: "Content Management - Trounce",
+  description:
+    "Manage all your creative assets and posts in one place with Trounce's powerful content management system.",
+};
 function Home() {
   return (
     <>
       <Hero {...heroContent} />
+      <ProfessionalTabs />
       <TrustedByCompanies />
       <Features {...featuresContent} />
       <Integration />

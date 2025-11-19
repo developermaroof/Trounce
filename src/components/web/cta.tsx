@@ -1,5 +1,6 @@
-import { ArrowRight, Check } from "lucide-react";
+"use client";
 
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Cta4Props {
@@ -18,44 +19,97 @@ const defaultItems = [
   "Hundreds of Blocks",
 ];
 
-const Cta = ({
-  title = "Call to Action",
-  description = "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Architecto illo praesentium nisi, accusantium quae.",
-  buttonText = "Get Started",
+const CtaProfessional = ({
+  title = "Boost Your Workflow Today",
+  description = "Experience seamless integration, scalable performance, and a beautiful interface designed to accelerate your business growth.",
+  buttonText = "Get Started Now",
   buttonUrl = "https://shadcnblocks.com",
   items = defaultItems,
 }: Cta4Props) => {
   return (
-    <section id="contact" className="py-16 px-4">
-      <div className="container mx-auto">
+    <section className="relative py-20 px-4 bg-white overflow-hidden">
+      {/* Optional floating circles for subtle animation */}
+      <div className="absolute inset-0 pointer-events-none">
+        {Array.from({ length: 15 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="absolute bg-white/10 rounded-full animate-float"
+            style={{
+              width: `${Math.random() * 12 + 8}px`,
+              height: `${Math.random() * 12 + 8}px`,
+              top: `${Math.random() * 100}%`,
+              left: `${Math.random() * 100}%`,
+              animationDuration: `${Math.random() * 6 + 4}s`,
+              animationDelay: `${Math.random() * 5}s`,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="container mx-auto relative z-10">
         <div className="flex justify-center">
           <div className="max-w-5xl">
-            <div className="flex flex-col items-start justify-between gap-8 rounded-lg bg-muted px-6 py-10 md:flex-row lg:px-20 lg:py-16">
-              <div className="md:w-1/2">
-                <h4 className="mb-1 text-2xl font-bold md:text-3xl">{title}</h4>
-                <p className="text-muted-foreground">{description}</p>
-                <Button className="mt-6" asChild>
-                  <a href={buttonUrl} target="_blank">
+            <div className="flex flex-col md:flex-row items-start justify-between gap-10 bg-gradient-to-r from-white/80 via-white/60 to-white/80 rounded-3xl p-8 lg:p-16 shadow-2xl hover:shadow-3xl transition-shadow duration-500">
+              
+              {/* Left side: heading + description + button */}
+              <div className="md:w-1/2 flex flex-col gap-6">
+                <h4 className="text-3xl md:text-4xl font-extrabold text-gradient">
+                  {title}
+                </h4>
+                <p className="text-gray-700 text-lg">{description}</p>
+                <Button className="mt-4 w-fit bg-gradient-to-r from-[#4f46e5] to-[#14b8a6] text-white hover:scale-105 transition-transform duration-300" asChild>
+                  <a href={buttonUrl} target="_blank" className="flex items-center gap-2">
                     {buttonText} <ArrowRight className="size-4" />
                   </a>
                 </Button>
               </div>
-              <div className="md:w-1/3">
-                <ul className="flex flex-col space-y-2 text-sm font-medium">
-                  {items.map((item, idx) => (
-                    <li className="flex items-center" key={idx}>
-                      <Check className="mr-4 size-4 flex-shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+
+              {/* Right side: animated features list */}
+              <div className="md:w-1/3 flex flex-col gap-4">
+                {items.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-3 text-gray-800 font-medium opacity-0 animate-fade-up"
+                    style={{ animationDelay: `${idx * 150}ms` }}
+                  >
+                    <Check className="text-[#4f46e5] size-5 animate-bounce-slow" />
+                    {item}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        .text-gradient {
+          background: linear-gradient(90deg, #4f46e5, #14b8a6);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes float {
+          0% { transform: translateY(0) translateX(0); opacity: 0.6; }
+          50% { transform: translateY(-15px) translateX(10px); opacity: 0.9; }
+          100% { transform: translateY(0) translateX(0); opacity: 0.6; }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+
+        @keyframes fadeUp {
+          0% { opacity: 0; transform: translateY(10px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.6s forwards; }
+
+        @keyframes bounceSlow {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-4px); }
+        }
+        .animate-bounce-slow { animation: bounceSlow 2s infinite; }
+      `}</style>
     </section>
   );
 };
 
-export default Cta;
+export default CtaProfessional;

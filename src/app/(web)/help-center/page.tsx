@@ -1,14 +1,57 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, Book, MessageCircle, Video, FileQuestion } from "lucide-react";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { motion } from "framer-motion";
+// import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Help Center - Trounce",
-  description: "Get support and find answers to common questions about Trounce.",
-};
+// export const metadata: Metadata = {
+//   title: "Help Center - Trounce",
+//   description: "Get support and find answers to common questions about Trounce.",
+// };
+
+// Card data
+const categories = [
+  {
+    icon: <Book className="h-10 w-10 mb-4 text-primary" />,
+    title: "Getting Started",
+    description: "Learn the basics and set up your account in minutes.",
+    link: "#",
+  },
+  {
+    icon: <MessageCircle className="h-10 w-10 mb-4 text-primary" />,
+    title: "Account & Billing",
+    description: "Manage your subscription, payments, and account settings.",
+    link: "#",
+  },
+  {
+    icon: <Video className="h-10 w-10 mb-4 text-primary" />,
+    title: "Video Tutorials",
+    description: "Watch step-by-step video guides for common tasks.",
+    link: "#",
+  },
+  {
+    icon: <FileQuestion className="h-10 w-10 mb-4 text-primary" />,
+    title: "Troubleshooting",
+    description: "Find solutions to common issues and error messages.",
+    link: "#",
+  },
+  {
+    icon: <Search className="h-10 w-10 mb-4 text-primary" />,
+    title: "Features",
+    description: "Deep dive into features and learn advanced techniques.",
+    link: "#",
+  },
+  {
+    icon: <MessageCircle className="h-10 w-10 mb-4 text-primary" />,
+    title: "API Documentation",
+    description: "Technical documentation for developers and integrations.",
+    link: "/api",
+  },
+];
 
 export default function HelpCenterPage() {
   return (
@@ -38,71 +81,54 @@ export default function HelpCenterPage() {
         <div className="container mx-auto max-w-6xl">
           <h2 className="text-3xl font-bold text-center mb-12">Browse by Category</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Card className="p-6 hover:shadow-lg transition-shadow">
-              <Book className="h-10 w-10 mb-4 text-primary" />
-              <h3 className="text-xl font-semibold mb-3">Getting Started</h3>
-              <p className="text-muted-foreground mb-4">
-                Learn the basics and set up your account in minutes.
-              </p>
-              <Link href="#" className="text-primary hover:underline">
-                View articles →
-              </Link>
-            </Card>
+            {categories.map((category, idx) => (
+              <motion.div
+                key={idx}
+                whileHover="hover"
+                className="relative p-6 text-sm shadow-md border border-zinc-200 group overflow-hidden transition-all duration-300 bg-white text-zinc-700"
+                style={{ borderRadius: 0 }}
+              >
+                <motion.div
+                  initial={{ y: 0 }}
+                  whileHover={{ y: -10 }}
+                  transition={{ type: "spring", stiffness: 120 }}
+                  className="flex flex-col justify-between h-full"
+                >
+                  <div>
+                    <motion.div
+                      className="mb-2"
+                      variants={{
+                        hover: { opacity: 0, transition: { duration: 0.5 } },
+                        initial: { opacity: 1 },
+                      }}
+                      initial="initial"
+                    >
+                      {category.icon}
+                    </motion.div>
 
-            <Card className="p-6 hover:shadow-lg transition-shadow">
-              <MessageCircle className="h-10 w-10 mb-4 text-primary" />
-              <h3 className="text-xl font-semibold mb-3">Account & Billing</h3>
-              <p className="text-muted-foreground mb-4">
-                Manage your subscription, payments, and account settings.
-              </p>
-              <Link href="#" className="text-primary hover:underline">
-                View articles →
-              </Link>
-            </Card>
+                    <h3 className="text-xl font-semibold mb-3">{category.title}</h3>
+                    <p className="text-muted-foreground mb-4 transition-colors duration-300">
+                      {category.description}
+                    </p>
+                  </div>
 
-            <Card className="p-6 hover:shadow-lg transition-shadow">
-              <Video className="h-10 w-10 mb-4 text-primary" />
-              <h3 className="text-xl font-semibold mb-3">Video Tutorials</h3>
-              <p className="text-muted-foreground mb-4">
-                Watch step-by-step video guides for common tasks.
-              </p>
-              <Link href="#" className="text-primary hover:underline">
-                Watch videos →
-              </Link>
-            </Card>
-
-            <Card className="p-6 hover:shadow-lg transition-shadow">
-              <FileQuestion className="h-10 w-10 mb-4 text-primary" />
-              <h3 className="text-xl font-semibold mb-3">Troubleshooting</h3>
-              <p className="text-muted-foreground mb-4">
-                Find solutions to common issues and error messages.
-              </p>
-              <Link href="#" className="text-primary hover:underline">
-                View articles →
-              </Link>
-            </Card>
-
-            <Card className="p-6 hover:shadow-lg transition-shadow">
-              <Search className="h-10 w-10 mb-4 text-primary" />
-              <h3 className="text-xl font-semibold mb-3">Features</h3>
-              <p className="text-muted-foreground mb-4">
-                Deep dive into features and learn advanced techniques.
-              </p>
-              <Link href="#" className="text-primary hover:underline">
-                View articles →
-              </Link>
-            </Card>
-
-            <Card className="p-6 hover:shadow-lg transition-shadow">
-              <MessageCircle className="h-10 w-10 mb-4 text-primary" />
-              <h3 className="text-xl font-semibold mb-3">API Documentation</h3>
-              <p className="text-muted-foreground mb-4">
-                Technical documentation for developers and integrations.
-              </p>
-              <Link href="/api" className="text-primary hover:underline">
-                View docs →
-              </Link>
-            </Card>
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <Link
+                      href={category.link}
+                      className="font-semibold flex items-center gap-2 text-blue-600 group-hover:text-primary text-sm transition-colors duration-300"
+                    >
+                      View articles{" "}
+                      <motion.span
+                        animate={{ x: [0, 5, 0] }}
+                        transition={{ repeat: Infinity, duration: 1 }}
+                      >
+                        &rarr;
+                      </motion.span>
+                    </Link>
+                  </div>
+                </motion.div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
@@ -129,17 +155,13 @@ export default function HelpCenterPage() {
               </p>
             </Card>
             <Card className="p-6 hover:shadow-md transition-shadow">
-              <h3 className="text-lg font-semibold mb-2">
-                Understanding AI-generated content
-              </h3>
+              <h3 className="text-lg font-semibold mb-2">Understanding AI-generated content</h3>
               <p className="text-muted-foreground">
                 Discover how to use our AI tools to create engaging captions and hashtags.
               </p>
             </Card>
             <Card className="p-6 hover:shadow-md transition-shadow">
-              <h3 className="text-lg font-semibold mb-2">
-                Managing team members and permissions
-              </h3>
+              <h3 className="text-lg font-semibold mb-2">Managing team members and permissions</h3>
               <p className="text-muted-foreground">
                 Learn how to invite team members and set up role-based access control.
               </p>
@@ -163,4 +185,3 @@ export default function HelpCenterPage() {
     </div>
   );
 }
-

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { MenuIcon } from "lucide-react";
 import {
   Accordion,
@@ -45,173 +46,212 @@ interface NavbarProps {
 }
 
 const Navbar = ({ features, resources }: NavbarProps) => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  const handleScroll = () => {
+    const currentScrollY = window.scrollY;
+    if (currentScrollY > lastScrollY && currentScrollY > 50) {
+      setIsScrolled(true); // Scroll down → shrink
+    } else {
+      setIsScrolled(false); // Scroll up → expand
+    }
+    setLastScrollY(currentScrollY);
+  };
+
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
+
   return (
-    <section className="py-4">
+    <section className="py-0">
       <div className="lg:container px-4 mx-auto">
-        <nav className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-lg font-semibold tracking-tighter">
-              Trounce
-            </span>
-          </Link>
+        <nav
+          className={`fixed top-4 left-1/2 transform -translate-x-1/2 bg-white border border-gray-200 rounded-xl shadow-md transition-all duration-300 z-50 ${
+            isScrolled ? "w-9/12 lg:w-7/12" : "w-11/12 lg:w-10/12"
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between transition-all duration-300 ${
+              isScrolled ? "py-3" : "py-3"
+            }`}
+          >
+            <Link
+              href="/"
+              className="flex items-center gap-2 transition-transform duration-300"
+            >
+              <span className="text-lg ml-4 font-semibold tracking-tighter">
+                Trounce
+              </span>
+            </Link>
 
-          <NavigationMenu className="hidden lg:block">
-            <NavigationMenuList>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>Features</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <div className="grid w-[600px] grid-cols-2 p-3">
-                    {features?.map((feature, index) => (
-                      <NavigationMenuLink
-                        href={feature.href}
-                        key={index}
-                        className="rounded-md p-3 transition-colors hover:bg-muted/70"
-                      >
-                        <div>
-                          <p className="mb-1 font-semibold text-foreground">
-                            {feature.title}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            {feature.description}
-                          </p>
-                        </div>
-                      </NavigationMenuLink>
-                    ))}
-                  </div>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  href="/pricing"
-                  className={navigationMenuTriggerStyle()}
-                >
-                  Pricing
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  href="/#integrations"
-                  className={navigationMenuTriggerStyle()}
-                >
-                  Integrations
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  href="/#testimonials"
-                  className={navigationMenuTriggerStyle()}
-                >
-                  Testimonials
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <div className="grid w-[600px] grid-cols-2 p-3">
-                    {resources?.map((feature, index) => (
-                      <NavigationMenuLink
-                        href={feature.href}
-                        key={index}
-                        className="rounded-md p-3 transition-colors hover:bg-muted/70"
-                      >
-                        <div>
-                          <p className="mb-1 font-semibold text-foreground">
-                            {feature.title}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            {feature.description}
-                          </p>
-                        </div>
-                      </NavigationMenuLink>
-                    ))}
-                  </div>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
+            <NavigationMenu className="hidden lg:block">
+              <NavigationMenuList>
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger>Features</NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <div className="grid w-[600px] grid-cols-2 p-3">
+                      {features?.map((feature, index) => (
+                        <NavigationMenuLink
+                          href={feature.href}
+                          key={index}
+                          className="rounded-md p-3 transition-colors hover:bg-muted/70"
+                        >
+                          <div>
+                            <p className="mb-1 font-semibold text-foreground">
+                              {feature.title}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {feature.description}
+                            </p>
+                          </div>
+                        </NavigationMenuLink>
+                      ))}
+                    </div>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
 
-          <div className="hidden items-center gap-4 lg:flex">
-            <ModeToggle />
-            <Button variant="outline" asChild>
-              <Link href="/login">Sign in</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/signup">Start for free</Link>
-            </Button>
-          </div>
+                <NavigationMenuItem>
+                  <NavigationMenuLink
+                    href="/pricing"
+                    className={navigationMenuTriggerStyle()}
+                  >
+                    Pricing
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
 
-          <Sheet>
-            <div className="lg:hidden ml-auto mr-4">
-              <ModeToggle />
-            </div>
-            <SheetTrigger asChild className="lg:hidden">
-              <Button variant="outline" size="icon">
-                <MenuIcon className="h-4 w-4" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="top" className="max-h-screen overflow-auto">
-              <SheetHeader>
-                <SheetTitle>
-                  <Link href="/" className="flex items-center gap-2">
-                    <span className="text-lg font-semibold tracking-tighter">
-                      Trounce
-                    </span>
-                  </Link>
-                </SheetTitle>
-              </SheetHeader>
-
-              <div className="flex flex-col p-4">
-                <Accordion type="single" collapsible className="mt-4 mb-2">
-                  <AccordionItem value="solutions" className="border-none">
-                    <AccordionTrigger className="text-base hover:no-underline">
-                      Features
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <div className="grid md:grid-cols-2">
-                        {features?.map((feature, index) => (
-                          <Link
-                            href={feature.href}
-                            key={index}
-                            className="rounded-md p-3 transition-colors hover:bg-muted/70"
-                          >
-                            <div>
-                              <p className="mb-1 font-semibold text-foreground">
-                                {feature.title}
-                              </p>
-                              <p className="text-sm text-muted-foreground">
-                                {feature.description}
-                              </p>
-                            </div>
-                          </Link>
-                        ))}
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-
-                <div className="flex flex-col gap-6">
-                  <Link href="/#integrations" className="font-medium">
+                <NavigationMenuItem>
+                  <NavigationMenuLink
+                    href="/#integrations"
+                    className={navigationMenuTriggerStyle()}
+                  >
                     Integrations
-                  </Link>
-                  <Link href="/#testimonials" className="font-medium">
-                    Testimonials
-                  </Link>
-                  <Link href="/#faqs" className="font-medium">
-                    FAQs
-                  </Link>
-                </div>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
 
-                <div className="mt-6 flex flex-col gap-4">
-                  <Button variant="outline" asChild>
-                    <Link href="/login">Sign in</Link>
-                  </Button>
-                  <Button asChild>
-                    <Link href="/signup">Start for free</Link>
-                  </Button>
-                </div>
+                <NavigationMenuItem>
+                  <NavigationMenuLink
+                    href="/#testimonials"
+                    className={navigationMenuTriggerStyle()}
+                  >
+                    Testimonials
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <div className="grid w-[600px] grid-cols-2 p-3">
+                      {resources?.map((feature, index) => (
+                        <NavigationMenuLink
+                          href={feature.href}
+                          key={index}
+                          className="rounded-md p-3 transition-colors hover:bg-muted/70"
+                        >
+                          <div>
+                            <p className="mb-1 font-semibold text-foreground">
+                              {feature.title}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {feature.description}
+                            </p>
+                          </div>
+                        </NavigationMenuLink>
+                      ))}
+                    </div>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+              </NavigationMenuList>
+            </NavigationMenu>
+
+            <div
+              className={`hidden items-center mr-4  gap-4 lg:flex transition-all duration-300 ${
+                isScrolled ? "gap-2" : "gap-4"
+              }`}
+            >
+              <ModeToggle />
+              <Button variant="outline" asChild>
+                <Link href="/login">Sign in</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/signup">Start for free</Link>
+              </Button>
+            </div>
+
+            <Sheet>
+              <div className="lg:hidden ml-auto mr-4">
+                <ModeToggle />
               </div>
-            </SheetContent>
-          </Sheet>
+              <SheetTrigger asChild className="lg:hidden">
+                <Button variant="outline" size="icon">
+                  <MenuIcon className="h-4 w-4" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="top" className="max-h-screen overflow-auto">
+                <SheetHeader>
+                  <SheetTitle>
+                    <Link href="/" className="flex items-center gap-2">
+                      <span className="text-lg font-semibold tracking-tighter">
+                        Trounce
+                      </span>
+                    </Link>
+                  </SheetTitle>
+                </SheetHeader>
+
+                <div className="flex flex-col p-4">
+                  <Accordion type="single" collapsible className="mt-4 mb-2">
+                    <AccordionItem value="solutions" className="border-none">
+                      <AccordionTrigger className="text-base hover:no-underline">
+                        Features
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="grid md:grid-cols-2">
+                          {features?.map((feature, index) => (
+                            <Link
+                              href={feature.href}
+                              key={index}
+                              className="rounded-md p-3 transition-colors hover:bg-muted/70"
+                            >
+                              <div>
+                                <p className="mb-1 font-semibold text-foreground">
+                                  {feature.title}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                  {feature.description}
+                                </p>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+
+                  <div className="flex flex-col gap-6">
+                    <Link href="/#integrations" className="font-medium">
+                      Integrations
+                    </Link>
+                    <Link href="/#testimonials" className="font-medium">
+                      Testimonials
+                    </Link>
+                    <Link href="/#faqs" className="font-medium">
+                      FAQs
+                    </Link>
+                  </div>
+
+                  <div className="mt-6 flex flex-col gap-4">
+                    <Button variant="outline" asChild>
+                      <Link href="/login">Sign in</Link>
+                    </Button>
+                    <Button asChild>
+                      <Link href="/signup">Start for free</Link>
+                    </Button>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </nav>
       </div>
     </section>

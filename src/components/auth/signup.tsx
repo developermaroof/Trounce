@@ -65,7 +65,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className={cn("flex flex-col gap-4 w-full pl-2 pr-6 sm:px-0", className)}
+        className={cn("flex flex-col gap-4 w-50  pl-2 pr-6 sm:px-0", className)}
         {...props}
       >
         <FormField
