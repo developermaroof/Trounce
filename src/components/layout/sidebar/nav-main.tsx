@@ -27,7 +27,9 @@ export function NavMain({
     <SidebarGroup>
       <SidebarMenu>
         {items.map((item) => {
-          const isActive = pathname === item.url;
+          // Check if pathname matches exactly or starts with the item URL (for nested routes)
+          const isActive =
+            pathname === item.url || pathname.startsWith(item.url + "/");
 
           return (
             <Link

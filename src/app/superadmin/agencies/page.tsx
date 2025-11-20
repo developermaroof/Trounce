@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Plus, Pencil, Trash2, Eye, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 // Dummy data for agencies
 const dummyAgencies = [
@@ -67,6 +68,7 @@ interface Agency {
 }
 
 export default function AgenciesPage() {
+  const router = useRouter();
   const [selectedAgency, setSelectedAgency] = useState<Agency | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -141,6 +143,9 @@ export default function AgenciesPage() {
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
                 Status
               </th>
+              <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
+                Workspaces
+              </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-right align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
                 Actions
               </th>
@@ -150,7 +155,7 @@ export default function AgenciesPage() {
             {filteredAgencies.length === 0 ? (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={6}
                   className="p-8 text-center text-sm text-muted-foreground"
                 >
                   No agencies found matching "{searchQuery}"
@@ -185,6 +190,20 @@ export default function AgenciesPage() {
                     >
                       {agency.isActive ? "Active" : "Inactive"}
                     </Badge>
+                  </td>
+                  <td className="p-2 sm:p-3 md:p-4 align-middle">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        router.push(
+                          `/superadmin/agencies/workspaces?agencyId=${agency._id}`
+                        )
+                      }
+                      className="text-[10px] sm:text-xs h-7 sm:h-8"
+                    >
+                      All Workspaces
+                    </Button>
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle">
                     <div className="flex items-center justify-end gap-1">
