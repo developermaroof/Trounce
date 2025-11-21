@@ -1,172 +1,128 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import React from "react";
+import { motion } from "framer-motion";
+import { Sparkles, ArrowUpRight } from "lucide-react";
 
 interface Feature {
   title: string;
   description: string;
-  image: string;
+  tag?: string;
+  icon?: React.ReactNode;
 }
 
-interface FeaturesProps {
+interface PremiumFeaturesProps {
   heading: string;
-  description?: string;
-  feature1: Feature;
-  feature2: Feature;
-  feature3: Feature;
-  feature4: Feature;
+  subheading?: string;
+  features: Feature[];
 }
 
-const Features = ({
+// EXECUTIVE ENTERPRISE FEATURES – MASTERPIECE EDITION
+// No cards, no generic layout
+// Inspired by high-end consulting & Apple editorial systems
+
+export default function PremiumFeatures({
   heading,
-  description,
-  feature1,
-  feature2,
-  feature3,
-  feature4,
-}: FeaturesProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  const features = [feature1, feature2, feature3, feature4];
-
-  // Magnetic hover effect
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) / 20;
-    const y = (e.clientY - rect.top - rect.height / 2) / 20;
-    setMousePos({ x, y });
-  };
-
-  const handleMouseLeave = () => setMousePos({ x: 0, y: 0 });
-
-  // Particles setup
-  useEffect(() => {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    canvas.style.position = "absolute";
-    canvas.style.top = "0";
-    canvas.style.left = "0";
-    canvas.style.pointerEvents = "none";
-    document.body.appendChild(canvas);
-
-    const particles: {
-      x: number;
-      y: number;
-      r: number;
-      dx: number;
-      dy: number;
-    }[] = [];
-    for (let i = 0; i < 40; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 4 + 1,
-        dx: Math.random() - 0.5,
-        dy: Math.random() - 0.5,
-      });
-    }
-
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p) => {
-        p.x += p.dx;
-        p.y += p.dy;
-
-        if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255,255,255,0.25)";
-        ctx.fill();
-      });
-      requestAnimationFrame(animate);
-    };
-    animate();
-
-    return () => {
-      document.body.removeChild(canvas);
-    };
-  }, []);
-
+  subheading,
+  features,
+}: PremiumFeaturesProps) {
   return (
-    <section
-      id="features"
-      className="py-20 px-4 bg-gray-50 relative overflow-hidden"
-      ref={containerRef}
-    >
-      {/* Heading */}
-      <div className="mb-20 flex flex-col items-center gap-4">
-        <h1 className="text-center text-4xl font-bold lg:text-5xl">
-          {heading}
-        </h1>
-        {description && (
-          <p className="text-center max-w-3xl text-lg text-gray-600">
-            {description}
-          </p>
-        )}
-      </div>
+    <section className="relative py-36 bg-white text-slate-900 overflow-hidden">
+      {/* Subtle premium background texture */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
 
-      {/* Features Grid */}
-      <div className="relative flex flex-col md:flex-row md:flex-wrap justify-center gap-10">
-        {features.map((feature, index) => (
-          <div
-            key={index}
-            className="group relative w-full md:w-[45%] lg:w-[48%] rounded-2xl overflow-hidden shadow-2xl border border-gray-200 bg-white transition-transform duration-500"
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            style={{
-              transform: `rotateY(${mousePos.x}deg) rotateX(${-mousePos.y}deg)`,
-            }}
+      <div className="relative max-w-7xl mx-auto px-6">
+        {/* Header */}
+        <div className="text-center mb-28">
+          <motion.h2
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-4xl md:text-6xl font-extrabold tracking-tight"
           >
-            {/* Feature Image */}
-            <div className="relative overflow-hidden rounded-2xl shadow-xl">
-              <Image
-                height={1000}
-                width={1000}
-                src={feature.image}
-                alt={feature.title}
-                className="w-full h-[350px] object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-[1.15]"
-              />
-              {/* Gradient + Reflection Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-60 group-hover:opacity-80 transition-all duration-500" />
-              <div className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[200%] opacity-30 bg-gradient-to-r from-transparent via-white/40 to-transparent duration-[1.6s] ease-out" />
-              <div className="absolute top-0 left-0 w-24 h-24 bg-white/10 blur-2xl rounded-full" />
-              <div className="absolute bottom-0 right-0 w-24 h-24 bg-purple-400/10 blur-2xl rounded-full" />
-              <div className="absolute -top-10 -left-10 h-32 w-32 bg-purple-500/30 blur-3xl rounded-full animate-pulse" />
-              <div className="absolute -bottom-10 -right-10 h-32 w-32 bg-teal-400/30 blur-3xl rounded-full animate-pulse" />
+            {heading}
+          </motion.h2>
 
-              {/* Feature Number */}
-              <div className="absolute top-4 left-4 text-white text-4xl font-bold opacity-80 group-hover:opacity-100 transition duration-500">
-                {`0${index + 1}`}
+          {subheading && (
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1 }}
+              className="mt-6 max-w-3xl mx-auto text-slate-600 text-lg leading-relaxed"
+            >
+              {subheading}
+            </motion.p>
+          )}
+        </div>
+
+        {/* Advanced Alternating Layout */}
+        <div className="space-y-28">
+          {features.map((feature, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: index * 0.08 }}
+              className={`grid grid-cols-1 md:grid-cols-12 items-center gap-12 ${
+                index % 2 === 0 ? "" : "md:flex-row-reverse"
+              }`}
+            >
+              {/* Visual Block */}
+              <div className="md:col-span-5 flex justify-center">
+                <div className="relative group">
+                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 blur-xl opacity-0 group-hover:opacity-100 transition duration-700" />
+                  <div className="relative w-40 h-40 rounded-3xl flex items-center justify-center bg-gradient-to-br from-indigo-600 to-cyan-500 shadow-2xl">
+                    {feature.icon ?? <Sparkles size={42} className="text-white" />}
+                  </div>
+                </div>
               </div>
 
-              {/* Glass Card Info */}
-              <div className="absolute bottom-4 left-4 backdrop-blur-xl bg-white/10 border border-white/20 px-5 py-3 rounded-xl shadow-xl">
-                <h3 className="text-white font-semibold text-lg group-hover:underline group-hover:underline-offset-4">
+              {/* Content Block */}
+              <div className="md:col-span-7">
+                <div className="flex items-center gap-6 mb-6">
+                  <span className="text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-indigo-600 to-cyan-500">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div className="h-px flex-1 bg-gradient-to-r from-indigo-200 to-cyan-200" />
+                </div>
+
+                {feature.tag && (
+                  <span className="inline-block mb-4 text-xs font-semibold uppercase tracking-widest text-indigo-600">
+                    {feature.tag}
+                  </span>
+                )}
+
+                <h3 className="text-3xl font-semibold mb-4 leading-tight">
                   {feature.title}
                 </h3>
-                <p className="text-white/80 text-sm">
-                  Cinematic premium UI effect
-                </p>
-              </div>
-            </div>
 
-            {/* Feature Description */}
-            <div className="p-6">
-              <p className="text-gray-600">{feature.description}</p>
-            </div>
-          </div>
-        ))}
+                <p className="text-lg text-slate-600 leading-relaxed max-w-2xl">
+                  {feature.description}
+                </p>
+
+                <motion.div
+                  whileHover={{ x: 6 }}
+                  className="mt-6 inline-flex items-center gap-2 text-indigo-600 font-medium"
+                >
+                  Discover More <ArrowUpRight size={18} />
+                </motion.div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Executive CTA */}
+        <div className="mt-32 text-center">
+          <motion.a
+            whileHover={{ scale: 1.05 }}
+            href="/login"
+            className="inline-flex items-center gap-4 px-10 py-5 rounded-full font-semibold bg-gradient-to-r from-indigo-600 to-cyan-500 text-white shadow-2xl"
+          >
+            Schedule Strategy Session
+            <Sparkles size={20} />
+          </motion.a>
+        </div>
       </div>
     </section>
   );
-};
-
-export default Features;
+}
