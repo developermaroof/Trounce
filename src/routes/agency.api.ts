@@ -16,7 +16,32 @@ export interface Agency {
   userId: string;
   isPaymentVerified: boolean;
   __v: number;
-  images: AgencyImage[];
+  images?: AgencyImage[];
+  isActive?: boolean;
+}
+
+// SuperAdmin Agency interfaces
+export interface SuperAdminAgency {
+  _id: string;
+  createdAt: string;
+  name: string;
+  userId: string;
+  isPaymentVerified: boolean;
+  __v: number;
+  isActive: boolean;
+}
+
+export interface CreateAgencyPayload {
+  name: string;
+  userId: string;
+}
+
+export interface UpdateAgencyPayload {
+  name?: string;
+}
+
+export interface UpdateAgencyStatusPayload {
+  isActive: boolean;
 }
 
 // Backend returns counts only for dashboard stats
@@ -106,6 +131,65 @@ export const agencyApi = {
       {
         headers: {
           Authorization: token,
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // SuperAdmin APIs (No token required)
+  // Get all agencies
+  getAllAgencies: async (): Promise<SuperAdminAgency[]> => {
+    const response = await instance.get("/superAdmin/getallagency");
+    return response.data;
+  },
+
+  // Create agency
+  createAgency: async (
+    data: CreateAgencyPayload
+  ): Promise<SuperAdminAgency> => {
+    const response = await instance.post("/superAdmin/createagency", data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return response.data;
+  },
+
+  // Update agency
+  updateAgency: async (
+    id: string,
+    data: UpdateAgencyPayload
+  ): Promise<SuperAdminAgency> => {
+    const response = await instance.put(
+      `/superAdmin/updateagency/${id}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Delete agency
+  deleteAgency: async (id: string): Promise<{ message: string }> => {
+    const response = await instance.delete(`/superAdmin/deleteagency/${id}`);
+    return response.data;
+  },
+
+  // Update agency status
+  updateAgencyStatus: async (
+    id: string,
+    data: UpdateAgencyStatusPayload
+  ): Promise<{ success: boolean; message: string; data: SuperAdminAgency }> => {
+    const response = await instance.put(
+      `/superAdmin/updateAgencyStatus/${id}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
         },
       }
     );
