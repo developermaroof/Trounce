@@ -36,7 +36,7 @@ const Hero = ({
   const [activeTab, setActiveTab] = useState(tabs[0]?.title || "");
 
   return (
-    <section className="px-4 overflow-hidden">
+    <section className="px-4  overflow-hidden">
       <div className="container mx-auto">
         <div className="border-border border-x py-20">
           <div className="relative mx-auto max-w-2xl p-2">
