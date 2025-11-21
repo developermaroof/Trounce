@@ -8,73 +8,48 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Plus, Pencil, Trash2, Eye, Search } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Plus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-
-// Dummy data for agencies
-const dummyAgencies = [
-  {
-    _id: "691e09ab8afe7566e3da15db",
-    createdAt: "2025-11-19T18:17:15.639Z",
-    name: "yoxio Agency",
-    userId: "799a5aad2e4a638462b8e973",
-    isPaymentVerified: true,
-    isActive: true,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15dc",
-    createdAt: "2025-10-15T10:30:22.123Z",
-    name: "Tech Solutions Inc",
-    userId: "799a5aad2e4a638462b8e974",
-    isPaymentVerified: false,
-    isActive: true,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15dd",
-    createdAt: "2025-09-20T14:45:10.456Z",
-    name: "Digital Marketing Pro",
-    userId: "799a5aad2e4a638462b8e975",
-    isPaymentVerified: true,
-    isActive: false,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15de",
-    createdAt: "2025-08-12T09:20:33.789Z",
-    name: "Creative Agency Group",
-    userId: "799a5aad2e4a638462b8e976",
-    isPaymentVerified: true,
-    isActive: true,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15df",
-    createdAt: "2025-07-05T16:55:44.321Z",
-    name: "Social Media Experts",
-    userId: "799a5aad2e4a638462b8e977",
-    isPaymentVerified: false,
-    isActive: true,
-  },
-];
-
-interface Agency {
-  _id: string;
-  createdAt: string;
-  name: string;
-  userId: string;
-  isPaymentVerified: boolean;
-  isActive: boolean;
-}
+import {
+  useAllAgencies,
+  useCreateAgency,
+  useUpdateAgency,
+  useDeleteAgency,
+  useUpdateAgencyStatus,
+} from "@/services/agency.service";
+import { SuperAdminAgency } from "@/routes/agency.api";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AgenciesPage() {
   const router = useRouter();
-  const [selectedAgency, setSelectedAgency] = useState<Agency | null>(null);
+  const [selectedAgency, setSelectedAgency] = useState<SuperAdminAgency | null>(
+    null
+  );
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [createFormData, setCreateFormData] = useState({
+    name: "",
+    userId: "",
+  });
+  const [updateFormData, setUpdateFormData] = useState({ name: "" });
+
+  // API hooks
+  const { data: agencies, isLoading, error } = useAllAgencies();
+  const createMutation = useCreateAgency();
+  const updateMutation = useUpdateAgency();
+  const deleteMutation = useDeleteAgency();
+  const updateStatusMutation = useUpdateAgencyStatus();
 
   // Filter agencies based on search query
-  const filteredAgencies = dummyAgencies.filter((agency) =>
+  const filteredAgencies = (agencies || []).filter((agency) =>
     agency.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -89,21 +64,79 @@ export default function AgenciesPage() {
     });
   };
 
-  const handleViewDetails = (agency: Agency) => {
+  const handleViewDetails = (agency: SuperAdminAgency) => {
     setSelectedAgency(agency);
     setIsDetailsModalOpen(true);
   };
 
   const handleCreate = () => {
-    console.log("Create agency");
+    setCreateFormData({ name: "", userId: "" });
+    setIsCreateModalOpen(true);
   };
 
-  const handleUpdate = (agency: Agency) => {
-    console.log("Update agency:", agency);
+  const handleCreateSubmit = async () => {
+    if (!createFormData.name || !createFormData.userId) return;
+
+    try {
+      await createMutation.mutateAsync({
+        name: createFormData.name,
+        userId: createFormData.userId,
+      });
+      setIsCreateModalOpen(false);
+      setCreateFormData({ name: "", userId: "" });
+    } catch (error) {
+      console.error("Error creating agency:", error);
+    }
   };
 
-  const handleDelete = (agency: Agency) => {
-    console.log("Delete agency:", agency);
+  const handleUpdate = (agency: SuperAdminAgency) => {
+    setSelectedAgency(agency);
+    setUpdateFormData({ name: agency.name });
+    setIsUpdateModalOpen(true);
+  };
+
+  const handleUpdateSubmit = async () => {
+    if (!selectedAgency || !updateFormData.name) return;
+
+    try {
+      await updateMutation.mutateAsync({
+        id: selectedAgency._id,
+        data: { name: updateFormData.name },
+      });
+      setIsUpdateModalOpen(false);
+      setSelectedAgency(null);
+      setUpdateFormData({ name: "" });
+    } catch (error) {
+      console.error("Error updating agency:", error);
+    }
+  };
+
+  const handleDelete = (agency: SuperAdminAgency) => {
+    setSelectedAgency(agency);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!selectedAgency) return;
+
+    try {
+      await deleteMutation.mutateAsync(selectedAgency._id);
+      setIsDeleteModalOpen(false);
+      setSelectedAgency(null);
+    } catch (error) {
+      console.error("Error deleting agency:", error);
+    }
+  };
+
+  const handleToggleStatus = async (agency: SuperAdminAgency) => {
+    try {
+      await updateStatusMutation.mutateAsync({
+        id: agency._id,
+        data: { isActive: !agency.isActive },
+      });
+    } catch (error) {
+      console.error("Error updating agency status:", error);
+    }
   };
 
   return (
@@ -125,6 +158,15 @@ export default function AgenciesPage() {
           <span className="text-sm sm:text-base">Create Agency</span>
         </Button>
       </div>
+
+      {/* Error State */}
+      {error && (
+        <div className="rounded-md border border-destructive bg-destructive/10 p-4">
+          <p className="text-sm text-destructive">
+            Error loading agencies. Please try again.
+          </p>
+        </div>
+      )}
 
       {/* Table View */}
       <div className="rounded-md border overflow-x-auto">
@@ -152,13 +194,25 @@ export default function AgenciesPage() {
             </tr>
           </thead>
           <tbody>
-            {filteredAgencies.length === 0 ? (
+            {isLoading ? (
+              <tr>
+                <td colSpan={6} className="p-4">
+                  <div className="space-y-2">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                </td>
+              </tr>
+            ) : filteredAgencies.length === 0 ? (
               <tr>
                 <td
                   colSpan={6}
                   className="p-8 text-center text-sm text-muted-foreground"
                 >
-                  No agencies found matching "{searchQuery}"
+                  {searchQuery
+                    ? `No agencies found matching "${searchQuery}"`
+                    : "No agencies found"}
                 </td>
               </tr>
             ) : (
@@ -184,12 +238,20 @@ export default function AgenciesPage() {
                     </Badge>
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle">
-                    <Badge
-                      variant={agency.isActive ? "default" : "outline"}
-                      className="text-[10px] sm:text-xs"
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleToggleStatus(agency)}
+                      disabled={updateStatusMutation.isPending}
+                      className="h-auto p-0"
                     >
-                      {agency.isActive ? "Active" : "Inactive"}
-                    </Badge>
+                      <Badge
+                        variant={agency.isActive ? "default" : "outline"}
+                        className="text-[10px] sm:text-xs cursor-pointer"
+                      >
+                        {agency.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </Button>
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle">
                     <Button
@@ -317,6 +379,158 @@ export default function AgenciesPage() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Agency Modal */}
+      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Create Agency
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Add a new agency to the system
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name">Agency Name</Label>
+              <Input
+                id="name"
+                placeholder="Enter agency name"
+                value={createFormData.name}
+                onChange={(e) =>
+                  setCreateFormData({ ...createFormData, name: e.target.value })
+                }
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="userId">User ID</Label>
+              <Input
+                id="userId"
+                placeholder="Enter user ID"
+                value={createFormData.userId}
+                onChange={(e) =>
+                  setCreateFormData({
+                    ...createFormData,
+                    userId: e.target.value,
+                  })
+                }
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsCreateModalOpen(false)}
+              disabled={createMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleCreateSubmit}
+              disabled={
+                !createFormData.name ||
+                !createFormData.userId ||
+                createMutation.isPending
+              }
+            >
+              {createMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                "Create"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Update Agency Modal */}
+      <Dialog open={isUpdateModalOpen} onOpenChange={setIsUpdateModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Update Agency
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Update agency information
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="update-name">Agency Name</Label>
+              <Input
+                id="update-name"
+                placeholder="Enter agency name"
+                value={updateFormData.name}
+                onChange={(e) => setUpdateFormData({ name: e.target.value })}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsUpdateModalOpen(false)}
+              disabled={updateMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleUpdateSubmit}
+              disabled={!updateFormData.name || updateMutation.isPending}
+            >
+              {updateMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Updating...
+                </>
+              ) : (
+                "Update"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Delete Agency
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Are you sure you want to delete "{selectedAgency?.name}"? This
+              action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsDeleteModalOpen(false)}
+              disabled={deleteMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteConfirm}
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
