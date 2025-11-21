@@ -1,17 +1,47 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { PenTool, Sparkles, Languages, Hash } from "lucide-react";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { motion } from "framer-motion";
+// import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "AI Copywriting - Trounce",
-  description: "Generate engaging content with AI-powered copywriting tools for social media.",
-};
+// export const metadata: Metadata = {
+//   title: "AI Copywriting - Trounce",
+//   description: "Generate engaging content with AI-powered copywriting tools for social media.",
+// };
+
+const features = [
+  {
+    title: "Caption Generator",
+    description:
+      "Turn a simple description into engaging captions. Get multiple variations and choose the one that fits your brand voice.",
+    icon: <PenTool size={26} />,
+  },
+  {
+    title: "26 Languages",
+    description:
+      "Generate content in 26 different languages. Reach global audiences with localized content that resonates.",
+    icon: <Languages size={26} />,
+  },
+  {
+    title: "Hashtag Generator",
+    description:
+      "Get relevant hashtag suggestions based on your content. Increase reach and discoverability across platforms.",
+    icon: <Hash size={26} />,
+  },
+  {
+    title: "Content Expansion",
+    description:
+      "Turn short ideas into full blog posts. Expand bullet points into detailed content with AI assistance.",
+    icon: <Sparkles size={26} />,
+  },
+];
 
 export default function CopywritingPage() {
   return (
     <div className="min-h-screen bg-background">
+      {/* Hero Section */}
       <section className="py-20 px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-16">
@@ -32,49 +62,59 @@ export default function CopywritingPage() {
         </div>
       </section>
 
-      <section className="py-16 px-4 bg-muted/50">
-        <div className="container mx-auto max-w-6xl">
+      {/* Premium-Style Features Grid with Background */}
+      <section className="relative py-16 px-4 overflow-hidden">
+        {/* Premium Background */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
+
+        <div className="relative container mx-auto max-w-6xl">
           <h2 className="text-3xl font-bold text-center mb-12">Copywriting Features</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            <Card className="p-8">
-              <PenTool className="h-12 w-12 mb-4 text-primary" />
-              <h3 className="text-2xl font-semibold mb-3">Caption Generator</h3>
-              <p className="text-muted-foreground">
-                Turn a simple description into engaging captions. Get multiple variations 
-                and choose the one that fits your brand voice.
-              </p>
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-8">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: index * 0.1 }}
+                className="group relative p-10 rounded-3xl bg-white border border-slate-200 shadow-xl hover:shadow-2xl transition-all duration-700"
+              >
+                {/* Animated Gradient Border */}
+                <div className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition duration-700 bg-gradient-to-br from-indigo-500/10 via-cyan-500/10 to-purple-500/10" />
 
-            <Card className="p-8">
-              <Languages className="h-12 w-12 mb-4 text-primary" />
-              <h3 className="text-2xl font-semibold mb-3">26 Languages</h3>
-              <p className="text-muted-foreground">
-                Generate content in 26 different languages. Reach global audiences 
-                with localized content that resonates.
-              </p>
-            </Card>
+                <div className="relative z-10">
+                  {/* Icon */}
+                  <div className="mb-6 w-14 h-14 flex items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-lg">
+                    {feature.icon}
+                  </div>
 
-            <Card className="p-8">
-              <Hash className="h-12 w-12 mb-4 text-primary" />
-              <h3 className="text-2xl font-semibold mb-3">Hashtag Generator</h3>
-              <p className="text-muted-foreground">
-                Get relevant hashtag suggestions based on your content. Increase 
-                reach and discoverability across platforms.
-              </p>
-            </Card>
+                  <h3 className="text-2xl font-semibold mb-4 text-slate-900">
+                    {feature.title}
+                  </h3>
 
-            <Card className="p-8">
-              <Sparkles className="h-12 w-12 mb-4 text-primary" />
-              <h3 className="text-2xl font-semibold mb-3">Content Expansion</h3>
-              <p className="text-muted-foreground">
-                Turn short ideas into full blog posts. Expand bullet points into 
-                detailed content with AI assistance.
-              </p>
-            </Card>
+                  <p className="text-slate-600 leading-relaxed text-base">
+                    {feature.description}
+                  </p>
+
+                  {/* Bottom Row */}
+                  <div className="mt-10 flex items-center justify-between">
+                    <span className="text-sm text-slate-400">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-indigo-400 text-sm font-medium tracking-wide group-hover:translate-x-2 transition-transform duration-500">
+                      Learn More →
+                    </span>
+                  </div>
+
+                  {/* Gradient underline */}
+                  <div className="mt-6 h-px w-full bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
+      {/* CTA Section */}
       <section className="py-20 px-4">
         <div className="container mx-auto max-w-4xl text-center">
           <h2 className="text-4xl font-bold mb-6">Never face writer's block again</h2>
@@ -89,4 +129,3 @@ export default function CopywritingPage() {
     </div>
   );
 }
-

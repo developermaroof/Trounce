@@ -1,9 +1,8 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { useRef } from "react";
+import { motion } from "framer-motion";
 
 interface HeroSplitProps {
   badge?: string;
@@ -13,91 +12,112 @@ interface HeroSplitProps {
     primary?: { text: string; url: string };
     secondary?: { text: string; url: string };
   };
-  image: { src: string; alt: string };
-  reverse?: boolean;
 }
 
-const HeroSplit = ({ heading, description, buttons, image, reverse }: HeroSplitProps) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const { left, top, width, height } = card.getBoundingClientRect();
-    const x = e.clientX - left - width / 2;
-    const y = e.clientY - top - height / 2;
-    card.style.transform = `rotateY(${x * 0.015}deg) rotateX(${-y * 0.015}deg) scale(1.02)`;
-  };
-
-  const handleMouseLeave = () => {
-    const card = cardRef.current;
-    if (!card) return;
-    card.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
-  };
-
+const HeroSplit = ({ heading, description, buttons, badge }: HeroSplitProps) => {
   return (
-    <section className="py-16 px-4 bg-white relative overflow-hidden">
-      <div className="container mx-auto">
-        <div className={`grid items-center gap-8 lg:grid-cols-2 ${reverse ? "lg:[&>*:first-child]:order-2" : ""}`}>
-          {/* Text Section */}
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-left z-20 relative">
-            <h1 className="my-6 text-4xl lg:text-6xl font-extrabold text-gray-900">
+    <section className="relative py-32 px-6 bg-white overflow-hidden">
+      {/* Ambient Digital Background */}
+      <div className="absolute inset-0">
+        {/* Subtle grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.02)_1px,transparent_1px)] bg-[size:60px_60px]" />
+        {/* Animated glowing orbs */}
+        <div className="absolute -top-20 -left-20 w-64 h-64 bg-indigo-200/20 blur-3xl animate-pulse-slow rounded-full" />
+        <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-cyan-200/20 blur-3xl animate-pulse-slow rounded-full" />
+      </div>
+
+      <div className="relative max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16">
+        {/* LEFT CONTENT */}
+        <div className="flex-1 text-center lg:text-left z-10">
+          {badge && (
+            <span className="inline-block mb-4 px-4 py-1 text-sm font-semibold text-indigo-600 bg-indigo-50 rounded-full">
+              {badge}
+            </span>
+          )}
+
+          <motion.h1
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-4xl md:text-6xl font-extrabold leading-tight text-gray-900"
+          >
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-cyan-500">
               {heading}
-            </h1>
-            <p className="text-gray-600 mb-8 max-w-xl lg:text-xl">{description}</p>
-            <div className="flex w-full flex-col gap-2 sm:flex-row lg:justify-start">
-              {buttons?.primary && (
-                <Button asChild className="w-full sm:w-auto">
-                  <a href={buttons.primary.url}>{buttons.primary.text}</a>
-                </Button>
-              )}
-              {buttons?.secondary && (
-                <Button asChild variant="outline" className="w-full sm:w-auto">
-                  <a href={buttons.secondary.url}>
-                    {buttons.secondary.text}
-                    <ArrowRight className="size-4 ml-2" />
-                  </a>
-                </Button>
-              )}
-            </div>
+            </span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+            className="mt-6 text-gray-600 max-w-xl text-lg lg:text-xl leading-relaxed"
+          >
+            {description}
+          </motion.p>
+
+          <div className="mt-10 flex flex-col sm:flex-row gap-4">
+            {buttons?.primary && (
+              <Button asChild className="px-8 py-5 text-base">
+                <a href={buttons.primary.url}>{buttons.primary.text}</a>
+              </Button>
+            )}
+            {buttons?.secondary && (
+              <Button asChild variant="outline" className="px-8 py-5 text-base">
+                <a href={buttons.secondary.url}>
+                  {buttons.secondary.text}
+                  <ArrowRight className="size-4 ml-2" />
+                </a>
+              </Button>
+            )}
           </div>
 
-          {/* Image Section */}
-          <div
-            className="relative w-full rounded-xl shadow-lg cursor-pointer perspective-[1000px] z-10"
-            ref={cardRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-          >
-            {/* Main Image */}
-            <Image
-              src={image.src}
-              alt={image.alt}
-              height={500}
-              width={1000}
-              className="w-full h-full object-cover rounded-xl transition-transform duration-700 ease-out transform hover:scale-105"
-            />
-
-            {/* Soft Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-white/50 to-transparent rounded-xl pointer-events-none transition-opacity duration-700" />
-
-            {/* Floating Shapes (Subtle) */}
-            <div className="absolute -top-8 left-8 w-16 h-16 bg-purple-200/30 blur-3xl rounded-full animate-pulse-slow"></div>
-            <div className="absolute -bottom-10 right-10 w-24 h-24 bg-teal-200/30 blur-3xl rounded-full animate-spin-slow"></div>
-
-            {/* Glassmorphic Card */}
-            <div className="absolute bottom-6 left-6 backdrop-blur-xl bg-white/20 border border-white/30 px-6 py-4 rounded-xl shadow-md transform transition-all duration-500 hover:scale-105 hover:translate-y-[-3px]">
-              <h3 className="text-gray-900 font-semibold text-lg">{heading}</h3>
-              <p className="text-gray-700 text-sm">Premium interactive visuals</p>
-            </div>
-
-            {/* Particle Sparks (Subtle) */}
-            <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute top-10 left-5 w-2 h-2 bg-gray-300/40 rounded-full animate-bounce-slow" />
-              <div className="absolute bottom-12 right-16 w-1.5 h-1.5 bg-gray-400/40 rounded-full animate-bounce-slow" />
-            </div>
+          {/* Trust Indicators */}
+          <div className="mt-12 flex flex-wrap gap-8 text-sm font-medium text-gray-500">
+            <span>✔ Enterprise-grade Security</span>
+            <span>✔ 24/7 Monitoring</span>
+            <span>✔ 500+ Clients Worldwide</span>
           </div>
         </div>
+
+        {/* RIGHT DIGITAL PANEL */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1 }}
+          className="flex-1 relative p-10 rounded-3xl bg-white/70 backdrop-blur-xl border border-gray-200 shadow-2xl"
+        >
+          {/* Animated Lines */}
+          <div className="absolute inset-0 rounded-3xl overflow-hidden">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className={`absolute w-full h-px bg-gradient-to-r from-transparent via-indigo-300 to-transparent top-[${10 + i * 15}%] animate-pulse`}
+              />
+            ))}
+          </div>
+
+          {/* Digital Stats */}
+          <div className="grid grid-cols-2 gap-6 relative z-10">
+            {[
+              { label: "System Uptime", value: "99.99%" },
+              { label: "Response Time", value: "2.7ms" },
+              { label: "Security Grade", value: "A++" },
+              { label: "Active Nodes", value: "256+" },
+            ].map((item, i) => (
+              <div
+                key={i}
+                className="p-6 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-lg transition"
+              >
+                <p className="text-sm text-gray-500">{item.label}</p>
+                <h3 className="text-2xl font-bold text-gray-900 mt-1">{item.value}</h3>
+              </div>
+            ))}
+          </div>
+
+          {/* Ambient Glow Circles */}
+          <div className="absolute -top-12 -right-12 w-48 h-48 bg-indigo-300/20 blur-3xl rounded-full animate-pulse-slow" />
+          <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-cyan-300/20 blur-3xl rounded-full animate-pulse-slow" />
+        </motion.div>
       </div>
     </section>
   );

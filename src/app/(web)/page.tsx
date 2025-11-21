@@ -56,34 +56,32 @@ const heroContent = {
 };
 
 const featuresContent = {
-  heading: "Create social media content. Faster.",
-  description:
-    "We help you generate and post content quickly - both manually and automatically.",
-  feature1: {
-    title: "AI Writing",
-    description:
-      "Our AI assistant helps you generate marketing text for social media posts or blogs in 26 languages.",
-    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=600&fit=crop&q=80",
-  },
-  feature2: {
-    title: "Automation",
-    description:
-      "Plan, schedule and approve content at optimal times. Even for years upfront.",
-    image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&h=600&fit=crop&q=80",
-  },
-  feature3: {
-    title: "Scheduling",
-    description:
-      "Instant recommendations on performance or reach with automated reporting.",
-    image: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=800&h=600&fit=crop&q=80",
-  },
-  feature4: {
-    title: "Analytics",
-    description:
-      "Ensuring fast loading times and smooth performance through optimized code and assets.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop&q=80",
-  },
+  heading: "Why Choose Our Platform",
+  description: "A premium experience built for modern professional websites.",
+  features: [
+    {
+      title: "Smart Automation",
+      description: "AI powered workflows that save time and increase productivity.",
+      accent: "linear-gradient(90deg,#6366f1,#22d3ee)"
+    },
+    {
+      title: "Enterprise Security",
+      description: "End-to-end encryption and secure architecture.",
+      accent: "linear-gradient(90deg,#f97316,#fb7185)"
+    },
+    {
+      title: "Premium UI Experience",
+      description: "Glassmorphism design with smooth micro-interactions.",
+      accent: "linear-gradient(90deg,#10b981,#34d399)"
+    },
+    {
+      title: "Scalable Architecture",
+      description: "Built to grow with your business seamlessly.",
+      accent: "linear-gradient(90deg,#a855f7,#ec4899)"
+    }
+  ]
 };
+
 
 const timelineContent = {
   heading: "Experience the difference with us",
