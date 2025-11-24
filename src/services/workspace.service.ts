@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   workspaceApi,
-  Workspace,
   WorkspaceCreateData,
   WorkspaceUpdateData,
 } from "../routes/workspace.api";

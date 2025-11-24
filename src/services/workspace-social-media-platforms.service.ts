@@ -42,13 +42,12 @@ export const useDeleteWorkspaceAccount = () => {
 };
 
 export const useCreateWorkspace = () => {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: createWorkspace,
     onSuccess: () => {
       // You can invalidate any related queries here if needed
       // For example, if you have a workspaces list query:
+      // const queryClient = useQueryClient();
       // queryClient.invalidateQueries({
       //   queryKey: ["workspaces"],
       // });
