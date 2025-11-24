@@ -13,7 +13,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Eye,
+  Search,
+  Loader2,
+  Check,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   useAllAgencies,
@@ -25,6 +33,107 @@ import {
 import { SuperAdminAgency } from "@/routes/agency.api";
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Agency Plan type
+interface AgencyPlan {
+  _id: string;
+  name: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  details: {
+    socialProfiles: number;
+    AiCredits: number;
+    automationRuns: number;
+    products: number;
+    workspaceCount: number;
+    userCount: number;
+    paymentPlanId: string;
+  };
+  createdAt: string;
+  isActive: boolean;
+}
+
+// SuperAdmin User ID - TODO: Replace with actual SuperAdmin user ID from auth when implemented
+const SUPERADMIN_USER_ID = "799a5aad2e4a638462b8e973";
+
+// Dummy plans data (same as agency-plans page)
+const dummyPlans: AgencyPlan[] = [
+  {
+    _id: "1",
+    name: "Starter",
+    monthlyPrice: 29,
+    annualPrice: 290,
+    details: {
+      socialProfiles: 5,
+      AiCredits: 100,
+      automationRuns: 50,
+      products: 10,
+      workspaceCount: 2,
+      userCount: 3,
+      paymentPlanId: "plan_starter_001",
+    },
+    createdAt: "2025-01-15T10:30:00.000Z",
+    isActive: true,
+  },
+  {
+    _id: "2",
+    name: "Professional",
+    monthlyPrice: 79,
+    annualPrice: 790,
+    details: {
+      socialProfiles: 15,
+      AiCredits: 500,
+      automationRuns: 200,
+      products: 50,
+      workspaceCount: 5,
+      userCount: 10,
+      paymentPlanId: "plan_professional_001",
+    },
+    createdAt: "2025-01-10T09:15:00.000Z",
+    isActive: true,
+  },
+  {
+    _id: "3",
+    name: "Enterprise",
+    monthlyPrice: 199,
+    annualPrice: 1990,
+    details: {
+      socialProfiles: 50,
+      AiCredits: 2000,
+      automationRuns: 1000,
+      products: 200,
+      workspaceCount: 20,
+      userCount: 50,
+      paymentPlanId: "plan_enterprise_001",
+    },
+    createdAt: "2025-01-05T08:00:00.000Z",
+    isActive: true,
+  },
+  {
+    _id: "4",
+    name: "Basic",
+    monthlyPrice: 9,
+    annualPrice: 90,
+    details: {
+      socialProfiles: 2,
+      AiCredits: 25,
+      automationRuns: 10,
+      products: 5,
+      workspaceCount: 1,
+      userCount: 1,
+      paymentPlanId: "plan_basic_001",
+    },
+    createdAt: "2024-12-20T12:00:00.000Z",
+    isActive: false,
+  },
+];
+
+// Helper function to get current plan for an agency (dummy - will be replaced with API)
+const getCurrentPlanForAgency = (agencyId: string): AgencyPlan | null => {
+  // For now, assign plans randomly or use first plan as default
+  // This will be replaced with actual API call later
+  return dummyPlans[1] || null; // Default to Professional plan
+};
+
 export default function AgenciesPage() {
   const router = useRouter();
   const [selectedAgency, setSelectedAgency] = useState<SuperAdminAgency | null>(
@@ -34,10 +143,12 @@ export default function AgenciesPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isUpgradePlanModalOpen, setIsUpgradePlanModalOpen] = useState(false);
+  const [selectedPlanForUpgrade, setSelectedPlanForUpgrade] =
+    useState<AgencyPlan | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [createFormData, setCreateFormData] = useState({
     name: "",
-    userId: "",
   });
   const [updateFormData, setUpdateFormData] = useState({ name: "" });
 
@@ -70,20 +181,20 @@ export default function AgenciesPage() {
   };
 
   const handleCreate = () => {
-    setCreateFormData({ name: "", userId: "" });
+    setCreateFormData({ name: "" });
     setIsCreateModalOpen(true);
   };
 
   const handleCreateSubmit = async () => {
-    if (!createFormData.name || !createFormData.userId) return;
+    if (!createFormData.name) return;
 
     try {
       await createMutation.mutateAsync({
         name: createFormData.name,
-        userId: createFormData.userId,
+        userId: SUPERADMIN_USER_ID,
       });
       setIsCreateModalOpen(false);
-      setCreateFormData({ name: "", userId: "" });
+      setCreateFormData({ name: "" });
     } catch (error) {
       console.error("Error creating agency:", error);
     }
@@ -137,6 +248,30 @@ export default function AgenciesPage() {
     } catch (error) {
       console.error("Error updating agency status:", error);
     }
+  };
+
+  const handleUpgradePlan = () => {
+    setIsUpgradePlanModalOpen(true);
+  };
+
+  const handleSelectPlan = (plan: AgencyPlan) => {
+    setSelectedPlanForUpgrade(plan);
+  };
+
+  const handleConfirmPlanUpgrade = async () => {
+    if (!selectedAgency || !selectedPlanForUpgrade) return;
+
+    // TODO: Implement API call to update agency plan
+    console.log("Upgrading agency plan:", {
+      agencyId: selectedAgency._id,
+      planId: selectedPlanForUpgrade._id,
+      planName: selectedPlanForUpgrade.name,
+    });
+
+    // Close modals and reset
+    setIsUpgradePlanModalOpen(false);
+    setSelectedPlanForUpgrade(null);
+    // Optionally refresh agencies data
   };
 
   return (
@@ -377,6 +512,76 @@ export default function AgenciesPage() {
                   </Badge>
                 </div>
               </div>
+
+              {/* Current Plan Section */}
+              <div className="border-t pt-4 mt-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">
+                      Current Plan
+                    </p>
+                    {(() => {
+                      const currentPlan = getCurrentPlanForAgency(
+                        selectedAgency._id
+                      );
+                      return currentPlan ? (
+                        <div>
+                          <p className="text-sm sm:text-base font-semibold">
+                            {currentPlan.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            ${currentPlan.monthlyPrice}/mo or $
+                            {currentPlan.annualPrice}/yr
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          No plan assigned
+                        </p>
+                      );
+                    })()}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleUpgradePlan}
+                    className="text-xs sm:text-sm"
+                  >
+                    Upgrade Plan
+                  </Button>
+                </div>
+                {(() => {
+                  const currentPlan = getCurrentPlanForAgency(
+                    selectedAgency._id
+                  );
+                  return currentPlan ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                      <div className="p-2 bg-muted rounded">
+                        <span className="text-muted-foreground">Users: </span>
+                        <span className="font-medium">
+                          {currentPlan.details.userCount}
+                        </span>
+                      </div>
+                      <div className="p-2 bg-muted rounded">
+                        <span className="text-muted-foreground">
+                          Workspaces:{" "}
+                        </span>
+                        <span className="font-medium">
+                          {currentPlan.details.workspaceCount}
+                        </span>
+                      </div>
+                      <div className="p-2 bg-muted rounded">
+                        <span className="text-muted-foreground">
+                          Social Profiles:{" "}
+                        </span>
+                        <span className="font-medium">
+                          {currentPlan.details.socialProfiles}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null;
+                })()}
+              </div>
             </div>
           )}
         </DialogContent>
@@ -405,20 +610,6 @@ export default function AgenciesPage() {
                 }
               />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="userId">User ID</Label>
-              <Input
-                id="userId"
-                placeholder="Enter user ID"
-                value={createFormData.userId}
-                onChange={(e) =>
-                  setCreateFormData({
-                    ...createFormData,
-                    userId: e.target.value,
-                  })
-                }
-              />
-            </div>
           </div>
           <DialogFooter>
             <Button
@@ -430,11 +621,7 @@ export default function AgenciesPage() {
             </Button>
             <Button
               onClick={handleCreateSubmit}
-              disabled={
-                !createFormData.name ||
-                !createFormData.userId ||
-                createMutation.isPending
-              }
+              disabled={!createFormData.name || createMutation.isPending}
             >
               {createMutation.isPending ? (
                 <>
@@ -529,6 +716,113 @@ export default function AgenciesPage() {
               ) : (
                 "Delete"
               )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Upgrade Plan Modal */}
+      <Dialog
+        open={isUpgradePlanModalOpen}
+        onOpenChange={setIsUpgradePlanModalOpen}
+      >
+        <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Select Plan for {selectedAgency?.name}
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Choose a plan to upgrade or change the agency's current plan
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {dummyPlans
+                .filter((plan) => plan.isActive)
+                .map((plan) => (
+                  <div
+                    key={plan._id}
+                    className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                      selectedPlanForUpgrade?._id === plan._id
+                        ? "border-primary bg-primary/5"
+                        : "hover:border-primary/50"
+                    }`}
+                    onClick={() => handleSelectPlan(plan)}
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <Badge className="mb-2 text-xs sm:text-sm">
+                          {plan.name}
+                        </Badge>
+                        <div>
+                          <span className="text-2xl font-semibold">
+                            ${plan.monthlyPrice}
+                          </span>
+                          <span className="text-sm text-muted-foreground">
+                            /mo
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          ${plan.annualPrice}/yr
+                        </p>
+                      </div>
+                      {selectedPlanForUpgrade?._id === plan._id && (
+                        <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
+                          <Check className="h-3 w-3 text-primary-foreground" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="space-y-2 text-xs sm:text-sm">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Check className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>{plan.details.userCount} Users</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Check className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>{plan.details.workspaceCount} Workspaces</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Check className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>
+                          {plan.details.socialProfiles} Social Profiles
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Check className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>{plan.details.AiCredits} AI Credits</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Check className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>
+                          {plan.details.automationRuns} Automation Runs
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Check className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span>{plan.details.products} Products</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsUpgradePlanModalOpen(false);
+                setSelectedPlanForUpgrade(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirmPlanUpgrade}
+              disabled={!selectedPlanForUpgrade}
+            >
+              {selectedPlanForUpgrade
+                ? `Upgrade to ${selectedPlanForUpgrade.name}`
+                : "Select a Plan"}
             </Button>
           </DialogFooter>
         </DialogContent>
