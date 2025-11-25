@@ -10,7 +10,7 @@ import {
   Database,
   Layers,
   PieChart,
-  SquareKanban,
+  SquareKanban
 } from "lucide-react";
 import Cta from "@/components/web/cta";
 import Stats from "@/components/web/stats";
@@ -30,29 +30,34 @@ const heroContent = {
     {
       title: "Insights",
       icon: <SquareKanban />,
-      image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&h=800&fit=crop&q=80"
     },
     {
       title: "Metrics",
       icon: <BarChart />,
-      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop&q=80"
     },
     {
       title: "Trends",
       icon: <PieChart />,
-      image: "https://images.unsplash.com/photo-1543286386-713bdd548da4?w=1200&h=800&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1543286386-713bdd548da4?w=1200&h=800&fit=crop&q=80"
     },
     {
       title: "Sources",
       icon: <Database />,
-      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=800&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&h=800&fit=crop&q=80"
     },
     {
       title: "Models",
       icon: <Layers />,
-      image: "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=1200&h=800&fit=crop&q=80",
-    },
-  ],
+      image:
+        "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?w=1200&h=800&fit=crop&q=80"
+    }
+  ]
 };
 
 const featuresContent = {
@@ -61,7 +66,8 @@ const featuresContent = {
   features: [
     {
       title: "Smart Automation",
-      description: "AI powered workflows that save time and increase productivity.",
+      description:
+        "AI powered workflows that save time and increase productivity.",
       accent: "linear-gradient(90deg,#6366f1,#22d3ee)"
     },
     {
@@ -82,7 +88,6 @@ const featuresContent = {
   ]
 };
 
-
 const timelineContent = {
   heading: "Experience the difference with us",
   description:
@@ -90,37 +95,41 @@ const timelineContent = {
   buttons: {
     primary: {
       text: "Sign In",
-      url: "/login",
+      url: "/login"
     },
     secondary: {
       text: "Start For Free",
-      url: "/signup",
-    },
+      url: "/signup"
+    }
   },
   features: [
     {
-      image: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=600&h=400&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=600&h=400&fit=crop&q=80",
       title: "Dedicated Support",
       description:
-        "Expanded operations to 5 new countries, reaching millions of new users.",
+        "Expanded operations to 5 new countries, reaching millions of new users."
     },
     {
-      image: "https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=600&h=400&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=600&h=400&fit=crop&q=80",
       title: "Series B Funding",
       description:
-        "Secured $50M in Series B funding to accelerate product development.",
+        "Secured $50M in Series B funding to accelerate product development."
     },
     {
-      image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400&fit=crop&q=80",
       title: "Product Launch",
-      description: "Successfully launched our flagship product to market.",
+      description: "Successfully launched our flagship product to market."
     },
     {
-      image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=400&fit=crop&q=80",
+      image:
+        "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=400&fit=crop&q=80",
       title: "Company Founded",
-      description: "Started with a vision to revolutionize the industry.",
-    },
-  ],
+      description: "Started with a vision to revolutionize the industry."
+    }
+  ]
 };
 
 const heroContent1 = {
@@ -130,19 +139,19 @@ const heroContent1 = {
   buttons: {
     primary: {
       text: "Start Free",
-      url: "/signup",
+      url: "/signup"
     },
     secondary: {
       text: "See Examples",
-      url: "#features",
-    },
+      url: "#features"
+    }
   },
   image: {
-  src: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&h=700&fit=crop&q=80",
-  alt: "Ecommerce integration preview",
-},
+    src: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&h=700&fit=crop&q=80",
+    alt: "Ecommerce integration preview"
+  },
 
-  reverse: false,
+  reverse: false
 };
 
 const heroContent2 = {
@@ -152,18 +161,18 @@ const heroContent2 = {
   buttons: {
     primary: {
       text: "Try AI Tools",
-      url: "/signup",
+      url: "/signup"
     },
     secondary: {
       text: "See How It Works",
-      url: "#features",
-    },
+      url: "#features"
+    }
   },
   image: {
     src: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1000&h=700&fit=crop&q=80",
-    alt: "AI caption generator UI",
+    alt: "AI caption generator UI"
   },
-  reverse: true,
+  reverse: true
 };
 
 const heroContent3 = {
@@ -173,18 +182,18 @@ const heroContent3 = {
   buttons: {
     primary: {
       text: "Start Scheduling",
-      url: "/signup",
+      url: "/signup"
     },
     secondary: {
       text: "For Agencies",
-      url: "#pricing",
-    },
+      url: "#pricing"
+    }
   },
   image: {
     src: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=1000&h=700&fit=crop&q=80",
-    alt: "Social media calendar interface",
+    alt: "Social media calendar interface"
   },
-  reverse: false,
+  reverse: false
 };
 
 const faqItems = [
@@ -192,56 +201,57 @@ const faqItems = [
     id: "faq-1",
     question: "What is a FAQ?",
     answer:
-      "A FAQ is a list of frequently asked questions and answers on a particular topic.",
+      "A FAQ is a list of frequently asked questions and answers on a particular topic."
   },
   {
     id: "faq-2",
     question: "What is the purpose of a FAQ?",
     answer:
-      "The purpose of a FAQ is to provide answers to common questions and help users find the information they need quickly and easily.",
+      "The purpose of a FAQ is to provide answers to common questions and help users find the information they need quickly and easily."
   },
   {
     id: "faq-3",
     question: "How do I create a FAQ?",
     answer:
-      "To create a FAQ, you need to compile a list of common questions and answers on a particular topic and organize them in a clear and easy-to-navigate format.",
+      "To create a FAQ, you need to compile a list of common questions and answers on a particular topic and organize them in a clear and easy-to-navigate format."
   },
   {
     id: "faq-4",
     question: "What are the benefits of a FAQ?",
     answer:
-      "The benefits of a FAQ include providing quick and easy access to information, reducing the number of support requests, and improving the overall user experience.",
+      "The benefits of a FAQ include providing quick and easy access to information, reducing the number of support requests, and improving the overall user experience."
   },
   {
     id: "faq-5",
     question: "How should I organize my FAQ?",
     answer:
-      "You should organize your FAQ in a logical manner, grouping related questions together and ordering them from most basic to more advanced topics.",
+      "You should organize your FAQ in a logical manner, grouping related questions together and ordering them from most basic to more advanced topics."
   },
   {
     id: "faq-6",
     question: "How long should FAQ answers be?",
     answer:
-      "FAQ answers should be concise and to the point, typically a few sentences or a short paragraph is sufficient for most questions.",
+      "FAQ answers should be concise and to the point, typically a few sentences or a short paragraph is sufficient for most questions."
   },
   {
     id: "faq-7",
     question: "Should I include links in my FAQ?",
     answer:
-      "Yes, including links to more detailed information or related resources can be very helpful for users who want to learn more about a particular topic.",
-  },
+      "Yes, including links to more detailed information or related resources can be very helpful for users who want to learn more about a particular topic."
+  }
 ];
 
 export const metadata: Metadata = {
   title: "Content Management - Trounce",
   description:
-    "Manage all your creative assets and posts in one place with Trounce's powerful content management system.",
+    "Manage all your creative assets and posts in one place with Trounce's powerful content management system."
 };
 function Home() {
   return (
     <>
-      <Hero {...heroContent} />
-      <ProfessionalTabs />
+      {/* <Hero {...heroContent} /> */}
+      <ProfessionalTabs tabs={heroContent.tabs} />
+
       <TrustedByCompanies />
       <Features {...featuresContent} />
       <Integration />
