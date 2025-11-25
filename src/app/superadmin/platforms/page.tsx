@@ -8,10 +8,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Pencil, Trash2, Eye, Search } from "lucide-react";
 
@@ -21,6 +22,7 @@ interface Platform {
   name: string;
   description: string;
   color: string; // Tailwind color for icon/bg
+  isActive: boolean;
 }
 
 export default function PlatformsPage() {
@@ -38,9 +40,10 @@ export default function PlatformsPage() {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    color: ""
+    color: "",
   });
 
+  // Filtered platforms based on search
   const filteredPlatforms = platforms.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -61,7 +64,8 @@ export default function PlatformsPage() {
       id: Date.now().toString(),
       name: formData.name,
       description: formData.description,
-      color: formData.color
+      color: formData.color,
+      isActive: true,
     };
     setPlatforms([...platforms, newPlatform]);
     setIsCreateModalOpen(false);
@@ -72,7 +76,7 @@ export default function PlatformsPage() {
     setFormData({
       name: platform.name,
       description: platform.description,
-      color: platform.color
+      color: platform.color,
     });
     setIsUpdateModalOpen(true);
   };
@@ -81,7 +85,9 @@ export default function PlatformsPage() {
     if (!selectedPlatform) return;
     setPlatforms(
       platforms.map((p) =>
-        p.id === selectedPlatform.id ? { ...p, ...formData } : p
+        p.id === selectedPlatform.id
+          ? { ...p, ...formData }
+          : p
       )
     );
     setIsUpdateModalOpen(false);
@@ -105,91 +111,129 @@ export default function PlatformsPage() {
     setIsViewModalOpen(true);
   };
 
+  const handleToggleStatus = (platform: Platform) => {
+    setPlatforms(
+      platforms.map((p) =>
+        p.id === platform.id ? { ...p, isActive: !p.isActive } : p
+      )
+    );
+  };
+
   return (
-    <div className="p-6 flex flex-col gap-4">
-      {/* Header + Search + Add */}
+    <div className="flex flex-col gap-4 p-6">
+      {/* Header + Search + Create */}
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div className="relative flex-1 sm:flex-none">
+        <div className="relative flex-1 sm:flex-none max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
+          <Input
             type="text"
-            placeholder="Search FAQs..."
+            placeholder="Search platforms by name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 border rounded-xl p-2 w-full sm:w-64"
+            className="pl-9 h-9 sm:h-10 text-sm"
           />
         </div>
-        <div className="flex items-center gap-2">
-          <Button onClick={handleCreate} size="sm">
-            <Plus className="h-4 w-4 mr-1" /> Add Platform
-          </Button>
-        </div>
+        <Button onClick={handleCreate} size="sm">
+          <Plus className="mr-2 h-4 w-4" /> Add Platform
+        </Button>
       </div>
 
       {/* Table */}
-      <Card className="rounded-2xl shadow-md">
-        <CardContent className="p-4">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b bg-muted/50">
-                <th className="p-2">Name</th>
-                <th className="p-2">Description</th>
-                <th className="p-2">Color</th>
-                <th className="p-2 text-right">Actions</th>
+      <div className="rounded-md border overflow-x-auto">
+        <table className="w-full min-w-[600px]">
+          <thead>
+            <tr className="border-b bg-muted/50">
+              <th className="p-2 text-left text-sm font-medium text-muted-foreground">
+                Name
+              </th>
+              <th className="p-2 text-left text-sm font-medium text-muted-foreground">
+                Description
+              </th>
+              <th className="p-2 text-left text-sm font-medium text-muted-foreground">
+                Color
+              </th>
+              <th className="p-2 text-left text-sm font-medium text-muted-foreground">
+                Status
+              </th>
+              <th className="p-2 text-right text-sm font-medium text-muted-foreground">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredPlatforms.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="p-4 text-center text-sm text-muted-foreground"
+                >
+                  {searchQuery
+                    ? `No platforms found matching "${searchQuery}"`
+                    : "No platforms found"}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {filteredPlatforms.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="p-4 text-center text-gray-500">
-                    No platforms found
+            ) : (
+              filteredPlatforms.map((platform) => (
+                <tr
+                  key={platform.id}
+                  className="border-b hover:bg-muted/50 transition-colors"
+                >
+                  <td className="p-2">{platform.name}</td>
+                  <td className="p-2">{platform.description}</td>
+                  <td className="p-2">
+                    <span
+                      className={`px-2 py-1 rounded text-white text-xs ${platform.color}`}
+                    >
+                      {platform.color}
+                    </span>
+                  </td>
+                  <td className="p-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="p-0 h-auto"
+                      onClick={() => handleToggleStatus(platform)}
+                    >
+                      <Badge
+                        variant={platform.isActive ? "default" : "outline"}
+                        className="text-xs cursor-pointer"
+                      >
+                        {platform.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </Button>
+                  </td>
+                  <td className="p-2 flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleView(platform)}
+                      className="h-7 w-7 p-0"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleUpdate(platform)}
+                      className="h-7 w-7 p-0"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDelete(platform)}
+                      className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </td>
                 </tr>
-              ) : (
-                filteredPlatforms.map((platform) => (
-                  <tr key={platform.id} className="border-b hover:bg-muted/50">
-                    <td className="p-2">{platform.name}</td>
-                    <td className="p-2">{platform.description}</td>
-                    <td className="p-2">
-                      <span
-                        className={`px-2 py-1 rounded text-white text-xs ${platform.color}`}
-                      >
-                        {platform.color}
-                      </span>
-                    </td>
-                    <td className="p-2 flex justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleView(platform)}
-                        className="h-7 w-7 p-0"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleUpdate(platform)}
-                        className="h-7 w-7 p-0"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDelete(platform)}
-                        className="h-7 w-7 p-0 text-destructive hover:text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
       {/* CREATE MODAL */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
@@ -201,11 +245,7 @@ export default function PlatformsPage() {
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label>Name</Label>
-              <Input
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-              />
+              <Input name="name" value={formData.name} onChange={handleChange} />
             </div>
             <div className="grid gap-2">
               <Label>Description</Label>
@@ -216,19 +256,12 @@ export default function PlatformsPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Color (Tailwind class, e.g., bg-blue-500)</Label>
-              <Input
-                name="color"
-                value={formData.color}
-                onChange={handleChange}
-              />
+              <Label>Color (Tailwind class)</Label>
+              <Input name="color" value={formData.color} onChange={handleChange} />
             </div>
           </div>
           <DialogFooter className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setIsCreateModalOpen(false)}
-            >
+            <Button variant="outline" onClick={() => setIsCreateModalOpen(false)}>
               Cancel
             </Button>
             <Button onClick={handleCreateSubmit}>Save</Button>
@@ -246,11 +279,7 @@ export default function PlatformsPage() {
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label>Name</Label>
-              <Input
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-              />
+              <Input name="name" value={formData.name} onChange={handleChange} />
             </div>
             <div className="grid gap-2">
               <Label>Description</Label>
@@ -261,19 +290,12 @@ export default function PlatformsPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label>Color (Tailwind class, e.g., bg-blue-500)</Label>
-              <Input
-                name="color"
-                value={formData.color}
-                onChange={handleChange}
-              />
+              <Label>Color (Tailwind class)</Label>
+              <Input name="color" value={formData.color} onChange={handleChange} />
             </div>
           </div>
           <DialogFooter className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setIsUpdateModalOpen(false)}
-            >
+            <Button variant="outline" onClick={() => setIsUpdateModalOpen(false)}>
               Cancel
             </Button>
             <Button onClick={handleUpdateSubmit}>Update</Button>
@@ -291,11 +313,13 @@ export default function PlatformsPage() {
               be undone.
             </DialogDescription>
           </DialogHeader>
+          {selectedPlatform && (
+            <div className="py-4">
+              <p className="text-sm font-medium">Platform: {selectedPlatform.name}</p>
+            </div>
+          )}
           <DialogFooter className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setIsDeleteModalOpen(false)}
-            >
+            <Button variant="outline" onClick={() => setIsDeleteModalOpen(false)}>
               Cancel
             </Button>
             <Button variant="destructive" onClick={handleDeleteConfirm}>
@@ -313,19 +337,19 @@ export default function PlatformsPage() {
           </DialogHeader>
           {selectedPlatform && (
             <div className="py-4 space-y-2">
-              <p>
-                <strong>Name:</strong> {selectedPlatform.name}
-              </p>
-              <p>
-                <strong>Description:</strong> {selectedPlatform.description}
-              </p>
+              <p><strong>Name:</strong> {selectedPlatform.name}</p>
+              <p><strong>Description:</strong> {selectedPlatform.description}</p>
               <p>
                 <strong>Color:</strong>{" "}
-                <span
-                  className={`px-2 py-1 rounded text-white ${selectedPlatform.color}`}
-                >
+                <span className={`px-2 py-1 rounded text-white ${selectedPlatform.color}`}>
                   {selectedPlatform.color}
                 </span>
+              </p>
+              <p>
+                <strong>Status:</strong>{" "}
+                <Badge variant={selectedPlatform.isActive ? "default" : "outline"} className="text-xs">
+                  {selectedPlatform.isActive ? "Active" : "Inactive"}
+                </Badge>
               </p>
             </div>
           )}

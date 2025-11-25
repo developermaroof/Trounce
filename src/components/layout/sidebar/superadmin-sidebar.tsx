@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { LayoutDashboard, Building2, Users, CreditCard,PenLine,SquareStack } from "lucide-react";
+import { LayoutDashboard, Building2, Users, CreditCard,PenLine,SquareStack,Handshake } from "lucide-react";
 
 import {
   Sidebar,
@@ -42,7 +42,7 @@ const data = {
      {
       title: "Clients",
       url: "/superadmin/clients",
-      icon: Users,
+      icon: Handshake,
     },
          {
       title: "FAQ",
