@@ -11,7 +11,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
-  FormMessage
+  FormMessage,
 } from "../ui/form";
 import { ApiButton } from "../shared/api-button";
 import Link from "next/link";
@@ -25,7 +25,7 @@ import { SignupForm } from "./signup";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Email is required").email("Invalid email"),
-  password: z.string().min(1, "Password is required")
+  password: z.string().min(1, "Password is required"),
 });
 
 export function LoginForm({
@@ -41,7 +41,7 @@ export function LoginForm({
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" }
+    defaultValues: { email: "", password: "" },
   });
 
   const loginMutation = useLogin();
@@ -73,7 +73,7 @@ export function LoginForm({
             lastName: data.lastName ?? "",
             fullName: data.fullName ?? "",
             isPaymentVerified: data.isPaymentVerified ?? false,
-            userRole: data.userRole ?? ""
+            userRole: data.userRole ?? "",
           });
 
           if (data.userType === "New user") router.replace("/register-user");
@@ -86,8 +86,8 @@ export function LoginForm({
       onError: (err: any) =>
         form.setError("email", {
           type: "manual",
-          message: err?.response?.data?.message || "Login failed"
-        })
+          message: err?.response?.data?.message || "Login failed",
+        }),
     });
   }
 

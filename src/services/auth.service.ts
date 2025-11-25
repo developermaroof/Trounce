@@ -4,6 +4,8 @@ import {
   login,
   googleLogin,
   facebookLogin,
+  facebookConnectCallback,
+  facebookPost,
   updateUser,
   updatePassword,
   getUserDetails,
@@ -51,6 +53,19 @@ export const useGoogleLogin = () =>
 export const useFacebookLogin = () =>
   useMutation({
     mutationFn: facebookLogin,
+  });
+
+//  Facebook Connect Callback
+export const useFacebookConnectCallback = () =>
+  useMutation({
+    mutationFn: ({ code, state }: { code: string; state?: string }) =>
+      facebookConnectCallback(code, state),
+  });
+
+//  Facebook Post
+export const useFacebookPost = () =>
+  useMutation({
+    mutationFn: facebookPost,
   });
 
 //  Update User

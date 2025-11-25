@@ -4,6 +4,8 @@ import {
   twitterCallback,
   linkedInAuthorization,
   linkedInCallback,
+  facebookAuthorization,
+  facebookCallback,
 } from "@/routes/social-media-platforms.api";
 
 export const useTwitterAuthorization = () =>
@@ -24,4 +26,14 @@ export const useLinkedInAuthorization = () =>
 export const useLinkedInCallback = () =>
   useMutation({
     mutationFn: linkedInCallback,
+  });
+
+export const useFacebookAuthorization = () =>
+  useMutation({
+    mutationFn: facebookAuthorization,
+  });
+
+export const useFacebookCallback = () =>
+  useMutation({
+    mutationFn: facebookCallback,
   });

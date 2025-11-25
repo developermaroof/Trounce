@@ -2,149 +2,125 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useUserAuthStore } from "@/store/use-auth-user-store";
+import { useQueryClient } from "@tanstack/react-query";
+import { useFacebookCallback } from "@/services/social-media-platforms.service";
 
 export default function FacebookCallbackPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setUser } = useUserAuthStore();
-  const [status, setStatus] = useState<"loading" | "success" | "error">(
-    "loading"
-  );
-  const [message, setMessage] = useState("");
+  const queryClient = useQueryClient();
+  const [isProcessing, setIsProcessing] = useState(true);
+
+  const code = searchParams.get("code");
+  const state = searchParams.get("state");
+  const error = searchParams.get("error");
+  const error_description = searchParams.get("error_description");
+
+  const facebookCallbackMutation = useFacebookCallback();
 
   useEffect(() => {
-    const handleFacebookCallback = async () => {
+    const handleCallback = async () => {
+      if (error) {
+        console.error("Facebook OAuth error:", error, error_description);
+        router.push("/accounts?error=facebook_auth_failed");
+        return;
+      }
+
+      if (!code) {
+        console.error("Missing Facebook authorization code");
+        router.push("/accounts?error=missing_code");
+        return;
+      }
+
       try {
-        const code = searchParams.get("code");
-        const error = searchParams.get("error");
-        const state = searchParams.get("state");
+        console.log("Processing Facebook callback...");
+        console.log("code:", code);
+        console.log("state:", state);
 
-        if (error) {
-          setStatus("error");
-          setMessage(`Facebook connection failed: ${error}`);
-          return;
-        }
+        // Get workspaceId from localStorage
+        const storedWorkspaceId = localStorage.getItem(
+          "facebook_auth_workspaceId"
+        );
+        console.log(
+          "Retrieved workspaceId from localStorage:",
+          storedWorkspaceId
+        );
 
-        if (!code) {
-          setStatus("error");
-          setMessage("No authorization code received from Facebook");
-          return;
-        }
-
-        // Call your backend API to handle the Facebook OAuth
-        const response = await fetch("/api/auth/facebook/callback", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
+        facebookCallbackMutation.mutate(
+          {
             code,
-            state,
-          }),
-        });
+            state: state || undefined,
+            workspaceId: storedWorkspaceId || undefined,
+          },
+          {
+            onSuccess: (response) => {
+              console.log("Facebook callback response:", response.data);
 
-        const data = await response.json();
+              if (response.data?.message === "Facebook account connected!") {
+                console.log("Facebook account connected successfully!");
 
-        if (data.success) {
-          setStatus("success");
-          setMessage("Facebook connected successfully!");
+                if (response.data.userDetails) {
+                  console.log(
+                    "Connected Facebook user:",
+                    response.data.userDetails
+                  );
+                }
 
-          // Set user data if provided
-          if (data.data) {
-            setUser(data.data);
+                // Invalidate React Query caches to refresh data
+                queryClient.invalidateQueries({
+                  queryKey: ["agency-social-accounts"],
+                });
+                queryClient.invalidateQueries({
+                  queryKey: ["workspace-accounts"],
+                });
+
+                // Clean up localStorage after successful connection
+                localStorage.removeItem("facebook_auth_workspaceId");
+
+                // Redirect to accounts page
+                router.push("/accounts?success=facebook_connected");
+              } else {
+                throw new Error("Unexpected response from server");
+              }
+            },
+            onError: (error: any) => {
+              console.error("Facebook callback error:", error);
+              router.push(
+                `/accounts?error=${
+                  error?.response?.data?.message || "callback_failed"
+                }`
+              );
+            },
           }
-
-          // Redirect to dashboard after a short delay
-          setTimeout(() => {
-            router.push("/dashboard");
-          }, 2000);
-        } else {
-          setStatus("error");
-          setMessage(data.message || "Facebook connection failed");
-        }
+        );
       } catch (error: any) {
         console.error("Facebook callback error:", error);
-        setStatus("error");
-        setMessage("Connection failed. Please try again.");
+        router.push("/accounts?error=callback_failed");
       }
     };
 
-    handleFacebookCallback();
-  }, [searchParams, router, setUser]);
+    handleCallback();
+  }, [
+    code,
+    state,
+    error,
+    error_description,
+    router,
+    facebookCallbackMutation,
+    queryClient,
+  ]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="max-w-md w-full bg-white rounded-lg shadow-md p-6">
         <div className="text-center">
-          {status === "loading" && (
-            <>
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                Connecting to Facebook...
-              </h2>
-              <p className="text-gray-600">
-                Please wait while we complete the connection.
-              </p>
-            </>
-          )}
-
-          {status === "success" && (
-            <>
-              <div className="text-green-600 mb-4">
-                <svg
-                  className="w-12 h-12 mx-auto"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                Success!
-              </h2>
-              <p className="text-gray-600">{message}</p>
-              <p className="text-sm text-gray-500 mt-2">
-                Redirecting to dashboard...
-              </p>
-            </>
-          )}
-
-          {status === "error" && (
-            <>
-              <div className="text-red-600 mb-4">
-                <svg
-                  className="w-12 h-12 mx-auto"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                Connection Failed
-              </h2>
-              <p className="text-gray-600">{message}</p>
-              <button
-                onClick={() => router.push("/accounts")}
-                className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
-              >
-                Try Again
-              </button>
-            </>
-          )}
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">
+            Connecting to Facebook...
+          </h2>
+          <p className="text-gray-600">
+            Please wait while we complete the connection.
+          </p>
         </div>
       </div>
     </div>

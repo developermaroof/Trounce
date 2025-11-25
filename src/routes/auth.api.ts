@@ -99,6 +99,23 @@ export const googleLogin = (data: GoogleLoginData) =>
 export const facebookLogin = (data: FacebookLoginData) =>
   instance.post("/users/facebook-login", data);
 
+// Facebook Connect APIs for account login
+export const facebookConnectLogin = () => instance.get("/facebook/login");
+
+export const facebookConnectCallback = (code: string, state?: string) => {
+  const params = new URLSearchParams({ code });
+  if (state) params.append("state", state);
+  return instance.get(`/facebook/callback?${params.toString()}`);
+};
+
+// Facebook Post API
+export interface FacebookPostData {
+  [key: string]: unknown;
+}
+
+export const facebookPost = (data: FacebookPostData) =>
+  instance.post("/facebook/post", data);
+
 export const updateUser = (userId: string, data: UpdateUserData) =>
   instance.put(`/users/updateUser/${userId}`, data);
 

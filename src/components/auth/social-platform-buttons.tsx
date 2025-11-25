@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
 import { useUserAuthStore } from "@/store/use-auth-user-store";
 import { useState, useEffect } from "react";
+import instance from "@/lib/axios";
 
 export function GoogleButton() {
   const [browserInfo, setBrowserInfo] = useState<any>(null);
@@ -98,6 +99,34 @@ export function GoogleButton() {
         <path d="M130 50.7c25.5 0 42.7 11 52.5 20.2l38.4-37.4C198.9 12.3 166.7 0 130 0 74.7 0 28.9 27.7 6.8 72l47.6 35.6C64.2 74.6 94.5 50.7 130 50.7z" />
       </svg>
       {googleLoginMutation.isPending ? "Signing in..." : "Login with Google"}
+    </Button>
+  );
+}
+
+export function FacebookButton() {
+  const router = useRouter();
+
+  const handleFacebookLogin = () => {
+    // Get the base URL from axios instance
+    const baseURL = instance.defaults.baseURL || "";
+    // Construct the Facebook login URL
+    const loginURL = `${baseURL}/facebook/login`;
+
+    // Redirect to Facebook login endpoint (which will redirect to Facebook OAuth)
+    window.location.href = loginURL;
+  };
+
+  return (
+    <Button variant="outline" className="w-full" onClick={handleFacebookLogin}>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        className="w-5 h-5 mr-2"
+      >
+        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+      </svg>
+      Login with Facebook
     </Button>
   );
 }
