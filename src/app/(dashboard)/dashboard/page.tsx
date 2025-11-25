@@ -325,7 +325,11 @@ export default function Home() {
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={() => setWorkspaceDialogOpen(true)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setWorkspaceDialogOpen(true)}
+            >
               <Plus className="mr-2 h-4 w-4" />
               Add Workspace
             </Button>

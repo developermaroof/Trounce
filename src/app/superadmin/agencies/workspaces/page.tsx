@@ -9,10 +9,12 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Plus, Pencil, Trash2, Eye, Search } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Plus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 // Dummy data for agencies (to get agency name)
@@ -117,7 +119,14 @@ function WorkspacesPageContent() {
     null
   );
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [createFormData, setCreateFormData] = useState({
+    name: "",
+  });
+  const [updateFormData, setUpdateFormData] = useState({ name: "" });
 
   // Get agency name from agency ID
   const agency = dummyAgencies.find((a) => a._id === agencyId);
@@ -149,15 +158,56 @@ function WorkspacesPageContent() {
   };
 
   const handleCreate = () => {
-    console.log("Create workspace");
+    setCreateFormData({ name: "" });
+    setIsCreateModalOpen(true);
+  };
+
+  const handleCreateSubmit = async () => {
+    if (!createFormData.name) return;
+
+    // TODO: Implement API call to create workspace
+    console.log("Creating workspace:", {
+      name: createFormData.name,
+      agencyId: agencyId || "",
+    });
+
+    setIsCreateModalOpen(false);
+    setCreateFormData({ name: "" });
   };
 
   const handleUpdate = (workspace: Workspace) => {
-    console.log("Update workspace:", workspace);
+    setSelectedWorkspace(workspace);
+    setUpdateFormData({ name: workspace.name });
+    setIsUpdateModalOpen(true);
+  };
+
+  const handleUpdateSubmit = async () => {
+    if (!selectedWorkspace || !updateFormData.name) return;
+
+    // TODO: Implement API call to update workspace
+    console.log("Updating workspace:", {
+      id: selectedWorkspace._id,
+      name: updateFormData.name,
+    });
+
+    setIsUpdateModalOpen(false);
+    setSelectedWorkspace(null);
+    setUpdateFormData({ name: "" });
   };
 
   const handleDelete = (workspace: Workspace) => {
-    console.log("Delete workspace:", workspace);
+    setSelectedWorkspace(workspace);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!selectedWorkspace) return;
+
+    // TODO: Implement API call to delete workspace
+    console.log("Deleting workspace:", selectedWorkspace._id);
+
+    setIsDeleteModalOpen(false);
+    setSelectedWorkspace(null);
   };
 
   return (
@@ -363,6 +413,125 @@ function WorkspacesPageContent() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Workspace Modal */}
+      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Create Workspace
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Add a new workspace to the agency
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="name" className="text-xs sm:text-sm">
+                Workspace Name
+              </Label>
+              <Input
+                id="name"
+                placeholder="Enter workspace name"
+                value={createFormData.name}
+                onChange={(e) =>
+                  setCreateFormData({ ...createFormData, name: e.target.value })
+                }
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsCreateModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleCreateSubmit}
+              disabled={!createFormData.name}
+            >
+              Create
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Update Workspace Modal */}
+      <Dialog open={isUpdateModalOpen} onOpenChange={setIsUpdateModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Update Workspace
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Update workspace information
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="update-name" className="text-xs sm:text-sm">
+                Workspace Name
+              </Label>
+              <Input
+                id="update-name"
+                placeholder="Enter workspace name"
+                value={updateFormData.name}
+                onChange={(e) =>
+                  setUpdateFormData({ ...updateFormData, name: e.target.value })
+                }
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsUpdateModalOpen(false);
+                setSelectedWorkspace(null);
+                setUpdateFormData({ name: "" });
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleUpdateSubmit}
+              disabled={!updateFormData.name}
+            >
+              Update
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Delete Workspace
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Are you sure you want to delete "{selectedWorkspace?.name}"? This
+              action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsDeleteModalOpen(false);
+                setSelectedWorkspace(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteConfirm}>
+              Delete
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

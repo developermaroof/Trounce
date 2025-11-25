@@ -27,7 +27,7 @@ export default function SuperAdminLoginLayout({
             </ThemeProvider>
           </QueryClientProvider>
         </body>
-      </html>
+    </html>
     </>
   );
 }

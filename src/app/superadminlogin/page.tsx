@@ -12,14 +12,23 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
+import { MathCaptcha } from "@/components/auth/math-captcha";
 
 export default function SuperAdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isCaptchaValid, setIsCaptchaValid] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  const handleCaptchaVerify = (isValid: boolean) => {
+    setIsCaptchaValid(isValid);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isCaptchaValid) {
+      return;
+    }
     // TODO: Implement login functionality
     console.log("Login:", { email, password });
     setIsLoading(true);
@@ -68,10 +77,11 @@ export default function SuperAdminLoginPage() {
                   required
                 />
               </div>
+              <MathCaptcha onVerify={handleCaptchaVerify} />
               <Button
                 type="submit"
                 className="w-full"
-                disabled={isLoading || !email || !password}
+                disabled={isLoading || !email || !password || !isCaptchaValid}
               >
                 {isLoading ? "Logging in..." : "Login"}
               </Button>

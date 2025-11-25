@@ -9,10 +9,12 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Plus, Pencil, Trash2, Eye, Search } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Plus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
 
 // Dummy data for workspaces (to get workspace name)
 const dummyWorkspaces = [
@@ -141,7 +143,20 @@ function UsersPageContent() {
 
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [createFormData, setCreateFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+  });
+  const [updateFormData, setUpdateFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+  });
 
   // Get workspace name from workspace ID
   const workspace = dummyWorkspaces.find((w) => w._id === workspaceId);
@@ -175,15 +190,60 @@ function UsersPageContent() {
   };
 
   const handleCreate = () => {
-    console.log("Create user");
+    setCreateFormData({ firstName: "", lastName: "", email: "" });
+    setIsCreateModalOpen(true);
+  };
+
+  const handleCreateSubmit = async () => {
+    if (!createFormData.firstName || !createFormData.lastName || !createFormData.email) return;
+
+    // TODO: Implement API call to create user
+    console.log("Creating user:", {
+      ...createFormData,
+      workspaceId: workspaceId || "",
+    });
+
+    setIsCreateModalOpen(false);
+    setCreateFormData({ firstName: "", lastName: "", email: "" });
   };
 
   const handleUpdate = (user: User) => {
-    console.log("Update user:", user);
+    setSelectedUser(user);
+    setUpdateFormData({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+    });
+    setIsUpdateModalOpen(true);
+  };
+
+  const handleUpdateSubmit = async () => {
+    if (!selectedUser || !updateFormData.firstName || !updateFormData.lastName || !updateFormData.email) return;
+
+    // TODO: Implement API call to update user
+    console.log("Updating user:", {
+      id: selectedUser._id,
+      ...updateFormData,
+    });
+
+    setIsUpdateModalOpen(false);
+    setSelectedUser(null);
+    setUpdateFormData({ firstName: "", lastName: "", email: "" });
   };
 
   const handleDelete = (user: User) => {
-    console.log("Delete user:", user);
+    setSelectedUser(user);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!selectedUser) return;
+
+    // TODO: Implement API call to delete user
+    console.log("Deleting user:", selectedUser._id);
+
+    setIsDeleteModalOpen(false);
+    setSelectedUser(null);
   };
 
   return (
@@ -419,6 +479,205 @@ function UsersPageContent() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Create User Modal */}
+      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Create User
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Add a new user to the workspace
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="firstName" className="text-xs sm:text-sm">
+                First Name
+              </Label>
+              <Input
+                id="firstName"
+                placeholder="Enter first name"
+                value={createFormData.firstName}
+                onChange={(e) =>
+                  setCreateFormData({
+                    ...createFormData,
+                    firstName: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="lastName" className="text-xs sm:text-sm">
+                Last Name
+              </Label>
+              <Input
+                id="lastName"
+                placeholder="Enter last name"
+                value={createFormData.lastName}
+                onChange={(e) =>
+                  setCreateFormData({
+                    ...createFormData,
+                    lastName: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="email" className="text-xs sm:text-sm">
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Enter email address"
+                value={createFormData.email}
+                onChange={(e) =>
+                  setCreateFormData({
+                    ...createFormData,
+                    email: e.target.value,
+                  })
+                }
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsCreateModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleCreateSubmit}
+              disabled={
+                !createFormData.firstName ||
+                !createFormData.lastName ||
+                !createFormData.email
+              }
+            >
+              Create
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Update User Modal */}
+      <Dialog open={isUpdateModalOpen} onOpenChange={setIsUpdateModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Update User
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Update user information
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="update-firstName" className="text-xs sm:text-sm">
+                First Name
+              </Label>
+              <Input
+                id="update-firstName"
+                placeholder="Enter first name"
+                value={updateFormData.firstName}
+                onChange={(e) =>
+                  setUpdateFormData({
+                    ...updateFormData,
+                    firstName: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="update-lastName" className="text-xs sm:text-sm">
+                Last Name
+              </Label>
+              <Input
+                id="update-lastName"
+                placeholder="Enter last name"
+                value={updateFormData.lastName}
+                onChange={(e) =>
+                  setUpdateFormData({
+                    ...updateFormData,
+                    lastName: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="update-email" className="text-xs sm:text-sm">
+                Email
+              </Label>
+              <Input
+                id="update-email"
+                type="email"
+                placeholder="Enter email address"
+                value={updateFormData.email}
+                onChange={(e) =>
+                  setUpdateFormData({
+                    ...updateFormData,
+                    email: e.target.value,
+                  })
+                }
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsUpdateModalOpen(false);
+                setSelectedUser(null);
+                setUpdateFormData({ firstName: "", lastName: "", email: "" });
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleUpdateSubmit}
+              disabled={
+                !updateFormData.firstName ||
+                !updateFormData.lastName ||
+                !updateFormData.email
+              }
+            >
+              Update
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-lg sm:text-xl">
+              Delete User
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
+              Are you sure you want to delete "{selectedUser?.fullName}"? This
+              action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsDeleteModalOpen(false);
+                setSelectedUser(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteConfirm}>
+              Delete
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
