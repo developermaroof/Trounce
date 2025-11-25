@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,29 +14,77 @@ import {
 } from "@/components/ui/card";
 import Link from "next/link";
 import { MathCaptcha } from "@/components/auth/math-captcha";
+import { useSuperAdminLogin } from "@/services/auth.service";
+import { captureBrowserInfo, canCaptureBrowserInfo } from "@/lib/browser-info";
+import { useAuthTokenStore } from "@/store/use-auth-token-store";
 
 export default function SuperAdminLoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isCaptchaValid, setIsCaptchaValid] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [browserInfo, setBrowserInfo] = useState<any>(null);
+  const setToken = useAuthTokenStore((state) => state.setToken);
+  const loginMutation = useSuperAdminLogin();
+
+  useEffect(() => {
+    if (canCaptureBrowserInfo()) {
+      setBrowserInfo(captureBrowserInfo());
+    }
+  }, []);
 
   const handleCaptchaVerify = (isValid: boolean) => {
     setIsCaptchaValid(isValid);
+    if (isValid) {
+      setError(""); // Clear error when captcha is solved
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+
     if (!isCaptchaValid) {
+      setError("Please solve the captcha to continue");
       return;
     }
-    // TODO: Implement login functionality
-    console.log("Login:", { email, password });
-    setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
+
+    if (!browserInfo) {
+      setError(
+        "Unable to capture browser information. Please refresh the page."
+      );
+      return;
+    }
+
+    const loginData = {
+      email,
+      password,
+      ...browserInfo,
+    };
+
+    try {
+      const response = await loginMutation.mutateAsync(loginData);
+      const responseData = response?.data;
+
+      // Handle successful login
+      // Token is in userToken.token according to the API response
+      const token = responseData?.userToken?.token;
+
+      if (token) {
+        setToken(token);
+        // Redirect to SuperAdmin dashboard
+        router.push("/superadmin/dashboard");
+      } else {
+        setError("Login failed. Token not received from server.");
+      }
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Login failed. Please try again.";
+      setError(errorMessage);
+    }
   };
 
   const appName = process.env.NEXT_PUBLIC_APP_NAME || "Trounce";
@@ -78,12 +127,23 @@ export default function SuperAdminLoginPage() {
                 />
               </div>
               <MathCaptcha onVerify={handleCaptchaVerify} />
+              {error && (
+                <div className="text-sm text-destructive bg-destructive/10 p-3 rounded-md">
+                  {error}
+                </div>
+              )}
               <Button
                 type="submit"
                 className="w-full"
-                disabled={isLoading || !email || !password || !isCaptchaValid}
+                disabled={
+                  loginMutation.isPending ||
+                  !email ||
+                  !password ||
+                  !isCaptchaValid ||
+                  !browserInfo
+                }
               >
-                {isLoading ? "Logging in..." : "Login"}
+                {loginMutation.isPending ? "Logging in..." : "Login"}
               </Button>
             </form>
           </CardContent>

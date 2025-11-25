@@ -13,6 +13,7 @@ import {
   tempUserSignUp,
   registerTempUser,
   logoutUser,
+  superAdminLogin,
   UpdateUserData,
   UpdatePasswordData,
 } from "@/routes/auth.api";
@@ -112,4 +113,10 @@ export const useUserDetailsByToken = () =>
 export const useLogoutUser = () =>
   useMutation({
     mutationFn: logoutUser,
+  });
+
+// SuperAdmin Login
+export const useSuperAdminLogin = () =>
+  useMutation({
+    mutationFn: superAdminLogin,
   });

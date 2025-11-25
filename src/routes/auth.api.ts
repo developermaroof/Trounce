@@ -46,6 +46,21 @@ interface LoginData {
   [key: string]: unknown;
 }
 
+export interface SuperAdminLoginData {
+  email: string;
+  password: string;
+  browserName: string;
+  browserVersion: string;
+  osName: string;
+  osVersion: string;
+  deviceType: string;
+  userAgent: string;
+  screenResolution: string;
+  timezone: string;
+  language: string;
+  platform: string;
+}
+
 interface GoogleLoginData {
   token: string;
   [key: string]: unknown;
@@ -105,3 +120,11 @@ export const getUserDetailsByToken = (token: string) =>
 
 export const logoutUser = (token: string) =>
   instance.post(`/users/logoutUser`, { token });
+
+// SuperAdmin Login
+export const superAdminLogin = (data: SuperAdminLoginData) =>
+  instance.post("/superAdmin/loginAdmin", data, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
