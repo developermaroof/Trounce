@@ -7,6 +7,14 @@ import {
   CreateAgencyPayload,
   UpdateAgencyPayload,
   UpdateAgencyStatusPayload,
+  SuperAdminWorkspace,
+  CreateWorkspacePayload,
+  UpdateWorkspacePayload,
+  UpdateWorkspaceStatusPayload,
+  SuperAdminUser,
+  CreateWorkspaceUserPayload,
+  UpdateWorkspaceUserPayload,
+  UpdateUserStatusPayload,
 } from "../routes/agency.api";
 
 export const agencyService = {
@@ -75,69 +83,15 @@ export const useAgencySocialAccounts = (agencyId: string, token: string) => {
   });
 };
 
-// Fallback dummy data for SuperAdmin agencies
-const fallbackAgencies: SuperAdminAgency[] = [
-  {
-    _id: "691e09ab8afe7566e3da15db",
-    createdAt: "2025-11-19T18:17:15.639Z",
-    name: "yoxio Agency",
-    userId: "799a5aad2e4a638462b8e973",
-    isPaymentVerified: false,
-    isActive: true,
-    __v: 0,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15dc",
-    createdAt: "2025-10-15T10:30:22.123Z",
-    name: "Tech Solutions Inc",
-    userId: "799a5aad2e4a638462b8e974",
-    isPaymentVerified: false,
-    isActive: true,
-    __v: 0,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15dd",
-    createdAt: "2025-09-20T14:45:10.456Z",
-    name: "Digital Marketing Pro",
-    userId: "799a5aad2e4a638462b8e975",
-    isPaymentVerified: true,
-    isActive: false,
-    __v: 0,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15de",
-    createdAt: "2025-08-12T09:20:33.789Z",
-    name: "Creative Agency Group",
-    userId: "799a5aad2e4a638462b8e976",
-    isPaymentVerified: true,
-    isActive: true,
-    __v: 0,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15df",
-    createdAt: "2025-07-05T16:55:44.321Z",
-    name: "Social Media Experts",
-    userId: "799a5aad2e4a638462b8e977",
-    isPaymentVerified: false,
-    isActive: true,
-    __v: 0,
-  },
-];
-
 // SuperAdmin Agency Hooks (No token required)
 export const useAllAgencies = () => {
   return useQuery({
     queryKey: ["superadmin-agencies"],
     queryFn: async () => {
-      try {
-        return await agencyApi.getAllAgencies();
-      } catch (error) {
-        console.warn("API failed, using fallback dummy data:", error);
-        return fallbackAgencies;
-      }
+      return await agencyApi.getAllAgencies();
     },
-    enabled: true, // Always enabled for SuperAdmin (no token required)
-    retry: false, // Don't retry on error, just use fallback
+    enabled: true,
+    retry: false,
   });
 };
 
@@ -184,6 +138,182 @@ export const useUpdateAgencyStatus = () => {
     }) => agencyApi.updateAgencyStatus(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["superadmin-agencies"] });
+    },
+  });
+};
+
+// SuperAdmin Workspace Hooks (No token required)
+export const useAllWorkspacesByAgencyId = (agencyId: string | null) => {
+  return useQuery({
+    queryKey: ["superadmin-workspaces", agencyId],
+    queryFn: async () => {
+      if (!agencyId) return [];
+      const data = await agencyApi.getAllWorkspacesByAgencyId(agencyId);
+
+      if (Array.isArray(data)) {
+        return data;
+      }
+
+      if (data && typeof data === "object" && "data" in data) {
+        const extractedData = (data as { data: unknown }).data;
+        return Array.isArray(extractedData) ? extractedData : [];
+      }
+
+      return [];
+    },
+    enabled: !!agencyId,
+    retry: false,
+  });
+};
+
+export const useCreateWorkspace = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateWorkspacePayload) =>
+      agencyApi.createWorkspace(data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["superadmin-workspaces", variables.agencyId],
+      });
+    },
+  });
+};
+
+export const useUpdateWorkspace = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateWorkspacePayload }) =>
+      agencyApi.updateWorkspace(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["superadmin-workspaces"] });
+    },
+  });
+};
+
+export const useDeleteWorkspace = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => agencyApi.deleteWorkspace(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["superadmin-workspaces"] });
+    },
+  });
+};
+
+export const useUpdateWorkspaceStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: UpdateWorkspaceStatusPayload;
+    }) => agencyApi.updateWorkspaceStatus(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["superadmin-workspaces"] });
+    },
+  });
+};
+
+// SuperAdmin User Hooks (No token required)
+export const useWorkspaceAllUsers = (workspaceId: string | null) => {
+  return useQuery({
+    queryKey: ["superadmin-workspace-users", workspaceId],
+    queryFn: async () => {
+      if (!workspaceId) return [];
+      const data = await agencyApi.getWorkspaceAllUsers(workspaceId);
+
+      if (Array.isArray(data)) {
+        return data;
+      }
+
+      if (data && typeof data === "object" && "users" in data) {
+        const extractedUsers = (data as { users: unknown }).users;
+        if (Array.isArray(extractedUsers)) {
+          return extractedUsers;
+        }
+      }
+
+      if (data && typeof data === "object" && "data" in data) {
+        const extractedData = (data as { data: unknown }).data;
+        if (Array.isArray(extractedData)) {
+          return extractedData;
+        }
+      }
+
+      return [];
+    },
+    enabled: !!workspaceId,
+    retry: false,
+  });
+};
+
+export const useCreateWorkspaceUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateWorkspaceUserPayload) =>
+      agencyApi.createWorkspaceUser(data),
+    onSuccess: (_, variables) => {
+      console.log(
+        "✅ User created, invalidating queries for workspaceId:",
+        variables.workspaceId
+      );
+      queryClient.invalidateQueries({
+        queryKey: ["superadmin-workspace-users", variables.workspaceId],
+      });
+      // Also refetch immediately
+      queryClient.refetchQueries({
+        queryKey: ["superadmin-workspace-users", variables.workspaceId],
+      });
+    },
+  });
+};
+
+export const useUpdateWorkspaceUserData = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      workspaceId,
+      data,
+    }: {
+      workspaceId: string;
+      data: UpdateWorkspaceUserPayload;
+    }) => agencyApi.updateWorkspaceUserData(workspaceId, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["superadmin-workspace-users", variables.workspaceId],
+      });
+    },
+  });
+};
+
+export const useUpdateUserStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      userId,
+      data,
+    }: {
+      userId: string;
+      data: UpdateUserStatusPayload;
+    }) => agencyApi.updateUserStatus(userId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["superadmin-workspace-users"],
+      });
+    },
+  });
+};
+
+export const useDeleteWorkspaceUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => agencyApi.deleteWorkspaceUser(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["superadmin-workspace-users"],
+      });
     },
   });
 };

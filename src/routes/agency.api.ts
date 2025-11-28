@@ -44,6 +44,86 @@ export interface UpdateAgencyStatusPayload {
   isActive: boolean;
 }
 
+// SuperAdmin Workspace interfaces
+export interface SuperAdminWorkspace {
+  _id: string;
+  createdAt: string;
+  name: string;
+  userId: string;
+  agencyId: string;
+  isActive: boolean;
+  __v: number;
+}
+
+export interface CreateWorkspacePayload {
+  name: string;
+  userId: string;
+  agencyId: string;
+}
+
+export interface UpdateWorkspaceStatusPayload {
+  isActive: boolean;
+}
+
+export interface UpdateWorkspacePayload {
+  name: string;
+}
+
+// SuperAdmin User interfaces
+export interface SuperAdminUser {
+  _id: string;
+  profileImageUrl: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  address: string;
+  city: string;
+  state: string;
+  zipcode: string;
+  country: string;
+  isActive: boolean;
+  failedLoginAttempts: number;
+  isBlocked: boolean;
+  userRoleId?: string;
+  createdAt?: string;
+  __v: number;
+}
+
+export interface CreateWorkspaceUserPayload {
+  workspaceId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  roleId: string;
+  isPrimary: boolean;
+}
+
+export interface UpdateWorkspaceUserPayload {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  roleId: string;
+  isPrimary: boolean;
+}
+
+export interface UpdateUserStatusPayload {
+  isActive: boolean;
+}
+
 // Backend returns counts only for dashboard stats
 export interface WorkspaceCountResponse {
   success: boolean;
@@ -192,6 +272,174 @@ export const agencyApi = {
           "Content-Type": "application/json",
         },
       }
+    );
+    return response.data;
+  },
+
+  // SuperAdmin Workspace APIs (No token required)
+  // Get all workspaces by agency ID
+  getAllWorkspacesByAgencyId: async (
+    agencyId: string
+  ): Promise<SuperAdminWorkspace[]> => {
+    const response = await instance.get(
+      `/superAdmin/getAllworkspaceByAgencyId/${agencyId}`
+    );
+    return response.data;
+  },
+
+  // Create workspace
+  createWorkspace: async (
+    data: CreateWorkspacePayload
+  ): Promise<{ message: string; workspace: SuperAdminWorkspace }> => {
+    const response = await instance.post("/superAdmin/createWorkspace", data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return response.data;
+  },
+
+  // Delete workspace
+  deleteWorkspace: async (
+    id: string
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: SuperAdminWorkspace;
+  }> => {
+    const response = await instance.delete(`/superAdmin/deleteWorkspace/${id}`);
+    return response.data;
+  },
+
+  // Update workspace
+  updateWorkspace: async (
+    id: string,
+    data: UpdateWorkspacePayload
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: SuperAdminWorkspace;
+  }> => {
+    const response = await instance.put(
+      `/superAdmin/updateworkspace/${id}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Update workspace status
+  updateWorkspaceStatus: async (
+    id: string,
+    data: UpdateWorkspaceStatusPayload
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: SuperAdminWorkspace;
+  }> => {
+    const response = await instance.put(
+      `/superAdmin/updateWorkspaceStatus/${id}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // SuperAdmin User APIs (No token required)
+  // Get all users by workspace ID
+  getWorkspaceAllUsers: async (
+    workspaceId: string
+  ): Promise<SuperAdminUser[]> => {
+    const response = await instance.get(
+      `/superAdmin/getWorkspaceAllUsers/${workspaceId}`
+    );
+    return response.data;
+  },
+
+  // Create workspace user
+  createWorkspaceUser: async (
+    data: CreateWorkspaceUserPayload
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: {
+      user: SuperAdminUser;
+      workspaceUser: {
+        _id: string;
+        workspaceId: string;
+        userId: string;
+        isPrimary: boolean;
+        __v: number;
+      };
+    };
+  }> => {
+    const response = await instance.post("/superAdmin/workspaceUser", data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return response.data;
+  },
+
+  // Update workspace user data
+  updateWorkspaceUserData: async (
+    workspaceId: string,
+    data: UpdateWorkspaceUserPayload
+  ): Promise<{ success: boolean; message?: string }> => {
+    const response = await instance.put(
+      `/superAdmin/updateWorkspaceUserData/${workspaceId}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Update user status
+  updateUserStatus: async (
+    userId: string,
+    data: UpdateUserStatusPayload
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: SuperAdminUser;
+  }> => {
+    const response = await instance.put(
+      `/superAdmin/updateUserStatus/${userId}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Delete workspace user
+  deleteWorkspaceUser: async (
+    userId: string
+  ): Promise<{
+    message: string;
+    user: SuperAdminUser;
+    workspaceUsersDeleted: {
+      acknowledged: boolean;
+      deletedCount: number;
+    };
+  }> => {
+    const response = await instance.delete(
+      `/superAdmin/deleteWorkspaceUser/${userId}`
     );
     return response.data;
   },

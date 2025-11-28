@@ -16,99 +16,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import {
+  useAllWorkspacesByAgencyId,
+  useCreateWorkspace,
+  useDeleteWorkspace,
+  useUpdateWorkspace,
+  useUpdateWorkspaceStatus,
+} from "@/services/agency.service";
+import { useAllAgencies } from "@/services/agency.service";
+import { SuperAdminWorkspace } from "@/routes/agency.api";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
 
-// Dummy data for agencies (to get agency name)
-const dummyAgencies = [
-  {
-    _id: "691e09ab8afe7566e3da15db",
-    name: "yoxio Agency",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15dc",
-    name: "Tech Solutions Inc",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15dd",
-    name: "Digital Marketing Pro",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15de",
-    name: "Creative Agency Group",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15df",
-    name: "Social Media Experts",
-  },
-];
+// SuperAdmin User ID - TODO: Replace with actual SuperAdmin user ID from auth when implemented
+const SUPERADMIN_USER_ID = "799a5aad2e4a638462b8e973";
 
-// Dummy data for workspaces
-const dummyWorkspaces = [
-  {
-    _id: "691e09ab8afe7566e3da15e1",
-    createdAt: "2025-11-20T10:15:30.123Z",
-    name: "Marketing Workspace",
-    agencyId: "691e09ab8afe7566e3da15db",
-    userId: "799a5aad2e4a638462b8e973",
-    isActive: true,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e2",
-    createdAt: "2025-11-18T14:22:45.456Z",
-    name: "Sales Team Workspace",
-    agencyId: "691e09ab8afe7566e3da15db",
-    userId: "799a5aad2e4a638462b8e973",
-    isActive: true,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e3",
-    createdAt: "2025-11-15T09:30:20.789Z",
-    name: "Content Creation Hub",
-    agencyId: "691e09ab8afe7566e3da15dc",
-    userId: "799a5aad2e4a638462b8e974",
-    isActive: false,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e4",
-    createdAt: "2025-11-12T16:45:10.321Z",
-    name: "Social Media Management",
-    agencyId: "691e09ab8afe7566e3da15dc",
-    userId: "799a5aad2e4a638462b8e974",
-    isActive: true,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e5",
-    createdAt: "2025-11-10T11:20:55.654Z",
-    name: "Client Services Workspace",
-    agencyId: "691e09ab8afe7566e3da15dd",
-    userId: "799a5aad2e4a638462b8e975",
-    isActive: true,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e6",
-    createdAt: "2025-11-08T13:35:40.987Z",
-    name: "Design Studio",
-    agencyId: "691e09ab8afe7566e3da15de",
-    userId: "799a5aad2e4a638462b8e976",
-    isActive: true,
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e7",
-    createdAt: "2025-11-05T08:50:25.147Z",
-    name: "Analytics Dashboard",
-    agencyId: "691e09ab8afe7566e3da15df",
-    userId: "799a5aad2e4a638462b8e977",
-    isActive: false,
-  },
-];
-
-interface Workspace {
-  _id: string;
-  createdAt: string;
-  name: string;
-  agencyId: string;
-  userId: string;
-  isActive: boolean;
-}
+type Workspace = SuperAdminWorkspace;
 
 function WorkspacesPageContent() {
   const router = useRouter();
@@ -128,18 +51,34 @@ function WorkspacesPageContent() {
   });
   const [updateFormData, setUpdateFormData] = useState({ name: "" });
 
+  // API hooks
+  const { data: agencies = [], isLoading: agenciesLoading } = useAllAgencies();
+  const {
+    data: workspacesData,
+    isLoading: workspacesLoading,
+    refetch: refetchWorkspaces,
+  } = useAllWorkspacesByAgencyId(agencyId);
+  const createWorkspaceMutation = useCreateWorkspace();
+  const deleteWorkspaceMutation = useDeleteWorkspace();
+  const updateWorkspaceMutation = useUpdateWorkspace();
+  const updateWorkspaceStatusMutation = useUpdateWorkspaceStatus();
+
+  // Ensure workspaces is always an array
+  const workspaces = Array.isArray(workspacesData) ? workspacesData : [];
+
   // Get agency name from agency ID
-  const agency = dummyAgencies.find((a) => a._id === agencyId);
+  const agency = agencies.find((a) => a._id === agencyId);
   const agencyName = agency?.name || "All Agencies";
 
-  // Filter workspaces based on agency ID and search query
-  const filteredWorkspaces = dummyWorkspaces.filter((workspace) => {
-    const matchesAgency = agencyId ? workspace.agencyId === agencyId : true;
+  // Filter workspaces based on search query
+  const filteredWorkspaces = workspaces.filter((workspace) => {
     const matchesSearch = workspace.name
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
-    return matchesAgency && matchesSearch;
+    return matchesSearch;
   });
+
+  const isLoading = agenciesLoading || workspacesLoading;
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -163,16 +102,31 @@ function WorkspacesPageContent() {
   };
 
   const handleCreateSubmit = async () => {
-    if (!createFormData.name) return;
+    if (!createFormData.name || !agencyId) {
+      toast.error("Please provide workspace name and agency ID");
+      return;
+    }
 
-    // TODO: Implement API call to create workspace
-    console.log("Creating workspace:", {
-      name: createFormData.name,
-      agencyId: agencyId || "",
-    });
-
-    setIsCreateModalOpen(false);
-    setCreateFormData({ name: "" });
+    try {
+      await createWorkspaceMutation.mutateAsync({
+        name: createFormData.name,
+        userId: SUPERADMIN_USER_ID,
+        agencyId: agencyId,
+      });
+      toast.success("Workspace created successfully");
+      setIsCreateModalOpen(false);
+      setCreateFormData({ name: "" });
+      refetchWorkspaces();
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error !== null && "response" in error
+          ? (error as { response?: { data?: { message?: string } } })?.response
+              ?.data?.message
+          : "Failed to create workspace";
+      toast.error(errorMessage || "Failed to create workspace");
+    }
   };
 
   const handleUpdate = (workspace: Workspace) => {
@@ -184,15 +138,26 @@ function WorkspacesPageContent() {
   const handleUpdateSubmit = async () => {
     if (!selectedWorkspace || !updateFormData.name) return;
 
-    // TODO: Implement API call to update workspace
-    console.log("Updating workspace:", {
-      id: selectedWorkspace._id,
-      name: updateFormData.name,
-    });
-
-    setIsUpdateModalOpen(false);
-    setSelectedWorkspace(null);
-    setUpdateFormData({ name: "" });
+    try {
+      await updateWorkspaceMutation.mutateAsync({
+        id: selectedWorkspace._id,
+        data: { name: updateFormData.name },
+      });
+      toast.success("Workspace updated successfully");
+      setIsUpdateModalOpen(false);
+      setSelectedWorkspace(null);
+      setUpdateFormData({ name: "" });
+      refetchWorkspaces();
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error !== null && "response" in error
+          ? (error as { response?: { data?: { message?: string } } })?.response
+              ?.data?.message
+          : "Failed to update workspace";
+      toast.error(errorMessage || "Failed to update workspace");
+    }
   };
 
   const handleDelete = (workspace: Workspace) => {
@@ -203,11 +168,22 @@ function WorkspacesPageContent() {
   const handleDeleteConfirm = async () => {
     if (!selectedWorkspace) return;
 
-    // TODO: Implement API call to delete workspace
-    console.log("Deleting workspace:", selectedWorkspace._id);
-
-    setIsDeleteModalOpen(false);
-    setSelectedWorkspace(null);
+    try {
+      await deleteWorkspaceMutation.mutateAsync(selectedWorkspace._id);
+      toast.success("Workspace deleted successfully");
+      setIsDeleteModalOpen(false);
+      setSelectedWorkspace(null);
+      refetchWorkspaces();
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error !== null && "response" in error
+          ? (error as { response?: { data?: { message?: string } } })?.response
+              ?.data?.message
+          : "Failed to delete workspace";
+      toast.error(errorMessage || "Failed to delete workspace");
+    }
   };
 
   return (
@@ -264,13 +240,26 @@ function WorkspacesPageContent() {
             </tr>
           </thead>
           <tbody>
-            {filteredWorkspaces.length === 0 ? (
+            {isLoading ? (
+              <tr>
+                <td colSpan={6} className="p-8">
+                  <div className="flex items-center justify-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="text-sm text-muted-foreground">
+                      Loading workspaces...
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            ) : filteredWorkspaces.length === 0 ? (
               <tr>
                 <td
                   colSpan={6}
                   className="p-8 text-center text-sm text-muted-foreground"
                 >
-                  No workspaces found matching "{searchQuery}"
+                  {searchQuery
+                    ? `No workspaces found matching "${searchQuery}"`
+                    : "No workspaces found"}
                 </td>
               </tr>
             ) : (
@@ -451,9 +440,18 @@ function WorkspacesPageContent() {
             </Button>
             <Button
               onClick={handleCreateSubmit}
-              disabled={!createFormData.name}
+              disabled={
+                !createFormData.name || createWorkspaceMutation.isPending
+              }
             >
-              Create
+              {createWorkspaceMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                "Create"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -498,9 +496,18 @@ function WorkspacesPageContent() {
             </Button>
             <Button
               onClick={handleUpdateSubmit}
-              disabled={!updateFormData.name}
+              disabled={
+                !updateFormData.name || updateWorkspaceMutation.isPending
+              }
             >
-              Update
+              {updateWorkspaceMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Updating...
+                </>
+              ) : (
+                "Update"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -528,8 +535,19 @@ function WorkspacesPageContent() {
             >
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleDeleteConfirm}>
-              Delete
+            <Button
+              variant="destructive"
+              onClick={handleDeleteConfirm}
+              disabled={deleteWorkspaceMutation.isPending}
+            >
+              {deleteWorkspaceMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

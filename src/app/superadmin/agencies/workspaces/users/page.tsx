@@ -15,126 +15,26 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
+import {
+  useWorkspaceAllUsers,
+  useCreateWorkspaceUser,
+  useUpdateWorkspaceUserData,
+  useUpdateUserStatus,
+  useDeleteWorkspaceUser,
+} from "@/services/agency.service";
+import { useAllWorkspacesByAgencyId } from "@/services/agency.service";
+import { SuperAdminUser } from "@/routes/agency.api";
+import { toast } from "sonner";
 
-// Dummy data for workspaces (to get workspace name)
-const dummyWorkspaces = [
-  {
-    _id: "691e09ab8afe7566e3da15e1",
-    name: "Marketing Workspace",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e2",
-    name: "Sales Team Workspace",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e3",
-    name: "Content Creation Hub",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e4",
-    name: "Social Media Management",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e5",
-    name: "Client Services Workspace",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e6",
-    name: "Design Studio",
-  },
-  {
-    _id: "691e09ab8afe7566e3da15e7",
-    name: "Analytics Dashboard",
-  },
-];
+// SuperAdmin User ID and Role ID - TODO: Replace with actual values from auth when implemented
+const SUPERADMIN_USER_ID = "799a5aad2e4a638462b8e973";
+const DEFAULT_ROLE_ID = "688a5aad2e4a638462b8e975";
 
-// Dummy data for users
-const dummyUsers = [
-  {
-    _id: "799a5aad2e4a638462b8e980",
-    createdAt: "2025-11-21T09:15:30.123Z",
-    email: "john.doe@example.com",
-    firstName: "John",
-    lastName: "Doe",
-    fullName: "John Doe",
-    workspaceId: "691e09ab8afe7566e3da15e1",
-    agencyId: "691e09ab8afe7566e3da15db",
-    userRole: "Admin",
-    isActive: true,
-  },
-  {
-    _id: "799a5aad2e4a638462b8e981",
-    createdAt: "2025-11-20T14:22:45.456Z",
-    email: "jane.smith@example.com",
-    firstName: "Jane",
-    lastName: "Smith",
-    fullName: "Jane Smith",
-    workspaceId: "691e09ab8afe7566e3da15e1",
-    agencyId: "691e09ab8afe7566e3da15db",
-    userRole: "Member",
-    isActive: true,
-  },
-  {
-    _id: "799a5aad2e4a638462b8e982",
-    createdAt: "2025-11-19T11:30:20.789Z",
-    email: "bob.wilson@example.com",
-    firstName: "Bob",
-    lastName: "Wilson",
-    fullName: "Bob Wilson",
-    workspaceId: "691e09ab8afe7566e3da15e2",
-    agencyId: "691e09ab8afe7566e3da15db",
-    userRole: "Member",
-    isActive: false,
-  },
-  {
-    _id: "799a5aad2e4a638462b8e983",
-    createdAt: "2025-11-18T16:45:10.321Z",
-    email: "alice.brown@example.com",
-    firstName: "Alice",
-    lastName: "Brown",
-    fullName: "Alice Brown",
-    workspaceId: "691e09ab8afe7566e3da15e2",
-    agencyId: "691e09ab8afe7566e3da15db",
-    userRole: "Admin",
-    isActive: true,
-  },
-  {
-    _id: "799a5aad2e4a638462b8e984",
-    createdAt: "2025-11-17T10:20:55.654Z",
-    email: "charlie.davis@example.com",
-    firstName: "Charlie",
-    lastName: "Davis",
-    fullName: "Charlie Davis",
-    workspaceId: "691e09ab8afe7566e3da15e3",
-    agencyId: "691e09ab8afe7566e3da15dc",
-    userRole: "Member",
-    isActive: true,
-  },
-  {
-    _id: "799a5aad2e4a638462b8e985",
-    createdAt: "2025-11-16T13:35:40.987Z",
-    email: "diana.miller@example.com",
-    firstName: "Diana",
-    lastName: "Miller",
-    fullName: "Diana Miller",
-    workspaceId: "691e09ab8afe7566e3da15e4",
-    agencyId: "691e09ab8afe7566e3da15dc",
-    userRole: "Member",
-    isActive: true,
-  },
-];
-
-interface User {
-  _id: string;
-  createdAt: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  workspaceId: string;
-  agencyId: string;
-  userRole: string;
-  isActive: boolean;
+interface User extends SuperAdminUser {
+  fullName?: string;
+  workspaceId?: string;
+  agencyId?: string;
+  userRole?: string;
 }
 
 function UsersPageContent() {
@@ -151,26 +51,57 @@ function UsersPageContent() {
     firstName: "",
     lastName: "",
     email: "",
+    password: "",
+    address: "",
+    city: "",
+    state: "",
+    zipCode: "",
+    country: "",
   });
   const [updateFormData, setUpdateFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
+    password: "",
+    address: "",
+    city: "",
+    state: "",
+    zipCode: "",
+    country: "",
   });
 
+  // API hooks
+  const {
+    data: usersData,
+    isLoading: usersLoading,
+    refetch: refetchUsers,
+  } = useWorkspaceAllUsers(workspaceId);
+  const { data: workspaces = [] } = useAllWorkspacesByAgencyId(null);
+  const createUserMutation = useCreateWorkspaceUser();
+  const updateUserMutation = useUpdateWorkspaceUserData();
+  const updateUserStatusMutation = useUpdateUserStatus();
+  const deleteUserMutation = useDeleteWorkspaceUser();
+
+  // Ensure users is always an array
+  const users = Array.isArray(usersData) ? usersData : [];
+
   // Get workspace name from workspace ID
-  const workspace = dummyWorkspaces.find((w) => w._id === workspaceId);
+  const workspace = workspaces.find((w) => w._id === workspaceId);
   const workspaceName = workspace?.name || "All Workspaces";
 
-  // Filter users based on workspace ID and search query
-  const filteredUsers = dummyUsers.filter((user) => {
-    const matchesWorkspace = workspaceId
-      ? user.workspaceId === workspaceId
-      : true;
+  // Map users to include fullName for display
+  const mappedUsers: User[] = users.map((user) => ({
+    ...user,
+    fullName: `${user.firstName} ${user.lastName}`,
+    workspaceId: workspaceId || undefined,
+  }));
+
+  // Filter users based on search query
+  const filteredUsers = mappedUsers.filter((user) => {
     const matchesSearch =
-      user.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesWorkspace && matchesSearch;
+    return matchesSearch;
   });
 
   const formatDate = (dateString: string) => {
@@ -190,21 +121,71 @@ function UsersPageContent() {
   };
 
   const handleCreate = () => {
-    setCreateFormData({ firstName: "", lastName: "", email: "" });
+    setCreateFormData({
+      firstName: "",
+      lastName: "",
+      email: "",
+      password: "",
+      address: "",
+      city: "",
+      state: "",
+      zipCode: "",
+      country: "",
+    });
     setIsCreateModalOpen(true);
   };
 
   const handleCreateSubmit = async () => {
-    if (!createFormData.firstName || !createFormData.lastName || !createFormData.email) return;
+    if (
+      !createFormData.firstName ||
+      !createFormData.lastName ||
+      !createFormData.email ||
+      !createFormData.password ||
+      !workspaceId
+    ) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
 
-    // TODO: Implement API call to create user
-    console.log("Creating user:", {
-      ...createFormData,
-      workspaceId: workspaceId || "",
-    });
-
-    setIsCreateModalOpen(false);
-    setCreateFormData({ firstName: "", lastName: "", email: "" });
+    try {
+      await createUserMutation.mutateAsync({
+        workspaceId: workspaceId,
+        firstName: createFormData.firstName,
+        lastName: createFormData.lastName,
+        email: createFormData.email,
+        password: createFormData.password,
+        address: createFormData.address || "N/A",
+        city: createFormData.city || "N/A",
+        state: createFormData.state || "N/A",
+        zipCode: createFormData.zipCode || "00000",
+        country: createFormData.country || "N/A",
+        roleId: DEFAULT_ROLE_ID,
+        isPrimary: false,
+      });
+      toast.success("User created successfully");
+      setIsCreateModalOpen(false);
+      setCreateFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        password: "",
+        address: "",
+        city: "",
+        state: "",
+        zipCode: "",
+        country: "",
+      });
+      refetchUsers();
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error !== null && "response" in error
+          ? (error as { response?: { data?: { message?: string } } })?.response
+              ?.data?.message
+          : "Failed to create user";
+      toast.error(errorMessage || "Failed to create user");
+    }
   };
 
   const handleUpdate = (user: User) => {
@@ -213,22 +194,88 @@ function UsersPageContent() {
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
+      password: "", // Don't pre-fill password
+      address: user.address || "",
+      city: user.city || "",
+      state: user.state || "",
+      zipCode: user.zipcode || "",
+      country: user.country || "",
     });
     setIsUpdateModalOpen(true);
   };
 
   const handleUpdateSubmit = async () => {
-    if (!selectedUser || !updateFormData.firstName || !updateFormData.lastName || !updateFormData.email) return;
+    if (
+      !selectedUser ||
+      !updateFormData.firstName ||
+      !updateFormData.lastName ||
+      !updateFormData.email ||
+      !workspaceId
+    ) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
 
-    // TODO: Implement API call to update user
-    console.log("Updating user:", {
-      id: selectedUser._id,
-      ...updateFormData,
-    });
+    try {
+      await updateUserMutation.mutateAsync({
+        workspaceId: workspaceId,
+        data: {
+          userId: selectedUser._id,
+          firstName: updateFormData.firstName,
+          lastName: updateFormData.lastName,
+          email: updateFormData.email,
+          password: updateFormData.password || "KeepCurrentPassword123!",
+          address: updateFormData.address || "N/A",
+          city: updateFormData.city || "N/A",
+          state: updateFormData.state || "N/A",
+          zipCode: updateFormData.zipCode || "00000",
+          country: updateFormData.country || "N/A",
+          roleId: selectedUser.userRoleId || DEFAULT_ROLE_ID,
+          isPrimary: false,
+        },
+      });
+      toast.success("User updated successfully");
+      setIsUpdateModalOpen(false);
+      setSelectedUser(null);
+      setUpdateFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        password: "",
+        address: "",
+        city: "",
+        state: "",
+        zipCode: "",
+        country: "",
+      });
+      refetchUsers();
+    } catch (error) {
+      const errorResponse =
+        error instanceof Error
+          ? null
+          : typeof error === "object" && error !== null && "response" in error
+          ? (
+              error as {
+                response?: {
+                  data?: { error?: string; message?: string };
+                  status?: number;
+                };
+              }
+            )?.response
+          : null;
 
-    setIsUpdateModalOpen(false);
-    setSelectedUser(null);
-    setUpdateFormData({ firstName: "", lastName: "", email: "" });
+      const statusCode = errorResponse?.status;
+      const errorMessage =
+        errorResponse?.data?.error ||
+        errorResponse?.data?.message ||
+        "Failed to update user";
+
+      if (statusCode === 404) {
+        toast.error(`User not found in workspace. Error: ${errorMessage}`);
+      } else {
+        toast.error(errorMessage || "Failed to update user");
+      }
+    }
   };
 
   const handleDelete = (user: User) => {
@@ -239,11 +286,22 @@ function UsersPageContent() {
   const handleDeleteConfirm = async () => {
     if (!selectedUser) return;
 
-    // TODO: Implement API call to delete user
-    console.log("Deleting user:", selectedUser._id);
-
-    setIsDeleteModalOpen(false);
-    setSelectedUser(null);
+    try {
+      await deleteUserMutation.mutateAsync(selectedUser._id);
+      toast.success("User deleted successfully");
+      setIsDeleteModalOpen(false);
+      setSelectedUser(null);
+      refetchUsers();
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error !== null && "response" in error
+          ? (error as { response?: { data?: { message?: string } } })?.response
+              ?.data?.message
+          : "Failed to delete user";
+      toast.error(errorMessage || "Failed to delete user");
+    }
   };
 
   return (
@@ -300,13 +358,26 @@ function UsersPageContent() {
             </tr>
           </thead>
           <tbody>
-            {filteredUsers.length === 0 ? (
+            {usersLoading ? (
+              <tr>
+                <td colSpan={6} className="p-8">
+                  <div className="flex items-center justify-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="text-sm text-muted-foreground">
+                      Loading users...
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            ) : filteredUsers.length === 0 ? (
               <tr>
                 <td
                   colSpan={6}
                   className="p-8 text-center text-sm text-muted-foreground"
                 >
-                  No users found matching "{searchQuery}"
+                  {searchQuery
+                    ? `No users found matching "${searchQuery}"`
+                    : "No users found"}
                 </td>
               </tr>
             ) : (
@@ -322,14 +393,14 @@ function UsersPageContent() {
                     {user.email}
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle text-[10px] sm:text-xs text-muted-foreground">
-                    {formatDate(user.createdAt)}
+                    {user.createdAt ? formatDate(user.createdAt) : "N/A"}
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle">
                     <Badge
                       variant="secondary"
                       className="text-[10px] sm:text-xs"
                     >
-                      {user.userRole}
+                      {user.userRoleId || "N/A"}
                     </Badge>
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle">
@@ -453,7 +524,9 @@ function UsersPageContent() {
                   Created At
                 </p>
                 <p className="text-xs sm:text-sm font-medium">
-                  {formatDate(selectedUser.createdAt)}
+                  {selectedUser.createdAt
+                    ? formatDate(selectedUser.createdAt)
+                    : "N/A"}
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -462,7 +535,7 @@ function UsersPageContent() {
                     Role
                   </p>
                   <Badge variant="secondary" className="text-xs">
-                    {selectedUser.userRole}
+                    {selectedUser.userRoleId || "N/A"}
                   </Badge>
                 </div>
                 <div>
@@ -484,7 +557,7 @@ function UsersPageContent() {
 
       {/* Create User Modal */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="text-lg sm:text-xl">
               Create User
@@ -493,7 +566,7 @@ function UsersPageContent() {
               Add a new user to the workspace
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-3 py-4 overflow-y-auto flex-1 min-h-0">
             <div className="grid gap-2">
               <Label htmlFor="firstName" className="text-xs sm:text-sm">
                 First Name
@@ -528,7 +601,7 @@ function UsersPageContent() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="email" className="text-xs sm:text-sm">
-                Email
+                Email *
               </Label>
               <Input
                 id="email"
@@ -543,8 +616,109 @@ function UsersPageContent() {
                 }
               />
             </div>
+            <div className="grid gap-2">
+              <Label htmlFor="password" className="text-xs sm:text-sm">
+                Password *
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter password"
+                value={createFormData.password}
+                onChange={(e) =>
+                  setCreateFormData({
+                    ...createFormData,
+                    password: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="address" className="text-xs sm:text-sm">
+                Address
+              </Label>
+              <Input
+                id="address"
+                placeholder="Enter address"
+                value={createFormData.address}
+                onChange={(e) =>
+                  setCreateFormData({
+                    ...createFormData,
+                    address: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2">
+                <Label htmlFor="city" className="text-xs sm:text-sm">
+                  City
+                </Label>
+                <Input
+                  id="city"
+                  placeholder="Enter city"
+                  value={createFormData.city}
+                  onChange={(e) =>
+                    setCreateFormData({
+                      ...createFormData,
+                      city: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="state" className="text-xs sm:text-sm">
+                  State
+                </Label>
+                <Input
+                  id="state"
+                  placeholder="Enter state"
+                  value={createFormData.state}
+                  onChange={(e) =>
+                    setCreateFormData({
+                      ...createFormData,
+                      state: e.target.value,
+                    })
+                  }
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2">
+                <Label htmlFor="zipCode" className="text-xs sm:text-sm">
+                  Zip Code
+                </Label>
+                <Input
+                  id="zipCode"
+                  placeholder="Enter zip code"
+                  value={createFormData.zipCode}
+                  onChange={(e) =>
+                    setCreateFormData({
+                      ...createFormData,
+                      zipCode: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="country" className="text-xs sm:text-sm">
+                  Country
+                </Label>
+                <Input
+                  id="country"
+                  placeholder="Enter country"
+                  value={createFormData.country}
+                  onChange={(e) =>
+                    setCreateFormData({
+                      ...createFormData,
+                      country: e.target.value,
+                    })
+                  }
+                />
+              </div>
+            </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="mt-auto pt-4 border-t">
             <Button
               variant="outline"
               onClick={() => setIsCreateModalOpen(false)}
@@ -556,10 +730,19 @@ function UsersPageContent() {
               disabled={
                 !createFormData.firstName ||
                 !createFormData.lastName ||
-                !createFormData.email
+                !createFormData.email ||
+                !createFormData.password ||
+                createUserMutation.isPending
               }
             >
-              Create
+              {createUserMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                "Create"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -567,7 +750,7 @@ function UsersPageContent() {
 
       {/* Update User Modal */}
       <Dialog open={isUpdateModalOpen} onOpenChange={setIsUpdateModalOpen}>
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="text-lg sm:text-xl">
               Update User
@@ -576,7 +759,7 @@ function UsersPageContent() {
               Update user information
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-4">
+          <div className="grid gap-3 py-4 overflow-y-auto flex-1 min-h-0">
             <div className="grid gap-2">
               <Label htmlFor="update-firstName" className="text-xs sm:text-sm">
                 First Name
@@ -611,7 +794,7 @@ function UsersPageContent() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="update-email" className="text-xs sm:text-sm">
-                Email
+                Email *
               </Label>
               <Input
                 id="update-email"
@@ -626,14 +809,125 @@ function UsersPageContent() {
                 }
               />
             </div>
+            <div className="grid gap-2">
+              <Label htmlFor="update-password" className="text-xs sm:text-sm">
+                Password (leave empty to keep current)
+              </Label>
+              <Input
+                id="update-password"
+                type="password"
+                placeholder="Enter new password (optional)"
+                value={updateFormData.password}
+                onChange={(e) =>
+                  setUpdateFormData({
+                    ...updateFormData,
+                    password: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="update-address" className="text-xs sm:text-sm">
+                Address
+              </Label>
+              <Input
+                id="update-address"
+                placeholder="Enter address"
+                value={updateFormData.address}
+                onChange={(e) =>
+                  setUpdateFormData({
+                    ...updateFormData,
+                    address: e.target.value,
+                  })
+                }
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2">
+                <Label htmlFor="update-city" className="text-xs sm:text-sm">
+                  City
+                </Label>
+                <Input
+                  id="update-city"
+                  placeholder="Enter city"
+                  value={updateFormData.city}
+                  onChange={(e) =>
+                    setUpdateFormData({
+                      ...updateFormData,
+                      city: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="update-state" className="text-xs sm:text-sm">
+                  State
+                </Label>
+                <Input
+                  id="update-state"
+                  placeholder="Enter state"
+                  value={updateFormData.state}
+                  onChange={(e) =>
+                    setUpdateFormData({
+                      ...updateFormData,
+                      state: e.target.value,
+                    })
+                  }
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2">
+                <Label htmlFor="update-zipCode" className="text-xs sm:text-sm">
+                  Zip Code
+                </Label>
+                <Input
+                  id="update-zipCode"
+                  placeholder="Enter zip code"
+                  value={updateFormData.zipCode}
+                  onChange={(e) =>
+                    setUpdateFormData({
+                      ...updateFormData,
+                      zipCode: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="update-country" className="text-xs sm:text-sm">
+                  Country
+                </Label>
+                <Input
+                  id="update-country"
+                  placeholder="Enter country"
+                  value={updateFormData.country}
+                  onChange={(e) =>
+                    setUpdateFormData({
+                      ...updateFormData,
+                      country: e.target.value,
+                    })
+                  }
+                />
+              </div>
+            </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="mt-auto pt-4 border-t">
             <Button
               variant="outline"
               onClick={() => {
                 setIsUpdateModalOpen(false);
                 setSelectedUser(null);
-                setUpdateFormData({ firstName: "", lastName: "", email: "" });
+                setUpdateFormData({
+                  firstName: "",
+                  lastName: "",
+                  email: "",
+                  password: "",
+                  address: "",
+                  city: "",
+                  state: "",
+                  zipCode: "",
+                  country: "",
+                });
               }}
             >
               Cancel
@@ -643,10 +937,18 @@ function UsersPageContent() {
               disabled={
                 !updateFormData.firstName ||
                 !updateFormData.lastName ||
-                !updateFormData.email
+                !updateFormData.email ||
+                updateUserMutation.isPending
               }
             >
-              Update
+              {updateUserMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Updating...
+                </>
+              ) : (
+                "Update"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -674,8 +976,19 @@ function UsersPageContent() {
             >
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleDeleteConfirm}>
-              Delete
+            <Button
+              variant="destructive"
+              onClick={handleDeleteConfirm}
+              disabled={deleteUserMutation.isPending}
+            >
+              {deleteUserMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
