@@ -2,7 +2,15 @@
 
 import * as React from "react";
 
-import { LayoutDashboard, Building2, Users, CreditCard,PenLine,SquareStack,Handshake } from "lucide-react";
+import {
+  LayoutDashboard,
+  Building2,
+  Users,
+  CreditCard,
+  PenLine,
+  SquareStack,
+  Handshake
+} from "lucide-react";
 
 import {
   Sidebar,
@@ -12,7 +20,7 @@ import {
   SidebarRail,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuButton,
+  SidebarMenuButton
 } from "@/components/ui/sidebar";
 import { NavMain } from "./nav-main";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -22,39 +30,39 @@ const data = {
     {
       title: "Dashboard",
       url: "/superadmin/dashboard",
-      icon: LayoutDashboard,
+      icon: LayoutDashboard
     },
     {
       title: "Agencies",
       url: "/superadmin/agencies",
-      icon: Building2,
+      icon: Building2
     },
     {
       title: "Users",
       url: "/superadmin/users",
-      icon: Users,
+      icon: Users
     },
     {
       title: "Agency Plans",
       url: "/superadmin/agency-plans",
-      icon: CreditCard,
+      icon: CreditCard
     },
-     {
+    {
       title: "Clients",
       url: "/superadmin/clients",
-      icon: Handshake,
+      icon: Handshake
     },
-         {
+    {
       title: "FAQ",
       url: "/superadmin/faq",
-      icon: PenLine ,
+      icon: PenLine
     },
-          {
+    {
       title: "PlatForms",
       url: "/superadmin/platforms",
-      icon: SquareStack,
-    },
-  ],
+      icon: SquareStack
+    }
+  ]
 };
 
 export function SuperAdminSidebar({

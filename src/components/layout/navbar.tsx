@@ -6,7 +6,7 @@ import {
   Accordion,
   AccordionContent,
   AccordionItem,
-  AccordionTrigger,
+  AccordionTrigger
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,14 +16,14 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
+  navigationMenuTriggerStyle
 } from "@/components/ui/navigation-menu";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
+  SheetTrigger
 } from "@/components/ui/sheet";
 import Link from "next/link";
 import { ModeToggle } from "../shared/theme-toggle";
@@ -68,21 +68,19 @@ const Navbar = ({ features, resources }: NavbarProps) => {
     <section className="py-0">
       <div className="lg:container px-4 mx-auto">
         <nav
-          className={`fixed top-4 left-1/2 transform -translate-x-1/2 bg-white border border-gray-200 rounded-xl shadow-md transition-all duration-300 z-50 ${
-            isScrolled ? "w-9/12 lg:w-7/12" : "w-11/12 lg:w-10/12"
-          }`}
+          className={`fixed top-4 left-1/2 transform -translate-x-1/2 bg-white border border-gray-200 rounded-xl shadow-md transition-all duration-300 z-50 w-full max-w-[95%] lg:max-w-[${
+            isScrolled ? "70%" : "80%"
+          }]`}
         >
           <div
-            className={`flex items-center justify-between transition-all duration-300 ${
-              isScrolled ? "py-3" : "py-3"
-            }`}
+            className={`flex items-center justify-between transition-all duration-300 py-3`}
           >
             <Link
               href="/"
               className="flex items-center gap-2 transition-transform duration-300"
             >
               <span className="text-lg ml-4 font-semibold tracking-tighter">
-                Trounce
+                {process.env.NEXT_PUBLIC_APP_NAME}
               </span>
             </Link>
 
@@ -165,9 +163,10 @@ const Navbar = ({ features, resources }: NavbarProps) => {
               </NavigationMenuList>
             </NavigationMenu>
 
+            {/* Desktop Buttons (above 1236px) */}
             <div
-              className={`hidden items-center mr-4  gap-4 lg:flex transition-all duration-300 ${
-                isScrolled ? "gap-2" : "gap-4"
+              className={`hidden xl:flex items-center mr-4 transition-all duration-300 flex-nowrap ${
+                isScrolled ? "space-x-1" : "space-x-4"
               }`}
             >
               <ModeToggle />
@@ -179,11 +178,12 @@ const Navbar = ({ features, resources }: NavbarProps) => {
               </Button>
             </div>
 
+            {/* Sheet Trigger for screens <= 1236px */}
             <Sheet>
-              <div className="lg:hidden ml-auto mr-4">
+              <div className="xl:hidden ml-auto mr-4">
                 <ModeToggle />
               </div>
-              <SheetTrigger asChild className="lg:hidden">
+              <SheetTrigger asChild className="xl:hidden">
                 <Button variant="outline" size="icon">
                   <MenuIcon className="h-4 w-4" />
                 </Button>
@@ -228,7 +228,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
                     </AccordionItem>
                   </Accordion>
 
-                  <div className="flex flex-col gap-6">
+                  <div className="flex flex-col gap-4">
                     <Link href="/#integrations" className="font-medium">
                       Integrations
                     </Link>
@@ -240,7 +240,8 @@ const Navbar = ({ features, resources }: NavbarProps) => {
                     </Link>
                   </div>
 
-                  <div className="mt-6 flex flex-col gap-4">
+                  {/* Buttons inside Sheet */}
+                  <div className="mt-6 flex flex-col gap-2">
                     <Button variant="outline" asChild>
                       <Link href="/login">Sign in</Link>
                     </Button>
