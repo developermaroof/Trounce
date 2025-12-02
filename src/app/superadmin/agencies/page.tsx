@@ -156,10 +156,10 @@ export default function AgenciesPage() {
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-  const [createFormData, setCreateFormData] = useState({
-    name: "",
-    preferredEmail: ""
-  });
+ const [createFormData, setCreateFormData] = useState({
+  name: "",
+  preferredEmail: "",
+});
 
   const [updateFormData, setUpdateFormData] = useState({ name: "" });
 
@@ -265,7 +265,7 @@ export default function AgenciesPage() {
   };
 
   const handleCreate = () => {
-    setCreateFormData({ name: "" });
+    setCreateFormData({ name: "", preferredEmail: "" });
     setIsCreateModalOpen(true);
   };
 
@@ -275,10 +275,8 @@ export default function AgenciesPage() {
     try {
       await createMutation.mutateAsync({
         name: createFormData.name,
-        preferredEmail: createFormData.preferredEmail,
         userId: SUPERADMIN_USER_ID
       });
-
       setIsCreateModalOpen(false);
       setCreateFormData({ name: "", preferredEmail: "" });
     } catch (error) {
