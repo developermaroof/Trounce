@@ -8,7 +8,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
+  DialogFooter
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,7 @@ import {
   Check,
   ArrowUpDown,
   ArrowUp,
-  ArrowDown,
+  ArrowDown
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -31,7 +31,7 @@ import {
   useCreateAgency,
   useUpdateAgency,
   useDeleteAgency,
-  useUpdateAgencyStatus,
+  useUpdateAgencyStatus
 } from "@/services/agency.service";
 import { SuperAdminAgency } from "@/routes/agency.api";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -72,10 +72,10 @@ const dummyPlans: AgencyPlan[] = [
       products: 10,
       workspaceCount: 2,
       userCount: 3,
-      paymentPlanId: "plan_starter_001",
+      paymentPlanId: "plan_starter_001"
     },
     createdAt: "2025-01-15T10:30:00.000Z",
-    isActive: true,
+    isActive: true
   },
   {
     _id: "2",
@@ -89,10 +89,10 @@ const dummyPlans: AgencyPlan[] = [
       products: 50,
       workspaceCount: 5,
       userCount: 10,
-      paymentPlanId: "plan_professional_001",
+      paymentPlanId: "plan_professional_001"
     },
     createdAt: "2025-01-10T09:15:00.000Z",
-    isActive: true,
+    isActive: true
   },
   {
     _id: "3",
@@ -106,10 +106,10 @@ const dummyPlans: AgencyPlan[] = [
       products: 200,
       workspaceCount: 20,
       userCount: 50,
-      paymentPlanId: "plan_enterprise_001",
+      paymentPlanId: "plan_enterprise_001"
     },
     createdAt: "2025-01-05T08:00:00.000Z",
-    isActive: true,
+    isActive: true
   },
   {
     _id: "4",
@@ -123,11 +123,11 @@ const dummyPlans: AgencyPlan[] = [
       products: 5,
       workspaceCount: 1,
       userCount: 1,
-      paymentPlanId: "plan_basic_001",
+      paymentPlanId: "plan_basic_001"
     },
     createdAt: "2024-12-20T12:00:00.000Z",
-    isActive: false,
-  },
+    isActive: false
+  }
 ];
 
 // Helper function to get current plan for an agency (dummy - will be replaced with API)
@@ -158,7 +158,9 @@ export default function AgenciesPage() {
   const itemsPerPage = 10;
   const [createFormData, setCreateFormData] = useState({
     name: "",
+    preferredEmail: ""
   });
+
   const [updateFormData, setUpdateFormData] = useState({ name: "" });
 
   // API hooks
@@ -253,7 +255,7 @@ export default function AgenciesPage() {
       month: "short",
       day: "numeric",
       hour: "2-digit",
-      minute: "2-digit",
+      minute: "2-digit"
     });
   };
 
@@ -273,10 +275,12 @@ export default function AgenciesPage() {
     try {
       await createMutation.mutateAsync({
         name: createFormData.name,
-        userId: SUPERADMIN_USER_ID,
+        preferredEmail: createFormData.preferredEmail,
+        userId: SUPERADMIN_USER_ID
       });
+
       setIsCreateModalOpen(false);
-      setCreateFormData({ name: "" });
+      setCreateFormData({ name: "", preferredEmail: "" });
     } catch (error) {
       console.error("Error creating agency:", error);
     }
@@ -294,7 +298,7 @@ export default function AgenciesPage() {
     try {
       await updateMutation.mutateAsync({
         id: selectedAgency._id,
-        data: { name: updateFormData.name },
+        data: { name: updateFormData.name }
       });
       setIsUpdateModalOpen(false);
       setSelectedAgency(null);
@@ -325,7 +329,7 @@ export default function AgenciesPage() {
     try {
       await updateStatusMutation.mutateAsync({
         id: agency._id,
-        data: { isActive: !agency.isActive },
+        data: { isActive: !agency.isActive }
       });
     } catch (error) {
       console.error("Error updating agency status:", error);
@@ -347,7 +351,7 @@ export default function AgenciesPage() {
     console.log("Upgrading agency plan:", {
       agencyId: selectedAgency._id,
       planId: selectedPlanForUpgrade._id,
-      planName: selectedPlanForUpgrade.name,
+      planName: selectedPlanForUpgrade.name
     });
 
     // Close modals and reset
@@ -547,8 +551,9 @@ export default function AgenciesPage() {
       {sortedAgencies.length > 0 && (
         <div className="flex items-center justify-between gap-4">
           <div className="text-sm text-muted-foreground">
-            Showing {startIndex + 1} to {Math.min(endIndex, sortedAgencies.length)}{" "}
-            of {sortedAgencies.length} agencies
+            Showing {startIndex + 1} to{" "}
+            {Math.min(endIndex, sortedAgencies.length)} of{" "}
+            {sortedAgencies.length} agencies
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -778,6 +783,22 @@ export default function AgenciesPage() {
               />
             </div>
           </div>
+          <div className="grid gap-2">
+            <Label htmlFor="preferredEmail">Preferred Email</Label>
+            <Input
+              id="preferredEmail"
+              placeholder="Enter preferred email"
+              type="email"
+              value={createFormData.preferredEmail}
+              onChange={(e) =>
+                setCreateFormData({
+                  ...createFormData,
+                  preferredEmail: e.target.value
+                })
+              }
+            />
+          </div>
+
           <DialogFooter>
             <Button
               variant="outline"
