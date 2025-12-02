@@ -156,10 +156,10 @@ export default function AgenciesPage() {
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
- const [createFormData, setCreateFormData] = useState({
-  name: "",
-  preferredEmail: "",
-});
+  const [createFormData, setCreateFormData] = useState({
+    name: "",
+    preferredEmail: ""
+  });
 
   const [updateFormData, setUpdateFormData] = useState({ name: "" });
 
@@ -356,6 +356,11 @@ export default function AgenciesPage() {
     setIsUpgradePlanModalOpen(false);
     setSelectedPlanForUpgrade(null);
     // Optionally refresh agencies data
+  };
+
+  // Email validation function
+  const isValidEmail = (email: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
 
   return (
@@ -807,7 +812,12 @@ export default function AgenciesPage() {
             </Button>
             <Button
               onClick={handleCreateSubmit}
-              disabled={!createFormData.name || createMutation.isPending}
+              disabled={
+                !createFormData.name ||
+                !createFormData.preferredEmail ||
+                !isValidEmail(createFormData.preferredEmail) ||
+                createMutation.isPending
+              }
             >
               {createMutation.isPending ? (
                 <>
