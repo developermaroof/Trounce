@@ -21,6 +21,9 @@ import {
   Search,
   Loader2,
   Check,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -147,6 +150,12 @@ export default function AgenciesPage() {
   const [selectedPlanForUpgrade, setSelectedPlanForUpgrade] =
     useState<AgencyPlan | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortField, setSortField] = useState<
+    "name" | "createdAt" | "status" | "paymentVerified"
+  >("name");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
   const [createFormData, setCreateFormData] = useState({
     name: "",
   });
@@ -163,6 +172,79 @@ export default function AgenciesPage() {
   const filteredAgencies = (agencies || []).filter((agency) =>
     agency.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // Sort agencies
+  const sortedAgencies = [...filteredAgencies].sort((a, b) => {
+    let aValue: any;
+    let bValue: any;
+
+    switch (sortField) {
+      case "name":
+        aValue = a.name || "";
+        bValue = b.name || "";
+        break;
+      case "createdAt":
+        aValue = new Date(a.createdAt).getTime();
+        bValue = new Date(b.createdAt).getTime();
+        break;
+      case "status":
+        aValue = a.isActive ? "Active" : "Inactive";
+        bValue = b.isActive ? "Active" : "Inactive";
+        break;
+      case "paymentVerified":
+        aValue = a.isPaymentVerified ? "Verified" : "Not Verified";
+        bValue = b.isPaymentVerified ? "Verified" : "Not Verified";
+        break;
+      default:
+        return 0;
+    }
+
+    if (typeof aValue === "string" && typeof bValue === "string") {
+      return sortDirection === "asc"
+        ? aValue.localeCompare(bValue)
+        : bValue.localeCompare(aValue);
+    } else {
+      return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
+    }
+  });
+
+  // Paginate agencies
+  const totalPages = Math.ceil(sortedAgencies.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedAgencies = sortedAgencies.slice(startIndex, endIndex);
+
+  // Reset to page 1 when search query changes
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setCurrentPage(1);
+  };
+
+  // Handle sort
+  const handleSort = (
+    field: "name" | "createdAt" | "status" | "paymentVerified"
+  ) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+    setCurrentPage(1);
+  };
+
+  const getSortIcon = (
+    field: "name" | "createdAt" | "status" | "paymentVerified"
+  ) => {
+    if (sortField !== field) {
+      return <ArrowUpDown className="h-3 w-3 ml-1 opacity-50" />;
+    }
+    return sortDirection === "asc" ? (
+      <ArrowUp className="h-3 w-3 ml-1" />
+    ) : (
+      <ArrowDown className="h-3 w-3 ml-1" />
+    );
+  };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -284,7 +366,7 @@ export default function AgenciesPage() {
             type="text"
             placeholder="Search agencies by name..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-9 h-9 sm:h-10 text-sm"
           />
         </div>
@@ -309,16 +391,40 @@ export default function AgenciesPage() {
           <thead>
             <tr className="border-b bg-muted/50">
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Name
+                <button
+                  onClick={() => handleSort("name")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Name
+                  {getSortIcon("name")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Created At
+                <button
+                  onClick={() => handleSort("createdAt")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Created At
+                  {getSortIcon("createdAt")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Payment Verified
+                <button
+                  onClick={() => handleSort("paymentVerified")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Payment Verified
+                  {getSortIcon("paymentVerified")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Status
+                <button
+                  onClick={() => handleSort("status")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Status
+                  {getSortIcon("status")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
                 Workspaces
@@ -339,7 +445,7 @@ export default function AgenciesPage() {
                   </div>
                 </td>
               </tr>
-            ) : filteredAgencies.length === 0 ? (
+            ) : sortedAgencies.length === 0 ? (
               <tr>
                 <td
                   colSpan={6}
@@ -351,7 +457,7 @@ export default function AgenciesPage() {
                 </td>
               </tr>
             ) : (
-              filteredAgencies.map((agency) => (
+              paginatedAgencies.map((agency) => (
                 <tr
                   key={agency._id}
                   className="border-b transition-colors hover:bg-muted/50"
@@ -436,6 +542,67 @@ export default function AgenciesPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Controls */}
+      {sortedAgencies.length > 0 && (
+        <div className="flex items-center justify-between gap-4">
+          <div className="text-sm text-muted-foreground">
+            Showing {startIndex + 1} to {Math.min(endIndex, sortedAgencies.length)}{" "}
+            of {sortedAgencies.length} agencies
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </Button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter((page) => {
+                  return (
+                    page === 1 ||
+                    page === totalPages ||
+                    (page >= currentPage - 1 && page <= currentPage + 1)
+                  );
+                })
+                .map((page, index, array) => {
+                  const showEllipsisBefore =
+                    index > 0 && page - array[index - 1] > 1;
+                  return (
+                    <div key={page} className="flex items-center gap-1">
+                      {showEllipsisBefore && (
+                        <span className="px-2 text-sm text-muted-foreground">
+                          ...
+                        </span>
+                      )}
+                      <Button
+                        variant={currentPage === page ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCurrentPage(page)}
+                        className="min-w-10"
+                      >
+                        {page}
+                      </Button>
+                    </div>
+                  );
+                })}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+              }
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* View Details Modal */}
       <Dialog open={isDetailsModalOpen} onOpenChange={setIsDetailsModalOpen}>

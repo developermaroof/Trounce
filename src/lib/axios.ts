@@ -17,18 +17,9 @@ const instance = axios.create({
   },
 });
 
-// Add request interceptor for debugging
+// Add request interceptor
 instance.interceptors.request.use(
   (config) => {
-    // Log the full URL being called (for debugging)
-    if (process.env.NODE_ENV === "development") {
-      console.log("API Request:", {
-        method: config.method?.toUpperCase(),
-        url: config.url,
-        baseURL: config.baseURL,
-        fullURL: `${config.baseURL}${config.url}`,
-      });
-    }
     return config;
   },
   (error) => {
@@ -40,10 +31,6 @@ instance.interceptors.request.use(
 instance.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Log CORS errors specifically
-    if (error.code === "ERR_NETWORK" || error.message.includes("CORS")) {
-      console.error("CORS Error - Backend may not be configured for CORS");
-    }
     return Promise.reject(error);
   }
 );

@@ -69,7 +69,7 @@ export interface UpdateWorkspacePayload {
   name: string;
 }
 
-// SuperAdmin User interfaces
+// SuperAdmin User interfaces (for workspace users)
 export interface SuperAdminUser {
   _id: string;
   profileImageUrl: string;
@@ -88,6 +88,50 @@ export interface SuperAdminUser {
   userRoleId?: string;
   createdAt?: string;
   __v: number;
+}
+
+// SuperAdmin Admin User interfaces (for SuperAdmin panel users)
+export interface SuperAdminAdminUser {
+  _id: string;
+  profileImageUrl: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  address: string;
+  city: string;
+  state: string;
+  zipcode: string;
+  country: string;
+  failedLoginAttempts: number;
+  isActive?: boolean;
+  isBlocked?: boolean;
+  userRoleId?: string;
+  __v: number;
+}
+
+export interface CreateSuperAdminUserPayload {
+  email: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+}
+
+export interface UpdateSuperAdminUserPayload {
+  email: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
 }
 
 export interface CreateWorkspaceUserPayload {
@@ -440,6 +484,78 @@ export const agencyApi = {
   }> => {
     const response = await instance.delete(
       `/superAdmin/deleteWorkspaceUser/${userId}`
+    );
+    return response.data;
+  },
+
+  // SuperAdmin Admin User APIs
+  // Get all SuperAdmin users
+  getAllSuperAdminUsers: async (): Promise<{
+    success: boolean;
+    count: number;
+    data: SuperAdminAdminUser[];
+  }> => {
+    const response = await instance.get("/superAdmin/getAllSuperAdmin");
+    return response.data;
+  },
+
+  // Create SuperAdmin user
+  createSuperAdminUser: async (
+    data: CreateSuperAdminUserPayload,
+    token: string
+  ): Promise<{
+    message: string;
+    createAdmin: SuperAdminAdminUser;
+    userRole: {
+      _id: string;
+      createdAt: string;
+      role: string;
+      roleType: string;
+      description: string;
+      userId: string;
+      __v: number;
+    };
+  }> => {
+    const response = await instance.post("/superAdmin/createAdmin", data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response.data;
+  },
+
+  // Update SuperAdmin user
+  updateSuperAdminUser: async (
+    id: string,
+    data: UpdateSuperAdminUserPayload
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: SuperAdminAdminUser;
+  }> => {
+    const response = await instance.put(
+      `/superAdmin/updateSuperAdmin/${id}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Delete SuperAdmin user
+  deleteSuperAdminUser: async (
+    id: string
+  ): Promise<{
+    success: boolean;
+    message: string;
+    data: SuperAdminAdminUser;
+  }> => {
+    const response = await instance.delete(
+      `/superAdmin/deleteSuperAdmin/${id}`
     );
     return response.data;
   },

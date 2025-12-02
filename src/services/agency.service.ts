@@ -15,6 +15,9 @@ import {
   CreateWorkspaceUserPayload,
   UpdateWorkspaceUserPayload,
   UpdateUserStatusPayload,
+  SuperAdminAdminUser,
+  CreateSuperAdminUserPayload,
+  UpdateSuperAdminUserPayload,
 } from "../routes/agency.api";
 
 export const agencyService = {
@@ -255,14 +258,9 @@ export const useCreateWorkspaceUser = () => {
     mutationFn: (data: CreateWorkspaceUserPayload) =>
       agencyApi.createWorkspaceUser(data),
     onSuccess: (_, variables) => {
-      console.log(
-        "✅ User created, invalidating queries for workspaceId:",
-        variables.workspaceId
-      );
       queryClient.invalidateQueries({
         queryKey: ["superadmin-workspace-users", variables.workspaceId],
       });
-      // Also refetch immediately
       queryClient.refetchQueries({
         queryKey: ["superadmin-workspace-users", variables.workspaceId],
       });
@@ -314,6 +312,61 @@ export const useDeleteWorkspaceUser = () => {
       queryClient.invalidateQueries({
         queryKey: ["superadmin-workspace-users"],
       });
+    },
+  });
+};
+
+// SuperAdmin Admin User Hooks
+export const useAllSuperAdminUsers = () => {
+  return useQuery({
+    queryKey: ["superadmin-users"],
+    queryFn: async () => {
+      const response = await agencyApi.getAllSuperAdminUsers();
+      return response.data || [];
+    },
+    enabled: true,
+    retry: false,
+  });
+};
+
+export const useCreateSuperAdminUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      data,
+      token,
+    }: {
+      data: CreateSuperAdminUserPayload;
+      token: string;
+    }) => agencyApi.createSuperAdminUser(data, token),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["superadmin-users"] });
+    },
+  });
+};
+
+export const useUpdateSuperAdminUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: UpdateSuperAdminUserPayload;
+    }) => agencyApi.updateSuperAdminUser(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["superadmin-users"] });
+    },
+  });
+};
+
+export const useDeleteSuperAdminUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => agencyApi.deleteSuperAdminUser(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["superadmin-users"] });
     },
   });
 };

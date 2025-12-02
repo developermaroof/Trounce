@@ -14,13 +14,19 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
+import {
+  Pencil,
+  Eye,
+  Search,
+  Loader2,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
 import {
   useWorkspaceAllUsers,
-  useCreateWorkspaceUser,
   useUpdateWorkspaceUserData,
   useUpdateUserStatus,
-  useDeleteWorkspaceUser,
 } from "@/services/agency.service";
 import { useAllWorkspacesByAgencyId } from "@/services/agency.service";
 import { SuperAdminUser } from "@/routes/agency.api";
@@ -43,21 +49,14 @@ function UsersPageContent() {
 
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [createFormData, setCreateFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    password: "",
-    address: "",
-    city: "",
-    state: "",
-    zipCode: "",
-    country: "",
-  });
+  const [sortField, setSortField] = useState<
+    "fullName" | "email" | "createdAt" | "role" | "status"
+  >("fullName");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
   const [updateFormData, setUpdateFormData] = useState({
     firstName: "",
     lastName: "",
@@ -76,11 +75,10 @@ function UsersPageContent() {
     isLoading: usersLoading,
     refetch: refetchUsers,
   } = useWorkspaceAllUsers(workspaceId);
-  const { data: workspaces = [] } = useAllWorkspacesByAgencyId(null);
-  const createUserMutation = useCreateWorkspaceUser();
+  const agencyIdParam = searchParams.get("agencyId");
+  const { data: workspaces = [] } = useAllWorkspacesByAgencyId(agencyIdParam);
   const updateUserMutation = useUpdateWorkspaceUserData();
   const updateUserStatusMutation = useUpdateUserStatus();
-  const deleteUserMutation = useDeleteWorkspaceUser();
 
   // Ensure users is always an array
   const users = Array.isArray(usersData) ? usersData : [];
@@ -89,11 +87,17 @@ function UsersPageContent() {
   const workspace = workspaces.find((w) => w._id === workspaceId);
   const workspaceName = workspace?.name || "All Workspaces";
 
+  // Get agencyId from URL param or workspace
+  const agencyIdFromParam = agencyIdParam || null;
+  const agencyIdFromWorkspace = workspace?.agencyId || null;
+  const finalAgencyId = agencyIdFromParam || agencyIdFromWorkspace || undefined;
+
   // Map users to include fullName for display
   const mappedUsers: User[] = users.map((user) => ({
     ...user,
     fullName: `${user.firstName} ${user.lastName}`,
     workspaceId: workspaceId || undefined,
+    agencyId: finalAgencyId,
   }));
 
   // Filter users based on search query
@@ -103,6 +107,93 @@ function UsersPageContent() {
       user.email.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesSearch;
   });
+
+  // Sort users
+  const sortedUsers = [...filteredUsers].sort((a, b) => {
+    let aValue: any;
+    let bValue: any;
+
+    switch (sortField) {
+      case "fullName":
+        aValue = a.fullName || "";
+        bValue = b.fullName || "";
+        break;
+      case "email":
+        aValue = a.email || "";
+        bValue = b.email || "";
+        break;
+      case "createdAt":
+        aValue = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        bValue = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        break;
+      case "role":
+        aValue =
+          typeof a.userRoleId === "string"
+            ? a.userRoleId
+            : typeof a.userRoleId === "object" && a.userRoleId !== null
+            ? (a.userRoleId as any)?.role || ""
+            : "";
+        bValue =
+          typeof b.userRoleId === "string"
+            ? b.userRoleId
+            : typeof b.userRoleId === "object" && b.userRoleId !== null
+            ? (b.userRoleId as any)?.role || ""
+            : "";
+        break;
+      case "status":
+        aValue = a.isActive ? "Active" : "Inactive";
+        bValue = b.isActive ? "Active" : "Inactive";
+        break;
+      default:
+        return 0;
+    }
+
+    if (typeof aValue === "string" && typeof bValue === "string") {
+      return sortDirection === "asc"
+        ? aValue.localeCompare(bValue)
+        : bValue.localeCompare(aValue);
+    } else {
+      return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
+    }
+  });
+
+  // Paginate users
+  const totalPages = Math.ceil(sortedUsers.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedUsers = sortedUsers.slice(startIndex, endIndex);
+
+  // Reset to page 1 when search query changes
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setCurrentPage(1);
+  };
+
+  // Handle sort
+  const handleSort = (
+    field: "fullName" | "email" | "createdAt" | "role" | "status"
+  ) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+    setCurrentPage(1);
+  };
+
+  const getSortIcon = (
+    field: "fullName" | "email" | "createdAt" | "role" | "status"
+  ) => {
+    if (sortField !== field) {
+      return <ArrowUpDown className="h-3 w-3 ml-1 opacity-50" />;
+    }
+    return sortDirection === "asc" ? (
+      <ArrowUp className="h-3 w-3 ml-1" />
+    ) : (
+      <ArrowDown className="h-3 w-3 ml-1" />
+    );
+  };
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -120,75 +211,12 @@ function UsersPageContent() {
     setIsDetailsModalOpen(true);
   };
 
-  const handleCreate = () => {
-    setCreateFormData({
-      firstName: "",
-      lastName: "",
-      email: "",
-      password: "",
-      address: "",
-      city: "",
-      state: "",
-      zipCode: "",
-      country: "",
-    });
-    setIsCreateModalOpen(true);
-  };
-
-  const handleCreateSubmit = async () => {
-    if (
-      !createFormData.firstName ||
-      !createFormData.lastName ||
-      !createFormData.email ||
-      !createFormData.password ||
-      !workspaceId
-    ) {
-      toast.error("Please fill in all required fields");
+  const handleUpdate = (user: User) => {
+    if (!workspaceId) {
+      toast.error("Workspace ID is missing. Please refresh the page.");
       return;
     }
 
-    try {
-      await createUserMutation.mutateAsync({
-        workspaceId: workspaceId,
-        firstName: createFormData.firstName,
-        lastName: createFormData.lastName,
-        email: createFormData.email,
-        password: createFormData.password,
-        address: createFormData.address || "N/A",
-        city: createFormData.city || "N/A",
-        state: createFormData.state || "N/A",
-        zipCode: createFormData.zipCode || "00000",
-        country: createFormData.country || "N/A",
-        roleId: DEFAULT_ROLE_ID,
-        isPrimary: false,
-      });
-      toast.success("User created successfully");
-      setIsCreateModalOpen(false);
-      setCreateFormData({
-        firstName: "",
-        lastName: "",
-        email: "",
-        password: "",
-        address: "",
-        city: "",
-        state: "",
-        zipCode: "",
-        country: "",
-      });
-      refetchUsers();
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : typeof error === "object" && error !== null && "response" in error
-          ? (error as { response?: { data?: { message?: string } } })?.response
-              ?.data?.message
-          : "Failed to create user";
-      toast.error(errorMessage || "Failed to create user");
-    }
-  };
-
-  const handleUpdate = (user: User) => {
     setSelectedUser(user);
     setUpdateFormData({
       firstName: user.firstName,
@@ -209,31 +237,69 @@ function UsersPageContent() {
       !selectedUser ||
       !updateFormData.firstName ||
       !updateFormData.lastName ||
-      !updateFormData.email ||
-      !workspaceId
+      !updateFormData.email
     ) {
       toast.error("Please fill in all required fields");
       return;
     }
 
+    if (!workspaceId || typeof workspaceId !== "string") {
+      toast.error("Workspace ID is missing. Please navigate from a workspace.");
+      return;
+    }
+
     try {
-      await updateUserMutation.mutateAsync({
-        workspaceId: workspaceId,
+      // Ensure workspaceId is a valid string
+      const validWorkspaceId = workspaceId?.trim();
+      if (!validWorkspaceId) {
+        toast.error("Invalid workspace ID. Please refresh the page.");
+        return;
+      }
+
+      // Get agencyId from URL params or workspace data
+      const agencyIdFromParam = agencyIdParam || null;
+      const currentWorkspace = workspaces.find(
+        (w) => w._id === validWorkspaceId
+      );
+      const agencyIdFromWorkspace = currentWorkspace?.agencyId || null;
+      const agencyId = agencyIdFromParam || agencyIdFromWorkspace || "N/A";
+
+      // Verify userId exists and is valid
+      const userId = selectedUser._id;
+      if (!userId) {
+        toast.error("User ID is missing. Please select a user again.");
+        return;
+      }
+
+      const payload = {
+        workspaceId: validWorkspaceId,
         data: {
-          userId: selectedUser._id,
-          firstName: updateFormData.firstName,
-          lastName: updateFormData.lastName,
-          email: updateFormData.email,
+          userId: userId,
+          firstName: updateFormData.firstName.trim(),
+          lastName: updateFormData.lastName.trim(),
+          email: updateFormData.email.trim(),
           password: updateFormData.password || "KeepCurrentPassword123!",
-          address: updateFormData.address || "N/A",
-          city: updateFormData.city || "N/A",
-          state: updateFormData.state || "N/A",
-          zipCode: updateFormData.zipCode || "00000",
-          country: updateFormData.country || "N/A",
-          roleId: selectedUser.userRoleId || DEFAULT_ROLE_ID,
+          address: updateFormData.address.trim() || "N/A",
+          city: updateFormData.city.trim() || "N/A",
+          state: updateFormData.state.trim() || "N/A",
+          zipCode: updateFormData.zipCode.trim() || "00000",
+          country: updateFormData.country.trim() || "N/A",
+          roleId:
+            typeof selectedUser.userRoleId === "string"
+              ? selectedUser.userRoleId
+              : typeof selectedUser.userRoleId === "object" &&
+                selectedUser.userRoleId !== null
+              ? (selectedUser.userRoleId as any)?._id || DEFAULT_ROLE_ID
+              : DEFAULT_ROLE_ID,
           isPrimary: false,
         },
-      });
+      };
+
+      await updateUserMutation.mutateAsync(payload);
+
+      // Manually refetch to ensure UI is updated
+      await refetchUsers();
+
       toast.success("User updated successfully");
       setIsUpdateModalOpen(false);
       setSelectedUser(null);
@@ -248,59 +314,30 @@ function UsersPageContent() {
         zipCode: "",
         country: "",
       });
-      refetchUsers();
-    } catch (error) {
-      const errorResponse =
-        error instanceof Error
-          ? null
-          : typeof error === "object" && error !== null && "response" in error
-          ? (
-              error as {
-                response?: {
-                  data?: { error?: string; message?: string };
-                  status?: number;
-                };
-              }
-            )?.response
-          : null;
-
-      const statusCode = errorResponse?.status;
-      const errorMessage =
-        errorResponse?.data?.error ||
-        errorResponse?.data?.message ||
+    } catch (error: any) {
+      const errorResponse = error?.response?.data;
+      const statusCode = error?.response?.status;
+      const updateErrorMessage =
+        errorResponse?.error ||
+        errorResponse?.message ||
+        error?.message ||
         "Failed to update user";
 
+      // If it's a 404, provide more specific error message
       if (statusCode === 404) {
-        toast.error(`User not found in workspace. Error: ${errorMessage}`);
+        toast.error(
+          `Workspace user not found (404). The user may not be associated with this workspace. Please refresh the page and try again.`
+        );
       } else {
-        toast.error(errorMessage || "Failed to update user");
+        toast.error(updateErrorMessage);
       }
-    }
-  };
 
-  const handleDelete = (user: User) => {
-    setSelectedUser(user);
-    setIsDeleteModalOpen(true);
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (!selectedUser) return;
-
-    try {
-      await deleteUserMutation.mutateAsync(selectedUser._id);
-      toast.success("User deleted successfully");
-      setIsDeleteModalOpen(false);
-      setSelectedUser(null);
-      refetchUsers();
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : typeof error === "object" && error !== null && "response" in error
-          ? (error as { response?: { data?: { message?: string } } })?.response
-              ?.data?.message
-          : "Failed to delete user";
-      toast.error(errorMessage || "Failed to delete user");
+      // Still refetch in case the update actually succeeded despite the error response
+      try {
+        await refetchUsers();
+      } catch (refetchError) {
+        // Ignore refetch errors
+      }
     }
   };
 
@@ -322,14 +359,10 @@ function UsersPageContent() {
             type="text"
             placeholder="Search users by name or email..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-9 h-9 sm:h-10 text-sm"
           />
         </div>
-        <Button onClick={handleCreate} size="sm">
-          <Plus className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
-          <span className="text-sm sm:text-base">Create User</span>
-        </Button>
       </div>
 
       {/* Table View */}
@@ -338,19 +371,49 @@ function UsersPageContent() {
           <thead>
             <tr className="border-b bg-muted/50">
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Name
+                <button
+                  onClick={() => handleSort("fullName")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Name
+                  {getSortIcon("fullName")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Email
+                <button
+                  onClick={() => handleSort("email")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Email
+                  {getSortIcon("email")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Created At
+                <button
+                  onClick={() => handleSort("createdAt")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Created At
+                  {getSortIcon("createdAt")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Role
+                <button
+                  onClick={() => handleSort("role")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Role
+                  {getSortIcon("role")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Status
+                <button
+                  onClick={() => handleSort("status")}
+                  className="flex items-center hover:text-foreground transition-colors"
+                >
+                  Status
+                  {getSortIcon("status")}
+                </button>
               </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-right align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
                 Actions
@@ -369,7 +432,7 @@ function UsersPageContent() {
                   </div>
                 </td>
               </tr>
-            ) : filteredUsers.length === 0 ? (
+            ) : sortedUsers.length === 0 ? (
               <tr>
                 <td
                   colSpan={6}
@@ -381,7 +444,7 @@ function UsersPageContent() {
                 </td>
               </tr>
             ) : (
-              filteredUsers.map((user) => (
+              paginatedUsers.map((user) => (
                 <tr
                   key={user._id}
                   className="border-b transition-colors hover:bg-muted/50"
@@ -400,7 +463,14 @@ function UsersPageContent() {
                       variant="secondary"
                       className="text-[10px] sm:text-xs"
                     >
-                      {user.userRoleId || "N/A"}
+                      {typeof user.userRoleId === "string"
+                        ? user.userRoleId
+                        : typeof user.userRoleId === "object" &&
+                          user.userRoleId !== null
+                        ? (user.userRoleId as any)?.role ||
+                          (user.userRoleId as any)?._id ||
+                          "N/A"
+                        : "N/A"}
                     </Badge>
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle">
@@ -429,14 +499,6 @@ function UsersPageContent() {
                       >
                         <Pencil className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDelete(user)}
-                        className="h-7 w-7 sm:h-8 sm:w-8 md:h-9 md:w-9 p-0 text-destructive hover:text-destructive"
-                      >
-                        <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
-                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -445,6 +507,69 @@ function UsersPageContent() {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Controls */}
+      {sortedUsers.length > 0 && (
+        <div className="flex items-center justify-between gap-4">
+          <div className="text-sm text-muted-foreground">
+            Showing {startIndex + 1} to {Math.min(endIndex, sortedUsers.length)}{" "}
+            of {sortedUsers.length} users
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </Button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter((page) => {
+                  // Show first page, last page, current page, and pages around current
+                  return (
+                    page === 1 ||
+                    page === totalPages ||
+                    (page >= currentPage - 1 && page <= currentPage + 1)
+                  );
+                })
+                .map((page, index, array) => {
+                  // Add ellipsis if there's a gap
+                  const showEllipsisBefore =
+                    index > 0 && page - array[index - 1] > 1;
+                  return (
+                    <div key={page} className="flex items-center gap-1">
+                      {showEllipsisBefore && (
+                        <span className="px-2 text-sm text-muted-foreground">
+                          ...
+                        </span>
+                      )}
+                      <Button
+                        variant={currentPage === page ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCurrentPage(page)}
+                        className="min-w-10"
+                      >
+                        {page}
+                      </Button>
+                    </div>
+                  );
+                })}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+              }
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* View Details Modal */}
       <Dialog open={isDetailsModalOpen} onOpenChange={setIsDetailsModalOpen}>
@@ -516,7 +641,7 @@ function UsersPageContent() {
                   Agency ID
                 </p>
                 <p className="text-xs sm:text-sm font-medium break-all">
-                  {selectedUser.agencyId}
+                  {selectedUser.agencyId || "N/A"}
                 </p>
               </div>
               <div>
@@ -535,7 +660,14 @@ function UsersPageContent() {
                     Role
                   </p>
                   <Badge variant="secondary" className="text-xs">
-                    {selectedUser.userRoleId || "N/A"}
+                    {typeof selectedUser.userRoleId === "string"
+                      ? selectedUser.userRoleId
+                      : typeof selectedUser.userRoleId === "object" &&
+                        selectedUser.userRoleId !== null
+                      ? (selectedUser.userRoleId as any)?.role ||
+                        (selectedUser.userRoleId as any)?._id ||
+                        "N/A"
+                      : "N/A"}
                   </Badge>
                 </div>
                 <div>
@@ -552,199 +684,6 @@ function UsersPageContent() {
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Create User Modal */}
-      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-hidden flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="text-lg sm:text-xl">
-              Create User
-            </DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm">
-              Add a new user to the workspace
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3 py-4 overflow-y-auto flex-1 min-h-0">
-            <div className="grid gap-2">
-              <Label htmlFor="firstName" className="text-xs sm:text-sm">
-                First Name
-              </Label>
-              <Input
-                id="firstName"
-                placeholder="Enter first name"
-                value={createFormData.firstName}
-                onChange={(e) =>
-                  setCreateFormData({
-                    ...createFormData,
-                    firstName: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="lastName" className="text-xs sm:text-sm">
-                Last Name
-              </Label>
-              <Input
-                id="lastName"
-                placeholder="Enter last name"
-                value={createFormData.lastName}
-                onChange={(e) =>
-                  setCreateFormData({
-                    ...createFormData,
-                    lastName: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="email" className="text-xs sm:text-sm">
-                Email *
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="Enter email address"
-                value={createFormData.email}
-                onChange={(e) =>
-                  setCreateFormData({
-                    ...createFormData,
-                    email: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password" className="text-xs sm:text-sm">
-                Password *
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter password"
-                value={createFormData.password}
-                onChange={(e) =>
-                  setCreateFormData({
-                    ...createFormData,
-                    password: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="address" className="text-xs sm:text-sm">
-                Address
-              </Label>
-              <Input
-                id="address"
-                placeholder="Enter address"
-                value={createFormData.address}
-                onChange={(e) =>
-                  setCreateFormData({
-                    ...createFormData,
-                    address: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="grid gap-2">
-                <Label htmlFor="city" className="text-xs sm:text-sm">
-                  City
-                </Label>
-                <Input
-                  id="city"
-                  placeholder="Enter city"
-                  value={createFormData.city}
-                  onChange={(e) =>
-                    setCreateFormData({
-                      ...createFormData,
-                      city: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="state" className="text-xs sm:text-sm">
-                  State
-                </Label>
-                <Input
-                  id="state"
-                  placeholder="Enter state"
-                  value={createFormData.state}
-                  onChange={(e) =>
-                    setCreateFormData({
-                      ...createFormData,
-                      state: e.target.value,
-                    })
-                  }
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="grid gap-2">
-                <Label htmlFor="zipCode" className="text-xs sm:text-sm">
-                  Zip Code
-                </Label>
-                <Input
-                  id="zipCode"
-                  placeholder="Enter zip code"
-                  value={createFormData.zipCode}
-                  onChange={(e) =>
-                    setCreateFormData({
-                      ...createFormData,
-                      zipCode: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="country" className="text-xs sm:text-sm">
-                  Country
-                </Label>
-                <Input
-                  id="country"
-                  placeholder="Enter country"
-                  value={createFormData.country}
-                  onChange={(e) =>
-                    setCreateFormData({
-                      ...createFormData,
-                      country: e.target.value,
-                    })
-                  }
-                />
-              </div>
-            </div>
-          </div>
-          <DialogFooter className="mt-auto pt-4 border-t">
-            <Button
-              variant="outline"
-              onClick={() => setIsCreateModalOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleCreateSubmit}
-              disabled={
-                !createFormData.firstName ||
-                !createFormData.lastName ||
-                !createFormData.email ||
-                !createFormData.password ||
-                createUserMutation.isPending
-              }
-            >
-              {createUserMutation.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Creating...
-                </>
-              ) : (
-                "Create"
-              )}
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -948,46 +887,6 @@ function UsersPageContent() {
                 </>
               ) : (
                 "Update"
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation Modal */}
-      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle className="text-lg sm:text-xl">
-              Delete User
-            </DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm">
-              Are you sure you want to delete "{selectedUser?.fullName}"? This
-              action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setIsDeleteModalOpen(false);
-                setSelectedUser(null);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDeleteConfirm}
-              disabled={deleteUserMutation.isPending}
-            >
-              {deleteUserMutation.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                "Delete"
               )}
             </Button>
           </DialogFooter>
