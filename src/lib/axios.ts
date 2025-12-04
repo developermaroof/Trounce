@@ -17,9 +17,16 @@ const instance = axios.create({
   },
 });
 
-// Add request interceptor
+// Add request interceptor to include auth token
 instance.interceptors.request.use(
   (config) => {
+    // Get token from localStorage
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("auth_token");
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
     return config;
   },
   (error) => {
