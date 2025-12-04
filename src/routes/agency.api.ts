@@ -239,6 +239,10 @@ export interface SocialAccountCountResponse {
   totalConnectedAccounts: number;
 }
 
+export interface SuperAdminLogoutPayload {
+  token: string;
+}
+
 export const agencyApi = {
   // Get agency by ID
   getAgencyById: async (id: string, token: string): Promise<Agency> => {
@@ -612,6 +616,20 @@ export const agencyApi = {
     const response = await instance.delete(
       `/superAdmin/deleteSuperAdmin/${id}`
     );
+    return response.data;
+  },
+
+  // SuperAdmin Logout
+  superAdminLogout: async (
+    data: SuperAdminLogoutPayload
+  ): Promise<{
+    message: string;
+  }> => {
+    const response = await instance.post("/superAdmin/superAdminLogout", data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
     return response.data;
   },
 

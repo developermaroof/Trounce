@@ -17,6 +17,7 @@ import { MathCaptcha } from "@/components/auth/math-captcha";
 import { useSuperAdminLogin } from "@/services/auth.service";
 import { captureBrowserInfo, canCaptureBrowserInfo } from "@/lib/browser-info";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
+import { Loader2 } from "lucide-react";
 
 export default function SuperAdminLoginPage() {
   const router = useRouter();
@@ -25,8 +26,32 @@ export default function SuperAdminLoginPage() {
   const [isCaptchaValid, setIsCaptchaValid] = useState(false);
   const [error, setError] = useState("");
   const [browserInfo, setBrowserInfo] = useState<any>(null);
+  const [isCheckingIP, setIsCheckingIP] = useState(true);
   const setToken = useAuthTokenStore((state) => state.setToken);
   const loginMutation = useSuperAdminLogin();
+
+  // Check IP on component mount
+  useEffect(() => {
+    const checkIPAccess = async () => {
+      try {
+        const response = await fetch("/api/check-ip");
+        const data = await response.json();
+
+        if (!data.allowed) {
+          // IP not allowed, redirect to regular login
+          router.push("/login");
+          return;
+        }
+
+        setIsCheckingIP(false);
+      } catch (error) {
+        // On error, redirect to regular login for security
+        router.push("/login");
+      }
+    };
+
+    checkIPAccess();
+  }, [router]);
 
   useEffect(() => {
     if (canCaptureBrowserInfo()) {
@@ -68,15 +93,19 @@ export default function SuperAdminLoginPage() {
       const responseData = response?.data;
 
       // Handle successful login
-      // Token is in userToken.token according to the API response
       const token = responseData?.userToken?.token;
+      const userId = responseData?.user?._id || responseData?.userToken?.userId;
 
-      if (token) {
+      if (token && userId) {
         setToken(token);
-        // Redirect to SuperAdmin dashboard
-        router.push("/superadmin/dashboard");
+        localStorage.setItem("superadmin_user_id", userId);
+
+        // Small delay to ensure token is persisted
+        setTimeout(() => {
+          router.push("/superadmin/dashboard");
+        }, 100);
       } else {
-        setError("Login failed. Token not received from server.");
+        setError("Login failed. Authentication data not received from server.");
       }
     } catch (error: any) {
       const errorMessage =
@@ -88,6 +117,18 @@ export default function SuperAdminLoginPage() {
   };
 
   const appName = process.env.NEXT_PUBLIC_APP_NAME || "Trounce";
+
+  // Show loading while checking IP
+  if (isCheckingIP) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Verifying access...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">

@@ -20,6 +20,7 @@ export const useAuthTokenStore = create<AuthTokenStoreData>((set) => ({
   clearToken: () => {
     if (typeof window !== "undefined") {
       localStorage.removeItem("auth_token");
+      localStorage.removeItem("superadmin_user_id");
     }
     set({ token: null });
   },

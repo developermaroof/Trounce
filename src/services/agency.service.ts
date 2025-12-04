@@ -21,6 +21,7 @@ import {
   PaymentPlan,
   CreatePaymentPlanPayload,
   UpdatePaymentPlanPayload,
+  SuperAdminLogoutPayload,
 } from "../routes/agency.api";
 
 export const agencyService = {
@@ -421,5 +422,12 @@ export const useDeletePaymentPlan = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["payment-plans"] });
     },
+  });
+};
+
+// SuperAdmin Logout Hook
+export const useSuperAdminLogout = () => {
+  return useMutation({
+    mutationFn: (token: string) => agencyApi.superAdminLogout({ token }),
   });
 };
