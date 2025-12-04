@@ -27,7 +27,7 @@ const CtaProfessional = ({
   items = defaultItems,
 }: Cta4Props) => {
   return (
-    <section className="relative py-20 px-4 bg-white overflow-hidden">
+    <section className="relative py-20 px-4 bg-background overflow-hidden">
       {/* Optional floating circles for subtle animation */}
       <div className="absolute inset-0 pointer-events-none">
         {Array.from({ length: 15 }).map((_, idx) => (

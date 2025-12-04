@@ -42,15 +42,15 @@ export default function ContentPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="py-20 px-4">
+      <section className="py-30 px-4">
         <div className="container mx-auto max-w-6xl">
-          <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold mb-6">Content Management</h1>
+          <div className="text-center mb-2">
+            <h1 className="text-5xl font-bold mb-2">Content Management</h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
               Manage all your creative assets and posts in one centralized hub. 
               Upload, organize, and schedule your content effortlessly.
             </p>
-            <div className="mt-8 flex gap-4 justify-center">
+            <div className="mt-4 flex gap-4 justify-center">
               <Button size="lg" asChild>
                 <Link href="/signup">Get Started</Link>
               </Button>
@@ -64,12 +64,12 @@ export default function ContentPage() {
 
       {/* Premium-Style Features Grid */}
     {/* Premium-Style Features Grid with Executive Background */}
-<section className="relative py-16 px-4 overflow-hidden">
+<section className="relative px-4 overflow-hidden">
   {/* Premium Background */}
   <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
 
   <div className="relative container mx-auto max-w-6xl">
-    <h2 className="text-3xl font-bold text-center mb-12">Content Features</h2>
+    <h2 className="text-3xl font-bold text-center mb-8">Content Features</h2>
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-8">
       {features.map((feature, index) => (
         <motion.div

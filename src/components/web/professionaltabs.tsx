@@ -31,17 +31,17 @@ export default function ProfessionalTabs({ tabs }: { tabs: Tab[] }) {
   }, [active]);
 
   return (
-    <section className="py-20 px-4 bg-gray-50">
+    <section className="py-30 px-4 bg-background">
       <div className="max-w-6xl mx-auto text-center relative">
 
         {/* TABS BUTTONS */}
-        <div className="flex justify-center gap-3 mb-12 flex-wrap">
+        <div className="flex justify-center gap-1 mb-4 flex-wrap">
           {tabs.map((tab, idx) => (
             <button
               key={idx}
               onClick={() => setActive(idx)}
               className={`
-                flex items-center gap-2 px-5 py-2.5 rounded-lg border transition-all text-sm font-medium
+                flex items-center gap-1 px-5 py-1 rounded-lg border transition-all text-sm font-medium
                 ${active === idx 
                   ? "bg-primary text-white border-primary shadow-md" 
                   : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"

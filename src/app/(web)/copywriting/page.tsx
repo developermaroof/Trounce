@@ -16,41 +16,42 @@ const features = [
     title: "Caption Generator",
     description:
       "Turn a simple description into engaging captions. Get multiple variations and choose the one that fits your brand voice.",
-    icon: <PenTool size={26} />,
+    icon: <PenTool size={26} />
   },
   {
     title: "26 Languages",
     description:
       "Generate content in 26 different languages. Reach global audiences with localized content that resonates.",
-    icon: <Languages size={26} />,
+    icon: <Languages size={26} />
   },
   {
     title: "Hashtag Generator",
     description:
       "Get relevant hashtag suggestions based on your content. Increase reach and discoverability across platforms.",
-    icon: <Hash size={26} />,
+    icon: <Hash size={26} />
   },
   {
     title: "Content Expansion",
     description:
       "Turn short ideas into full blog posts. Expand bullet points into detailed content with AI assistance.",
-    icon: <Sparkles size={26} />,
-  },
+    icon: <Sparkles size={26} />
+  }
 ];
 
 export default function CopywritingPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="py-20 px-4">
+      <section className="py-30 px-4">
         <div className="container mx-auto max-w-6xl">
-          <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold mb-6">AI-Powered Copywriting</h1>
+          <div className="text-center mb-2">
+            <h1 className="text-5xl font-bold mb-2">AI-Powered Copywriting</h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Generate engaging content with AI. Create captions, blog posts, and social media 
-              copy in seconds with our advanced language models.
+              Generate engaging content with AI. Create captions, blog posts,
+              and social media copy in seconds with our advanced language
+              models.
             </p>
-            <div className="mt-8 flex gap-4 justify-center">
+            <div className="mt-4 flex gap-4 justify-center">
               <Button size="lg" asChild>
                 <Link href="/signup">Get Started</Link>
               </Button>
@@ -63,12 +64,14 @@ export default function CopywritingPage() {
       </section>
 
       {/* Premium-Style Features Grid with Background */}
-      <section className="relative py-16 px-4 overflow-hidden">
+      <section className="relative  px-4 overflow-hidden">
         {/* Premium Background */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
 
         <div className="relative container mx-auto max-w-6xl">
-          <h2 className="text-3xl font-bold text-center mb-12">Copywriting Features</h2>
+          <h2 className="text-3xl font-bold text-center mb-5">
+            Copywriting Features
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-8">
             {features.map((feature, index) => (
               <motion.div
@@ -117,9 +120,12 @@ export default function CopywritingPage() {
       {/* CTA Section */}
       <section className="py-20 px-4">
         <div className="container mx-auto max-w-4xl text-center">
-          <h2 className="text-4xl font-bold mb-6">Never face writer's block again</h2>
+          <h2 className="text-4xl font-bold mb-6">
+            Never face writer's block again
+          </h2>
           <p className="text-xl text-muted-foreground mb-8">
-            Let AI help you create compelling content that engages your audience.
+            Let AI help you create compelling content that engages your
+            audience.
           </p>
           <Button size="lg" asChild>
             <Link href="/signup">Try AI Copywriting Free</Link>

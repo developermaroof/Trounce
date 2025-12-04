@@ -57,7 +57,7 @@ export default function HelpCenterPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="py-20 px-4 bg-muted/50">
+      <section className="py-30 px-4 bg-muted/50">
         <div className="container mx-auto max-w-4xl">
           <div className="text-center mb-12">
             <h1 className="text-5xl font-bold mb-6">How can we help you?</h1>
