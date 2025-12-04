@@ -42,15 +42,15 @@ export default function ProfessionalsPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="py-20 px-4">
+      <section className="py-30 px-4">
         <div className="container mx-auto max-w-6xl">
-          <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold mb-6">Built for Professionals</h1>
+          <div className="text-center mb-2">
+            <h1 className="text-5xl font-bold mb-2">Built for Professionals</h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
               Enterprise-grade tools designed for marketing teams, agencies, and professionals 
               who demand power, flexibility, and reliability.
             </p>
-            <div className="mt-8 flex gap-4 justify-center">
+            <div className="mt-4 flex gap-4 justify-center">
               <Button size="lg" asChild>
                 <Link href="/signup">Get Started</Link>
               </Button>
@@ -63,12 +63,12 @@ export default function ProfessionalsPage() {
       </section>
 
       {/* Premium Features Section */}
-      <section className="relative py-16 px-4 overflow-hidden">
+      <section className="relative px-4 overflow-hidden">
         {/* Executive Background */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
 
         <div className="relative container mx-auto max-w-6xl">
-          <h2 className="text-3xl font-bold text-center mb-12">
+          <h2 className="text-3xl font-bold text-center mb-8">
             Professional Features
           </h2>
 

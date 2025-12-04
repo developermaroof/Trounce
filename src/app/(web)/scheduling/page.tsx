@@ -16,10 +16,10 @@ export default function SchedulingPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="py-20 px-4">
+      <section className="py-30 px-4">
         <div className="container mx-auto max-w-6xl">
-          <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold mb-6">Social Media Scheduling</h1>
+          <div className="text-center mb-2">
+            <h1 className="text-5xl font-bold mb-2">Social Media Scheduling</h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
               Plan and automate your social calendar. Schedule posts across all
               platforms and never miss the perfect time to engage with your
@@ -38,12 +38,12 @@ export default function SchedulingPage() {
       </section>
 
       {/* Premium Styled Scheduling Features */}
-      <section className="relative py-16 px-4 overflow-hidden">
+      <section className="relative px-4 overflow-hidden">
         {/* Linear Executive Background */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
 
         <div className="relative container mx-auto max-w-6xl">
-          <h2 className="text-3xl font-bold text-center mb-12">
+          <h2 className="text-3xl font-bold text-center mb-8">
             Scheduling Features
           </h2>
 
