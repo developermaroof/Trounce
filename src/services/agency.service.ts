@@ -18,6 +18,9 @@ import {
   SuperAdminAdminUser,
   CreateSuperAdminUserPayload,
   UpdateSuperAdminUserPayload,
+  PaymentPlan,
+  CreatePaymentPlanPayload,
+  UpdatePaymentPlanPayload,
 } from "../routes/agency.api";
 
 export const agencyService = {
@@ -367,6 +370,56 @@ export const useDeleteSuperAdminUser = () => {
     mutationFn: (id: string) => agencyApi.deleteSuperAdminUser(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["superadmin-users"] });
+    },
+  });
+};
+
+// Payment Plan Hooks
+export const useAllPaymentPlans = () => {
+  return useQuery({
+    queryKey: ["payment-plans"],
+    queryFn: async () => {
+      const response = await agencyApi.getAllPaymentPlan();
+      return response.plans || [];
+    },
+    enabled: true,
+    retry: false,
+  });
+};
+
+export const useCreatePaymentPlan = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreatePaymentPlanPayload) =>
+      agencyApi.insertPaymentPlan(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["payment-plans"] });
+    },
+  });
+};
+
+export const useUpdatePaymentPlan = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: UpdatePaymentPlanPayload;
+    }) => agencyApi.updatePaymentPlan(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["payment-plans"] });
+    },
+  });
+};
+
+export const useDeletePaymentPlan = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => agencyApi.deletePaymentPlan(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["payment-plans"] });
     },
   });
 };

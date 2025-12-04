@@ -134,6 +134,61 @@ export interface UpdateSuperAdminUserPayload {
   country: string;
 }
 
+// Payment Plan interfaces
+export interface PaymentPlanDetails {
+  _id: string;
+  socialProfiles: number;
+  AiCredits: number;
+  automationRuns: number;
+  products: number;
+  postingCount: number;
+  workspaceCount: number;
+  userCount: number;
+  description?: string;
+  daysLimitations?: number;
+  paymentPlanId: string;
+  __v: number;
+}
+
+export interface PaymentPlan {
+  _id: string;
+  name: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  __v: number;
+  details?: PaymentPlanDetails;
+}
+
+export interface CreatePaymentPlanPayload {
+  name: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  daysLimitations: number;
+  socialProfiles: number;
+  AiCredits: number;
+  automationRuns: number;
+  products: number;
+  postingCount: number;
+  workspaceCount: number;
+  userCount: number;
+  description?: string;
+}
+
+export interface UpdatePaymentPlanPayload {
+  name: string;
+  monthlyPrice: number;
+  annualPrice: number;
+  daysLimitations: number;
+  socialProfiles: number;
+  AiCredits: number;
+  automationRuns: number;
+  products: number;
+  postingCount: number;
+  workspaceCount: number;
+  userCount: number;
+  description?: string;
+}
+
 export interface CreateWorkspaceUserPayload {
   workspaceId: string;
   firstName: string;
@@ -556,6 +611,67 @@ export const agencyApi = {
   }> => {
     const response = await instance.delete(
       `/superAdmin/deleteSuperAdmin/${id}`
+    );
+    return response.data;
+  },
+
+  // Payment Plan APIs
+  // Create payment plan
+  insertPaymentPlan: async (
+    data: CreatePaymentPlanPayload
+  ): Promise<{
+    message: string;
+    plan: PaymentPlan;
+    details: PaymentPlanDetails;
+  }> => {
+    const response = await instance.post("/superAdmin/insertPaymentPlan", data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return response.data;
+  },
+
+  // Update payment plan
+  updatePaymentPlan: async (
+    id: string,
+    data: UpdatePaymentPlanPayload
+  ): Promise<{
+    message: string;
+    plan: PaymentPlan;
+    details: PaymentPlanDetails;
+  }> => {
+    const response = await instance.put(
+      `/superAdmin/updatePaymentPlan/${id}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response.data;
+  },
+
+  // Get all payment plans
+  getAllPaymentPlan: async (): Promise<{
+    message: string;
+    plans: PaymentPlan[];
+  }> => {
+    const response = await instance.get("/superAdmin/getAllPaymentPlan");
+    return response.data;
+  },
+
+  // Delete payment plan
+  deletePaymentPlan: async (
+    id: string
+  ): Promise<{
+    message: string;
+    deletedPlan: PaymentPlan;
+    deletedDetails: PaymentPlanDetails;
+  }> => {
+    const response = await instance.delete(
+      `/superAdmin/deletePaymentPlan/${id}`
     );
     return response.data;
   },

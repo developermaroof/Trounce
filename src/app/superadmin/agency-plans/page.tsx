@@ -15,130 +15,56 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-
-// Agency Plan type matching the payment plan structure
-interface AgencyPlan {
-  _id: string;
-  name: string;
-  monthlyPrice: number;
-  annualPrice: number;
-  details: {
-    socialProfiles: number;
-    AiCredits: number;
-    automationRuns: number;
-    products: number;
-    workspaceCount: number;
-    userCount: number;
-    paymentPlanId: string;
-  };
-  createdAt: string;
-  isActive: boolean;
-}
-
-// Dummy data for Agency Plans
-const dummyPlans: AgencyPlan[] = [
-  {
-    _id: "1",
-    name: "Starter",
-    monthlyPrice: 29,
-    annualPrice: 290,
-    details: {
-      socialProfiles: 5,
-      AiCredits: 100,
-      automationRuns: 50,
-      products: 10,
-      workspaceCount: 2,
-      userCount: 3,
-      paymentPlanId: "plan_starter_001",
-    },
-    createdAt: "2025-01-15T10:30:00.000Z",
-    isActive: true,
-  },
-  {
-    _id: "2",
-    name: "Professional",
-    monthlyPrice: 79,
-    annualPrice: 790,
-    details: {
-      socialProfiles: 15,
-      AiCredits: 500,
-      automationRuns: 200,
-      products: 50,
-      workspaceCount: 5,
-      userCount: 10,
-      paymentPlanId: "plan_professional_001",
-    },
-    createdAt: "2025-01-10T09:15:00.000Z",
-    isActive: true,
-  },
-  {
-    _id: "3",
-    name: "Enterprise",
-    monthlyPrice: 199,
-    annualPrice: 1990,
-    details: {
-      socialProfiles: 50,
-      AiCredits: 2000,
-      automationRuns: 1000,
-      products: 200,
-      workspaceCount: 20,
-      userCount: 50,
-      paymentPlanId: "plan_enterprise_001",
-    },
-    createdAt: "2025-01-05T08:00:00.000Z",
-    isActive: true,
-  },
-  {
-    _id: "4",
-    name: "Basic",
-    monthlyPrice: 9,
-    annualPrice: 90,
-    details: {
-      socialProfiles: 2,
-      AiCredits: 25,
-      automationRuns: 10,
-      products: 5,
-      workspaceCount: 1,
-      userCount: 1,
-      paymentPlanId: "plan_basic_001",
-    },
-    createdAt: "2024-12-20T12:00:00.000Z",
-    isActive: false,
-  },
-];
+import { toast } from "sonner";
+import {
+  useAllPaymentPlans,
+  useCreatePaymentPlan,
+  useUpdatePaymentPlan,
+  useDeletePaymentPlan,
+} from "@/services/agency.service";
+import { PaymentPlan } from "@/routes/agency.api";
 
 export default function AgencyPlansPage() {
-  const [selectedPlan, setSelectedPlan] = useState<AgencyPlan | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<PaymentPlan | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [plans, setPlans] = useState<AgencyPlan[]>(dummyPlans);
-  const [isLoading] = useState(false);
+
+  // API hooks
+  const { data: plans = [], isLoading, error } = useAllPaymentPlans();
+  const createMutation = useCreatePaymentPlan();
+  const updateMutation = useUpdatePaymentPlan();
+  const deleteMutation = useDeletePaymentPlan();
+
   const [createFormData, setCreateFormData] = useState({
     name: "",
     monthlyPrice: "",
     annualPrice: "",
+    daysLimitations: "",
     socialProfiles: "",
     AiCredits: "",
     automationRuns: "",
     products: "",
+    postingCount: "",
     workspaceCount: "",
     userCount: "",
-    paymentPlanId: "",
+    description: "",
   });
   const [updateFormData, setUpdateFormData] = useState({
     name: "",
     monthlyPrice: "",
     annualPrice: "",
+    daysLimitations: "",
     socialProfiles: "",
     AiCredits: "",
     automationRuns: "",
     products: "",
+    postingCount: "",
     workspaceCount: "",
     userCount: "",
-    paymentPlanId: "",
+    description: "",
   });
 
   // Filter plans based on search query
@@ -146,7 +72,8 @@ export default function AgencyPlansPage() {
     plan.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return "N/A";
     const date = new Date(dateString);
     return date.toLocaleDateString("en-US", {
       year: "numeric",
@@ -157,7 +84,7 @@ export default function AgencyPlansPage() {
     });
   };
 
-  const handleViewDetails = (plan: AgencyPlan) => {
+  const handleViewDetails = (plan: PaymentPlan) => {
     setSelectedPlan(plan);
     setIsDetailsModalOpen(true);
   };
@@ -167,141 +94,159 @@ export default function AgencyPlansPage() {
       name: "",
       monthlyPrice: "",
       annualPrice: "",
+      daysLimitations: "",
       socialProfiles: "",
       AiCredits: "",
       automationRuns: "",
       products: "",
+      postingCount: "",
       workspaceCount: "",
       userCount: "",
-      paymentPlanId: "",
+      description: "",
     });
     setIsCreateModalOpen(true);
   };
 
-  const handleCreateSubmit = () => {
+  const handleCreateSubmit = async () => {
     if (
       !createFormData.name ||
       !createFormData.monthlyPrice ||
       !createFormData.annualPrice ||
-      !createFormData.paymentPlanId
-    )
+      !createFormData.daysLimitations
+    ) {
+      toast.error("Please fill in all required fields");
       return;
+    }
 
-    const newPlan: AgencyPlan = {
-      _id: Date.now().toString(),
-      name: createFormData.name,
-      monthlyPrice: Number(createFormData.monthlyPrice),
-      annualPrice: Number(createFormData.annualPrice),
-      details: {
+    try {
+      await createMutation.mutateAsync({
+        name: createFormData.name.trim(),
+        monthlyPrice: Number(createFormData.monthlyPrice),
+        annualPrice: Number(createFormData.annualPrice),
+        daysLimitations: Number(createFormData.daysLimitations),
         socialProfiles: Number(createFormData.socialProfiles) || 0,
         AiCredits: Number(createFormData.AiCredits) || 0,
         automationRuns: Number(createFormData.automationRuns) || 0,
         products: Number(createFormData.products) || 0,
+        postingCount: Number(createFormData.postingCount) || 0,
         workspaceCount: Number(createFormData.workspaceCount) || 0,
         userCount: Number(createFormData.userCount) || 0,
-        paymentPlanId: createFormData.paymentPlanId,
-      },
-      createdAt: new Date().toISOString(),
-      isActive: true,
-    };
-
-    setPlans([...plans, newPlan]);
-    setIsCreateModalOpen(false);
-    setCreateFormData({
-      name: "",
-      monthlyPrice: "",
-      annualPrice: "",
-      socialProfiles: "",
-      AiCredits: "",
-      automationRuns: "",
-      products: "",
-      workspaceCount: "",
-      userCount: "",
-      paymentPlanId: "",
-    });
+        description: createFormData.description.trim() || undefined,
+      });
+      toast.success("Payment plan created successfully");
+      setIsCreateModalOpen(false);
+      setCreateFormData({
+        name: "",
+        monthlyPrice: "",
+        annualPrice: "",
+        daysLimitations: "",
+        socialProfiles: "",
+        AiCredits: "",
+        automationRuns: "",
+        products: "",
+        postingCount: "",
+        workspaceCount: "",
+        userCount: "",
+        description: "",
+      });
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || "Failed to create payment plan"
+      );
+    }
   };
 
-  const handleUpdate = (plan: AgencyPlan) => {
+  const handleUpdate = (plan: PaymentPlan) => {
     setSelectedPlan(plan);
     setUpdateFormData({
       name: plan.name,
       monthlyPrice: plan.monthlyPrice.toString(),
       annualPrice: plan.annualPrice.toString(),
-      socialProfiles: plan.details.socialProfiles.toString(),
-      AiCredits: plan.details.AiCredits.toString(),
-      automationRuns: plan.details.automationRuns.toString(),
-      products: plan.details.products.toString(),
-      workspaceCount: plan.details.workspaceCount.toString(),
-      userCount: plan.details.userCount.toString(),
-      paymentPlanId: plan.details.paymentPlanId,
+      daysLimitations: plan.details?.daysLimitations?.toString() || "",
+      socialProfiles: plan.details?.socialProfiles?.toString() || "0",
+      AiCredits: plan.details?.AiCredits?.toString() || "0",
+      automationRuns: plan.details?.automationRuns?.toString() || "0",
+      products: plan.details?.products?.toString() || "0",
+      postingCount: plan.details?.postingCount?.toString() || "0",
+      workspaceCount: plan.details?.workspaceCount?.toString() || "0",
+      userCount: plan.details?.userCount?.toString() || "0",
+      description: plan.details?.description || "",
     });
     setIsUpdateModalOpen(true);
   };
 
-  const handleUpdateSubmit = () => {
+  const handleUpdateSubmit = async () => {
     if (
       !selectedPlan ||
       !updateFormData.name ||
       !updateFormData.monthlyPrice ||
       !updateFormData.annualPrice ||
-      !updateFormData.paymentPlanId
-    )
+      !updateFormData.daysLimitations
+    ) {
+      toast.error("Please fill in all required fields");
       return;
+    }
 
-    setPlans(
-      plans.map((plan) =>
-        plan._id === selectedPlan._id
-          ? {
-              ...plan,
-              name: updateFormData.name,
-              monthlyPrice: Number(updateFormData.monthlyPrice),
-              annualPrice: Number(updateFormData.annualPrice),
-              details: {
-                socialProfiles: Number(updateFormData.socialProfiles) || 0,
-                AiCredits: Number(updateFormData.AiCredits) || 0,
-                automationRuns: Number(updateFormData.automationRuns) || 0,
-                products: Number(updateFormData.products) || 0,
-                workspaceCount: Number(updateFormData.workspaceCount) || 0,
-                userCount: Number(updateFormData.userCount) || 0,
-                paymentPlanId: updateFormData.paymentPlanId,
-              },
-            }
-          : plan
-      )
-    );
-    setIsUpdateModalOpen(false);
-    setSelectedPlan(null);
-    setUpdateFormData({
-      name: "",
-      monthlyPrice: "",
-      annualPrice: "",
-      socialProfiles: "",
-      AiCredits: "",
-      automationRuns: "",
-      products: "",
-      workspaceCount: "",
-      userCount: "",
-      paymentPlanId: "",
-    });
+    try {
+      await updateMutation.mutateAsync({
+        id: selectedPlan._id,
+        data: {
+          name: updateFormData.name.trim(),
+          monthlyPrice: Number(updateFormData.monthlyPrice),
+          annualPrice: Number(updateFormData.annualPrice),
+          daysLimitations: Number(updateFormData.daysLimitations),
+          socialProfiles: Number(updateFormData.socialProfiles) || 0,
+          AiCredits: Number(updateFormData.AiCredits) || 0,
+          automationRuns: Number(updateFormData.automationRuns) || 0,
+          products: Number(updateFormData.products) || 0,
+          postingCount: Number(updateFormData.postingCount) || 0,
+          workspaceCount: Number(updateFormData.workspaceCount) || 0,
+          userCount: Number(updateFormData.userCount) || 0,
+          description: updateFormData.description.trim() || undefined,
+        },
+      });
+      toast.success("Payment plan updated successfully");
+      setIsUpdateModalOpen(false);
+      setSelectedPlan(null);
+      setUpdateFormData({
+        name: "",
+        monthlyPrice: "",
+        annualPrice: "",
+        daysLimitations: "",
+        socialProfiles: "",
+        AiCredits: "",
+        automationRuns: "",
+        products: "",
+        postingCount: "",
+        workspaceCount: "",
+        userCount: "",
+        description: "",
+      });
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || "Failed to update payment plan"
+      );
+    }
   };
 
-  const handleDelete = (plan: AgencyPlan) => {
+  const handleDelete = (plan: PaymentPlan) => {
     setSelectedPlan(plan);
     setIsDeleteModalOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (!selectedPlan) return;
 
-    setPlans(plans.filter((plan) => plan._id !== selectedPlan._id));
-    setIsDeleteModalOpen(false);
-    setSelectedPlan(null);
-  };
-
-  const handleToggleStatus = (plan: AgencyPlan) => {
-    setPlans(
-      plans.map((p) => (p._id === plan._id ? { ...p, isActive: !p.isActive } : p))
-    );
+    try {
+      await deleteMutation.mutateAsync(selectedPlan._id);
+      toast.success("Payment plan deleted successfully");
+      setIsDeleteModalOpen(false);
+      setSelectedPlan(null);
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || "Failed to delete payment plan"
+      );
+    }
   };
 
   return (
@@ -324,6 +269,15 @@ export default function AgencyPlansPage() {
         </Button>
       </div>
 
+      {/* Error State */}
+      {error && (
+        <div className="rounded-md border border-destructive bg-destructive/10 p-4">
+          <p className="text-sm text-destructive">
+            Error loading payment plans. Please try again.
+          </p>
+        </div>
+      )}
+
       {/* Table View */}
       <div className="rounded-md border overflow-x-auto">
         <table className="w-full min-w-[800px]">
@@ -344,9 +298,6 @@ export default function AgencyPlansPage() {
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
                 Workspaces
               </th>
-              <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-left align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
-                Status
-              </th>
               <th className="h-10 md:h-12 px-2 sm:px-3 md:px-4 text-right align-middle text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground">
                 Actions
               </th>
@@ -355,7 +306,7 @@ export default function AgencyPlansPage() {
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={7} className="p-4">
+                <td colSpan={6} className="p-4">
                   <div className="space-y-2">
                     <Skeleton className="h-10 w-full" />
                     <Skeleton className="h-10 w-full" />
@@ -366,7 +317,7 @@ export default function AgencyPlansPage() {
             ) : filteredPlans.length === 0 ? (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={6}
                   className="p-8 text-center text-sm text-muted-foreground"
                 >
                   {searchQuery
@@ -390,25 +341,10 @@ export default function AgencyPlansPage() {
                     ${plan.annualPrice}/yr
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle text-[10px] sm:text-xs text-muted-foreground">
-                    {plan.details.userCount}
+                    {plan.details?.userCount || 0}
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle text-[10px] sm:text-xs text-muted-foreground">
-                    {plan.details.workspaceCount}
-                  </td>
-                  <td className="p-2 sm:p-3 md:p-4 align-middle">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleToggleStatus(plan)}
-                      className="h-auto p-0"
-                    >
-                      <Badge
-                        variant={plan.isActive ? "default" : "outline"}
-                        className="text-[10px] sm:text-xs cursor-pointer"
-                      >
-                        {plan.isActive ? "Active" : "Inactive"}
-                      </Badge>
-                    </Button>
+                    {plan.details?.workspaceCount || 0}
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 align-middle">
                     <div className="flex items-center justify-end gap-1">
@@ -432,6 +368,7 @@ export default function AgencyPlansPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDelete(plan)}
+                        disabled={deleteMutation.isPending}
                         className="h-7 w-7 sm:h-8 sm:w-8 md:h-9 md:w-9 p-0 text-destructive hover:text-destructive"
                       >
                         <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
@@ -467,10 +404,10 @@ export default function AgencyPlansPage() {
                 </div>
                 <div>
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">
-                    Payment Plan ID
+                    Days Limitations
                   </p>
                   <p className="text-xs sm:text-sm font-medium break-all">
-                    {selectedPlan.details.paymentPlanId}
+                    {selectedPlan.details?.daysLimitations || "N/A"}
                   </p>
                 </div>
               </div>
@@ -500,14 +437,16 @@ export default function AgencyPlansPage() {
                   </p>
                 </div>
               </div>
-              <div>
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">
-                  Created At
-                </p>
-                <p className="text-xs sm:text-sm font-medium">
-                  {formatDate(selectedPlan.createdAt)}
-                </p>
-              </div>
+              {selectedPlan.details?.description && (
+                <div>
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-1">
+                    Description
+                  </p>
+                  <p className="text-xs sm:text-sm font-medium">
+                    {selectedPlan.details.description}
+                  </p>
+                </div>
+              )}
               <div>
                 <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">
                   Plan Features
@@ -543,20 +482,17 @@ export default function AgencyPlansPage() {
                   </div>
                   <div className="flex items-center justify-between p-2 bg-muted rounded">
                     <span className="text-muted-foreground">Products:</span>
-                    <span className="font-medium">{selectedPlan.details.products}</span>
+                    <span className="font-medium">
+                      {selectedPlan.details?.products || 0}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-2 bg-muted rounded">
+                    <span className="text-muted-foreground">Posting Count:</span>
+                    <span className="font-medium">
+                      {selectedPlan.details?.postingCount || 0}
+                    </span>
                   </div>
                 </div>
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">
-                  Status
-                </p>
-                <Badge
-                  variant={selectedPlan.isActive ? "default" : "outline"}
-                  className="text-xs"
-                >
-                  {selectedPlan.isActive ? "Active" : "Inactive"}
-                </Badge>
               </div>
             </div>
           )}
@@ -617,15 +553,16 @@ export default function AgencyPlansPage() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="create-payment-plan-id">Payment Plan ID</Label>
+              <Label htmlFor="create-days-limitations">Days Limitations *</Label>
               <Input
-                id="create-payment-plan-id"
-                placeholder="Enter payment plan ID"
-                value={createFormData.paymentPlanId}
+                id="create-days-limitations"
+                type="number"
+                placeholder="30"
+                value={createFormData.daysLimitations}
                 onChange={(e) =>
                   setCreateFormData({
                     ...createFormData,
-                    paymentPlanId: e.target.value,
+                    daysLimitations: e.target.value,
                   })
                 }
               />
@@ -740,10 +677,18 @@ export default function AgencyPlansPage() {
                 !createFormData.name ||
                 !createFormData.monthlyPrice ||
                 !createFormData.annualPrice ||
-                !createFormData.paymentPlanId
+                !createFormData.daysLimitations ||
+                createMutation.isPending
               }
             >
-              Create
+              {createMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                "Create"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -803,15 +748,16 @@ export default function AgencyPlansPage() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="update-payment-plan-id">Payment Plan ID</Label>
+              <Label htmlFor="update-days-limitations">Days Limitations *</Label>
               <Input
-                id="update-payment-plan-id"
-                placeholder="Enter payment plan ID"
-                value={updateFormData.paymentPlanId}
+                id="update-days-limitations"
+                type="number"
+                placeholder="30"
+                value={updateFormData.daysLimitations}
                 onChange={(e) =>
                   setUpdateFormData({
                     ...updateFormData,
-                    paymentPlanId: e.target.value,
+                    daysLimitations: e.target.value,
                   })
                 }
               />
@@ -911,12 +857,42 @@ export default function AgencyPlansPage() {
                   }
                 />
               </div>
+              <div className="grid gap-2">
+                <Label htmlFor="update-posting-count">Posting Count</Label>
+                <Input
+                  id="update-posting-count"
+                  type="number"
+                  placeholder="0"
+                  value={updateFormData.postingCount}
+                  onChange={(e) =>
+                    setUpdateFormData({
+                      ...updateFormData,
+                      postingCount: e.target.value,
+                    })
+                  }
+                />
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="update-description">Description (Optional)</Label>
+              <Input
+                id="update-description"
+                placeholder="Enter plan description"
+                value={updateFormData.description}
+                onChange={(e) =>
+                  setUpdateFormData({
+                    ...updateFormData,
+                    description: e.target.value,
+                  })
+                }
+              />
             </div>
           </div>
           <DialogFooter>
             <Button
               variant="outline"
               onClick={() => setIsUpdateModalOpen(false)}
+              disabled={updateMutation.isPending}
             >
               Cancel
             </Button>
@@ -926,10 +902,18 @@ export default function AgencyPlansPage() {
                 !updateFormData.name ||
                 !updateFormData.monthlyPrice ||
                 !updateFormData.annualPrice ||
-                !updateFormData.paymentPlanId
+                !updateFormData.daysLimitations ||
+                updateMutation.isPending
               }
             >
-              Update
+              {updateMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Updating...
+                </>
+              ) : (
+                "Update"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -956,11 +940,23 @@ export default function AgencyPlansPage() {
             <Button
               variant="outline"
               onClick={() => setIsDeleteModalOpen(false)}
+              disabled={deleteMutation.isPending}
             >
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleDeleteConfirm}>
-              Delete
+            <Button
+              variant="destructive"
+              onClick={handleDeleteConfirm}
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
