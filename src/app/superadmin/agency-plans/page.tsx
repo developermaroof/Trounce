@@ -386,7 +386,9 @@ export default function AgencyPlansPage() {
       <Dialog open={isDetailsModalOpen} onOpenChange={setIsDetailsModalOpen}>
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg sm:text-xl">Plan Details</DialogTitle>
+            <DialogTitle className="text-lg sm:text-xl">
+              Plan Details
+            </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm">
               View detailed information about the plan
             </DialogDescription>
@@ -454,30 +456,36 @@ export default function AgencyPlansPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                   <div className="flex items-center justify-between p-2 bg-muted rounded">
                     <span className="text-muted-foreground">Users:</span>
-                    <span className="font-medium">{selectedPlan.details.userCount}</span>
+                    <span className="font-medium">
+                      {selectedPlan.details?.userCount || 0}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between p-2 bg-muted rounded">
                     <span className="text-muted-foreground">Workspaces:</span>
                     <span className="font-medium">
-                      {selectedPlan.details.workspaceCount}
+                      {selectedPlan.details?.workspaceCount || 0}
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2 bg-muted rounded">
-                    <span className="text-muted-foreground">Social Profiles:</span>
+                    <span className="text-muted-foreground">
+                      Social Profiles:
+                    </span>
                     <span className="font-medium">
-                      {selectedPlan.details.socialProfiles}
+                      {selectedPlan.details?.socialProfiles || 0}
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2 bg-muted rounded">
                     <span className="text-muted-foreground">AI Credits:</span>
                     <span className="font-medium">
-                      {selectedPlan.details.AiCredits}
+                      {selectedPlan.details?.AiCredits || 0}
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2 bg-muted rounded">
-                    <span className="text-muted-foreground">Automation Runs:</span>
+                    <span className="text-muted-foreground">
+                      Automation Runs:
+                    </span>
                     <span className="font-medium">
-                      {selectedPlan.details.automationRuns}
+                      {selectedPlan.details?.automationRuns || 0}
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2 bg-muted rounded">
@@ -487,7 +495,9 @@ export default function AgencyPlansPage() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between p-2 bg-muted rounded">
-                    <span className="text-muted-foreground">Posting Count:</span>
+                    <span className="text-muted-foreground">
+                      Posting Count:
+                    </span>
                     <span className="font-medium">
                       {selectedPlan.details?.postingCount || 0}
                     </span>
@@ -503,7 +513,9 @@ export default function AgencyPlansPage() {
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg sm:text-xl">Create Plan</DialogTitle>
+            <DialogTitle className="text-lg sm:text-xl">
+              Create Plan
+            </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm">
               Add a new agency plan to the system
             </DialogDescription>
@@ -553,7 +565,9 @@ export default function AgencyPlansPage() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="create-days-limitations">Days Limitations *</Label>
+              <Label htmlFor="create-days-limitations">
+                Days Limitations *
+              </Label>
               <Input
                 id="create-days-limitations"
                 type="number"
@@ -698,7 +712,9 @@ export default function AgencyPlansPage() {
       <Dialog open={isUpdateModalOpen} onOpenChange={setIsUpdateModalOpen}>
         <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-lg sm:text-xl">Update Plan</DialogTitle>
+            <DialogTitle className="text-lg sm:text-xl">
+              Update Plan
+            </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm">
               Update plan information
             </DialogDescription>
@@ -748,7 +764,9 @@ export default function AgencyPlansPage() {
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="update-days-limitations">Days Limitations *</Label>
+              <Label htmlFor="update-days-limitations">
+                Days Limitations *
+              </Label>
               <Input
                 id="update-days-limitations"
                 type="number"
@@ -923,7 +941,9 @@ export default function AgencyPlansPage() {
       <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle className="text-lg sm:text-xl">Delete Plan</DialogTitle>
+            <DialogTitle className="text-lg sm:text-xl">
+              Delete Plan
+            </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm">
               Are you sure you want to delete this plan? This action cannot be
               undone.
