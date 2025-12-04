@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,6 +22,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  ArrowLeft,
 } from "lucide-react";
 import {
   useWorkspaceAllUsers,
@@ -44,6 +45,7 @@ interface User extends SuperAdminUser {
 }
 
 function UsersPageContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const workspaceId = searchParams.get("workspaceId");
 
@@ -350,6 +352,26 @@ function UsersPageContent() {
           <span className="font-medium text-foreground">{workspaceName}</span>
         </div>
       )}
+
+      {/* Back Button */}
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            const agencyIdParam = searchParams.get("agencyId");
+            if (agencyIdParam) {
+              router.push(`/superadmin/agencies/workspaces?agencyId=${agencyIdParam}`);
+            } else {
+              router.push("/superadmin/agencies/workspaces");
+            }
+          }}
+          className="gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Workspaces</span>
+        </Button>
+      </div>
 
       {/* Search Bar and Create Button */}
       <div className="flex items-center justify-between gap-2">

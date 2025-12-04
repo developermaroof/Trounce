@@ -24,6 +24,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  ArrowLeft,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -276,6 +277,19 @@ function WorkspacesPageContent() {
           <span className="font-medium text-foreground">{agencyName}</span>
         </div>
       )}
+
+      {/* Back Button */}
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/superadmin/agencies")}
+          className="gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Agencies</span>
+        </Button>
+      </div>
 
       {/* Search Bar and Create Button */}
       <div className="flex items-center justify-between gap-2">
