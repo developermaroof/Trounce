@@ -20,7 +20,9 @@ export interface WorkspaceUpdateData {
 
 export interface WorkspacesResponse {
   success: boolean;
-  data: Workspace[];
+  data?: Workspace[]; // For some endpoints
+  details?: Workspace[]; // For getAllWorkspaceOfAgency endpoint
+  length?: number; // Returned by getAllWorkspaceOfAgency
 }
 
 export interface WorkspaceResponse {
@@ -36,7 +38,7 @@ export const workspaceApi = {
   ): Promise<WorkspaceResponse> => {
     const response = await instance.post("/workspace/create", data, {
       headers: {
-        Authorization: token,
+        Authorization: `Bearer ${token}`, // ✅ Fixed: Add "Bearer " prefix
       },
     });
     return response.data;
@@ -46,7 +48,7 @@ export const workspaceApi = {
   getAllWorkspaces: async (token: string): Promise<WorkspacesResponse> => {
     const response = await instance.get("/workspace/getall", {
       headers: {
-        Authorization: token,
+        Authorization: `Bearer ${token}`, // ✅ Fixed: Add "Bearer " prefix
       },
     });
     return response.data;
@@ -59,7 +61,7 @@ export const workspaceApi = {
   ): Promise<WorkspaceResponse> => {
     const response = await instance.get(`/workspace/getbyid/${id}`, {
       headers: {
-        Authorization: token,
+        Authorization: `Bearer ${token}`, // ✅ Fixed: Add "Bearer " prefix
       },
     });
     return response.data;
@@ -73,7 +75,7 @@ export const workspaceApi = {
   ): Promise<WorkspaceResponse> => {
     const response = await instance.put(`/workspace/update/${id}`, data, {
       headers: {
-        Authorization: token,
+        Authorization: `Bearer ${token}`, // ✅ Fixed: Add "Bearer " prefix
       },
     });
     return response.data;
@@ -86,7 +88,7 @@ export const workspaceApi = {
   ): Promise<{ success: boolean; message: string }> => {
     const response = await instance.delete(`/workspace/delete/${id}`, {
       headers: {
-        Authorization: token,
+        Authorization: `Bearer ${token}`, // ✅ Fixed: Add "Bearer " prefix
       },
     });
     return response.data;
@@ -98,14 +100,37 @@ export const workspaceApi = {
     agencyId: string,
     token: string
   ): Promise<WorkspacesResponse> => {
-    const response = await instance.get(
-      `/agency/getAllWorkspaceOfAgency/${agencyId}?details=true`,
-      {
+    console.log("📤 [WORKSPACE API] Getting all workspaces for agency...");
+    console.log("🔐 [WORKSPACE API] Agency ID:", agencyId);
+
+    const response = await instance
+      .get(`/agency/getAllWorkspaceOfAgency/${agencyId}?details=true`, {
         headers: {
-          Authorization: token,
+          Authorization: `Bearer ${token}`, // ✅ Fixed: Add "Bearer " prefix
         },
-      }
-    );
-    return response.data;
+      })
+      .then((res) => {
+        console.log("✅ [WORKSPACE API] Workspaces response received");
+        console.log("📥 [WORKSPACE API] Response:", res.data);
+
+        // Backend returns { success, length, details } but we need { success, data }
+        // Transform the response to match our interface
+        if (res.data.details) {
+          return {
+            ...res.data,
+            data: res.data.details, // Map 'details' to 'data'
+          };
+        }
+
+        return res.data;
+      })
+      .catch((error) => {
+        console.error("❌ [WORKSPACE API] Failed to get workspaces");
+        console.error("📥 [WORKSPACE API] Error:", error?.response?.data);
+        console.error("📥 [WORKSPACE API] Status:", error?.response?.status);
+        throw error;
+      });
+
+    return response;
   },
 };

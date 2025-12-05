@@ -101,7 +101,7 @@ export const createPost = (formData: FormData) => {
     {
       headers: {
         "Content-Type": "multipart/form-data",
-        Authorization: token,
+        Authorization: `Bearer ${token}`,  // ✅ Fixed: Add "Bearer " prefix
       },
     }
   );
@@ -116,7 +116,7 @@ export const getWorkspaceMonthlyPosts = (data: MonthlyPostsRequest) => {
   // The actual API returns posts array directly, not wrapped in MonthlyPostsResponse
   return instance.post<Post[]>("/posts/getworkspacemonthlyposts", data, {
     headers: {
-      Authorization: token,
+      Authorization: `Bearer ${token}`,  // ✅ Fixed: Add "Bearer " prefix
     },
   });
 };
