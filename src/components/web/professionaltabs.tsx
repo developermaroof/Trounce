@@ -86,7 +86,7 @@ export default function ProfessionalTabs({ tabs }: { tabs: Tab[] }) {
             <div className="text-3xl font-bold text-white mt-1">
               {count}
             </div>
-            <div className="mt-2 h-1.5 w-24 bg-green-400 rounded-full animate-pulse" />
+            <div className="mt-2 h-1.5 w-24 bg-green-400 rounded-full animate-pulse " />
           </div>
 
         </div>

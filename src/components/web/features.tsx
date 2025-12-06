@@ -27,7 +27,7 @@ export default function PremiumFeatures({
   features,
 }: PremiumFeaturesProps) {
   return (
-    <section className="relative py-36 bg-background text-slate-900 overflow-hidden">
+    <section className="relative py-36 bg-background text-slate-900 dark:text-white overflow-hidden">
       {/* Subtle premium background texture */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
 

@@ -6,7 +6,7 @@ import {
   Accordion,
   AccordionContent,
   AccordionItem,
-  AccordionTrigger
+  AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,14 +16,14 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-  navigationMenuTriggerStyle
+  navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetTrigger
+  SheetTrigger,
 } from "@/components/ui/sheet";
 import Link from "next/link";
 import { ModeToggle } from "../shared/theme-toggle";
@@ -49,15 +49,19 @@ const Navbar = ({ features, resources }: NavbarProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
 
-  const handleScroll = () => {
-    const currentScrollY = window.scrollY;
-    if (currentScrollY > lastScrollY && currentScrollY > 50) {
-      setIsScrolled(true); // Scroll down → shrink
-    } else {
-      setIsScrolled(false); // Scroll up → expand
-    }
-    setLastScrollY(currentScrollY);
-  };
+ const handleScroll = () => {
+  const currentScrollY = window.scrollY;
+  const goingDown = currentScrollY > lastScrollY;
+
+  if (goingDown && currentScrollY > 80) {
+    setIsScrolled(true);
+  } else {
+    setIsScrolled(false);
+  }
+
+  setLastScrollY(currentScrollY);
+};
+
 
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
@@ -67,11 +71,18 @@ const Navbar = ({ features, resources }: NavbarProps) => {
   return (
     <section className="py-0">
       <div className="lg:container px-4 mx-auto">
-        <nav
-          className={`fixed top-4 left-1/2 transform -translate-x-1/2 bg-white border border-gray-200 rounded-xl shadow-md transition-all duration-300 z-50 w-full max-w-[95%] lg:max-w-[${
-            isScrolled ? "70%" : "80%"
-          }]`}
-        >
+      <nav
+  className={`
+    fixed top-4 left-1/2 transform -translate-x-1/2 bg-white 
+    border border-gray-200 rounded-xl shadow-md transition-all duration-300 
+    z-50 w-full
+    ${isScrolled 
+      ? "max-w-[60%] px-4" 
+      : "max-w-[80%] px-8"
+    }
+  `}
+>
+
           <div
             className={`flex items-center justify-between transition-all duration-300 py-3`}
           >
@@ -79,7 +90,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
               href="/"
               className="flex items-center gap-2 transition-transform duration-300"
             >
-              <span className="text-lg ml-4 font-semibold tracking-tighter">
+              <span className="text-lg text-black rounded-full px-4 py-2 ml-4 font-semibold tracking-tighter">
                 {process.env.NEXT_PUBLIC_APP_NAME}
               </span>
             </Link>
@@ -193,7 +204,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
                   <SheetTitle>
                     <Link href="/" className="flex items-center gap-2">
                       <span className="text-lg font-semibold tracking-tighter">
-                        Trounce
+                        {process.env.NEXT_PUBLIC_APP_NAME}
                       </span>
                     </Link>
                   </SheetTitle>
