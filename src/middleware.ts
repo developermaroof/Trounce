@@ -7,21 +7,39 @@ export function middleware(request: NextRequest) {
     // Get allowed IPs from environment variable
     const allowedIPs = process.env.NEXT_PUBLIC_SUPERADMIN_ALLOWED_IPS || "";
 
+    // Debug logging for production (temporary)
+    console.log("[Middleware] Raw allowedIPs from env:", allowedIPs);
+    console.log("[Middleware] allowedIPs length:", allowedIPs.length);
+    console.log("[Middleware] allowedIPs type:", typeof allowedIPs);
+
     if (!allowedIPs) {
       // If no IPs configured, redirect to regular login
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
     // Parse allowed IPs (comma-separated)
-    const allowedIPList = allowedIPs
+    // Handle potential quotes or encoding issues from Heroku
+    const cleanedIPs = allowedIPs
+      .replace(/^["']|["']$/g, "") // Remove surrounding quotes
+      .replace(/\\,/g, ","); // Handle escaped commas
+    
+    const allowedIPList = cleanedIPs
       .split(",")
       .map((ip) => ip.trim())
       .filter(Boolean);
+
+    console.log("[Middleware] Parsed allowedIPList:", allowedIPList);
+    console.log("[Middleware] Number of allowed IPs:", allowedIPList.length);
 
     // Get user's IP from request headers (try multiple sources)
     const forwardedFor = request.headers.get("x-forwarded-for");
     const realIP = request.headers.get("x-real-ip");
     const cfConnectingIP = request.headers.get("cf-connecting-ip"); // Cloudflare
+
+    // Debug logging
+    console.log("[Middleware] Headers - x-forwarded-for:", forwardedFor);
+    console.log("[Middleware] Headers - x-real-ip:", realIP);
+    console.log("[Middleware] Headers - cf-connecting-ip:", cfConnectingIP);
 
     // Also try to get IP from the request URL hostname (for network access)
     const requestHost = request.nextUrl.hostname;
@@ -32,6 +50,8 @@ export function middleware(request: NextRequest) {
       realIP?.trim() ||
       cfConnectingIP?.trim() ||
       null;
+
+    console.log("[Middleware] Detected userIP:", userIP);
 
     // If no IP from headers and we're accessing via network IP, use the hostname
     // This helps when accessing via network IP like http://192.168.0.108:3000
@@ -97,15 +117,24 @@ export function middleware(request: NextRequest) {
       if (allowedIP.includes("*")) {
         const pattern = allowedIP.replace(/\./g, "\\.").replace(/\*/g, ".*");
         const regex = new RegExp(`^${pattern}$`);
-        return regex.test(userIP);
+        const matches = regex.test(userIP);
+        console.log(`[Middleware] Wildcard check: ${userIP} vs ${allowedIP} = ${matches}`);
+        return matches;
       }
-      return userIP === allowedIP;
+      const matches = userIP === allowedIP;
+      console.log(`[Middleware] Exact match check: ${userIP} vs ${allowedIP} = ${matches}`);
+      return matches;
     });
+
+    console.log("[Middleware] Final isAllowed:", isAllowed);
 
     // If IP not allowed, redirect to regular login
     if (!isAllowed) {
+      console.log("[Middleware] Access denied, redirecting to /login");
       return NextResponse.redirect(new URL("/login", request.url));
     }
+
+    console.log("[Middleware] Access granted!");
   }
 
   return NextResponse.next();
