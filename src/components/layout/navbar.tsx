@@ -49,19 +49,19 @@ const Navbar = ({ features, resources }: NavbarProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
 
- const handleScroll = () => {
-  const currentScrollY = window.scrollY;
-  const goingDown = currentScrollY > lastScrollY;
+  // ⭐ Smooth Shrink Scroll Fix
+  const handleScroll = () => {
+    const currentScrollY = window.scrollY;
+    const goingDown = currentScrollY > lastScrollY;
 
-  if (goingDown && currentScrollY > 80) {
-    setIsScrolled(true);
-  } else {
-    setIsScrolled(false);
-  }
+    if (goingDown && currentScrollY > 60) {
+      setIsScrolled(true);
+    } else {
+      setIsScrolled(false);
+    }
 
-  setLastScrollY(currentScrollY);
-};
-
+    setLastScrollY(currentScrollY);
+  };
 
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
@@ -71,26 +71,30 @@ const Navbar = ({ features, resources }: NavbarProps) => {
   return (
     <section className="py-0">
       <div className="lg:container px-4 mx-auto">
-      <nav
+        <nav
+          className={`
+    fixed top-4 left-1/2 -translate-x-1/2 
+    bg-white border border-gray-200 rounded-xl shadow-md 
+    z-50 w-[94%] max-w-6xl
+    backdrop-blur-xl
+    transition-all duration-500
+
+    ${isScrolled ? "scale-[0.90] opacity-95" : "scale-100 opacity-100"}
+  `}
+        >
+         <div
   className={`
-    fixed top-4 left-1/2 transform -translate-x-1/2 bg-white 
-    border border-gray-200 rounded-xl shadow-md transition-all duration-300 
-    z-50 w-full
-    ${isScrolled 
-      ? "max-w-[60%] px-4" 
-      : "max-w-[80%] px-8"
-    }
+    flex items-center justify-between transition-all duration-500
+    ${isScrolled ? "px-1 gap-1" : "px-15 gap-6"}
   `}
 >
 
-          <div
-            className={`flex items-center justify-between transition-all duration-300 py-3`}
-          >
+          
             <Link
               href="/"
               className="flex items-center gap-2 transition-transform duration-300"
             >
-              <span className="text-lg text-black rounded-full px-4 py-2 ml-4 font-semibold tracking-tighter">
+              <span className="text-lg text-black rounded-full px-4 py-2 font-semibold tracking-tighter">
                 {process.env.NEXT_PUBLIC_APP_NAME}
               </span>
             </Link>
@@ -174,11 +178,11 @@ const Navbar = ({ features, resources }: NavbarProps) => {
               </NavigationMenuList>
             </NavigationMenu>
 
-            {/* Desktop Buttons (above 1236px) */}
+            {/* Desktop Buttons */}
             <div
-              className={`hidden xl:flex items-center mr-4 transition-all duration-300 flex-nowrap ${
-                isScrolled ? "space-x-1" : "space-x-4"
-              }`}
+              className={`hidden xl:flex items-center flex-nowrap mr-2 transition-all duration-500 
+${isScrolled ? "gap-1" : "gap-4"}
+`}
             >
               <ModeToggle />
               <Button variant="outline" asChild>
@@ -189,80 +193,81 @@ const Navbar = ({ features, resources }: NavbarProps) => {
               </Button>
             </div>
 
-            {/* Sheet Trigger for screens <= 1236px */}
-            <Sheet>
-              <div className="xl:hidden ml-auto mr-4">
-                <ModeToggle />
-              </div>
-              <SheetTrigger asChild className="xl:hidden">
-                <Button variant="outline" size="icon">
-                  <MenuIcon className="h-4 w-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="top" className="max-h-screen overflow-auto">
-                <SheetHeader>
-                  <SheetTitle>
-                    <Link href="/" className="flex items-center gap-2">
-                      <span className="text-lg font-semibold tracking-tighter">
-                        {process.env.NEXT_PUBLIC_APP_NAME}
-                      </span>
-                    </Link>
-                  </SheetTitle>
-                </SheetHeader>
+            {/* Mobile Menu */}
+            <div className="xl:hidden flex items-center gap-2 ml-auto">
+              <ModeToggle />
 
-                <div className="flex flex-col p-4">
-                  <Accordion type="single" collapsible className="mt-4 mb-2">
-                    <AccordionItem value="solutions" className="border-none">
-                      <AccordionTrigger className="text-base hover:no-underline">
-                        Features
-                      </AccordionTrigger>
-                      <AccordionContent>
-                        <div className="grid md:grid-cols-2">
-                          {features?.map((feature, index) => (
-                            <Link
-                              href={feature.href}
-                              key={index}
-                              className="rounded-md p-3 transition-colors hover:bg-muted/70"
-                            >
-                              <div>
-                                <p className="mb-1 font-semibold text-foreground">
-                                  {feature.title}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                  {feature.description}
-                                </p>
-                              </div>
-                            </Link>
-                          ))}
-                        </div>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="icon">
+                    <MenuIcon className="h-4 w-4" />
+                  </Button>
+                </SheetTrigger>
 
-                  <div className="flex flex-col gap-4">
-                    <Link href="/#integrations" className="font-medium">
-                      Integrations
-                    </Link>
-                    <Link href="/#testimonials" className="font-medium">
-                      Testimonials
-                    </Link>
-                    <Link href="/#faqs" className="font-medium">
-                      FAQs
-                    </Link>
+                <SheetContent side="top" className="max-h-screen overflow-auto">
+                  <SheetHeader>
+                    <SheetTitle>
+                      <Link href="/" className="flex items-center gap-2">
+                        <span className="text-lg font-semibold tracking-tighter">
+                          {process.env.NEXT_PUBLIC_APP_NAME}
+                        </span>
+                      </Link>
+                    </SheetTitle>
+                  </SheetHeader>
+
+                  <div className="flex flex-col p-4">
+                    <Accordion type="single" collapsible className="mt-4 mb-2">
+                      <AccordionItem value="solutions" className="border-none">
+                        <AccordionTrigger className="text-base hover:no-underline">
+                          Features
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <div className="grid md:grid-cols-2">
+                            {features?.map((feature, index) => (
+                              <Link
+                                href={feature.href}
+                                key={index}
+                                className="rounded-md p-3 transition-colors hover:bg-muted/70"
+                              >
+                                <div>
+                                  <p className="mb-1 font-semibold text-foreground">
+                                    {feature.title}
+                                  </p>
+                                  <p className="text-sm text-muted-foreground">
+                                    {feature.description}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+
+                    <div className="flex flex-col gap-4">
+                      <Link href="/#integrations" className="font-medium">
+                        Integrations
+                      </Link>
+                      <Link href="/#testimonials" className="font-medium">
+                        Testimonials
+                      </Link>
+                      <Link href="/#faqs" className="font-medium">
+                        FAQs
+                      </Link>
+                    </div>
+
+                    <div className="mt-6 flex flex-col gap-2">
+                      <Button variant="outline" asChild>
+                        <Link href="/login">Sign in</Link>
+                      </Button>
+                      <Button asChild>
+                        <Link href="/signup">Start for free</Link>
+                      </Button>
+                    </div>
                   </div>
-
-                  {/* Buttons inside Sheet */}
-                  <div className="mt-6 flex flex-col gap-2">
-                    <Button variant="outline" asChild>
-                      <Link href="/login">Sign in</Link>
-                    </Button>
-                    <Button asChild>
-                      <Link href="/signup">Start for free</Link>
-                    </Button>
-                  </div>
-                </div>
-              </SheetContent>
-            </Sheet>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </nav>
       </div>
