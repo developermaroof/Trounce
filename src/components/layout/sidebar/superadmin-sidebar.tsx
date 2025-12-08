@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 
 import {
   LayoutDashboard,
@@ -13,6 +11,7 @@ import {
   SquareStack,
   Handshake,
   LogOut,
+  ChevronsUpDown,
 } from "lucide-react";
 
 import {
@@ -24,19 +23,22 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  useSidebar,
 } from "@/components/ui/sidebar";
+import { NavMain } from "./nav-main";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { NavMain } from "./nav-main";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import instance from "@/lib/axios";
-import { useSuperAdminLogout } from "@/services/agency.service";
+import { useRouter } from "next/navigation";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
-import { toast } from "sonner";
+import { useUserAuthStore } from "@/store/use-auth-user-store";
+import { useSuperAdminLogout } from "@/services/agency.service";
 
 const data = {
   navMain: [
@@ -78,18 +80,14 @@ const data = {
   ],
 };
 
-interface SuperAdminData {
-  firstName: string;
-  lastName: string;
-  email: string;
-}
-
 export function SuperAdminSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const router = useRouter();
-  const logoutMutation = useSuperAdminLogout();
+  const { isMobile } = useSidebar();
   const { token, clearToken } = useAuthTokenStore();
+  const { clearAuth } = useUserAuthStore();
+  const logoutMutation = useSuperAdminLogout();
 
   // Get app name from environment variable, fallback to "Trounce"
   const appName = process.env.NEXT_PUBLIC_APP_NAME || "Trounce";
@@ -97,53 +95,9 @@ export function SuperAdminSidebar({
   // Get first letter of app name for collapsed state
   const appInitial = appName.charAt(0).toUpperCase();
 
-  // State for superadmin data
-  const [superAdminData, setSuperAdminData] = useState<SuperAdminData | null>(
-    null
-  );
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Fetch SuperAdmin data on component mount
-  useEffect(() => {
-    const fetchSuperAdminData = async () => {
-      try {
-        const userId = localStorage.getItem("superadmin_user_id");
-
-        if (!userId) {
-          setIsLoading(false);
-          return;
-        }
-
-        const response = await instance.get(
-          `/superAdmin/superAdminGetById/${userId}`
-        );
-
-        const userData = response.data?.result?.data;
-
-        if (userData) {
-          setSuperAdminData({
-            firstName: userData.firstName || "",
-            lastName: userData.lastName || "",
-            email: userData.email || "",
-          });
-        }
-      } catch (error) {
-        // Silently fail - will show default "Super Admin" name
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchSuperAdminData();
-  }, []);
-
-  // Get full name
-  const superAdminName = superAdminData
-    ? `${superAdminData.firstName} ${superAdminData.lastName}`.trim() ||
-      "Super Admin"
-    : "Super Admin";
-
-  const superAdminEmail = superAdminData?.email || "Loading...";
+  // Dummy data for superadmin
+  const superAdminName = "Super Admin";
+  const superAdminEmail = "admin@example.com";
 
   // Get initials for avatar
   const getInitials = (name: string) => {
@@ -155,23 +109,29 @@ export function SuperAdminSidebar({
       .slice(0, 2);
   };
 
-  // Handle logout
   const handleLogout = async () => {
     try {
       if (token) {
         await logoutMutation.mutateAsync(token);
       }
-
-      // Clear local storage and token
-      clearToken();
-      localStorage.removeItem("superadmin_user_id");
-
-      toast.success("Logged out successfully");
-      router.push("/superadminlogin");
     } catch (error) {
-      // Even if API fails, clear local data and redirect
+      console.error("Logout error:", error);
+    } finally {
+      // Clear local state regardless of API call success
       clearToken();
-      localStorage.removeItem("superadmin_user_id");
+      clearAuth();
+
+      // Clear all auth-related localStorage items
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("superadmin_user_id");
+        localStorage.removeItem("user-auth-storage");
+        localStorage.removeItem("twitter_auth_mode");
+        localStorage.removeItem("twitter_auth_workspaceId");
+        localStorage.removeItem("facebook_auth_workspaceId");
+        localStorage.removeItem("linkedin_auth_workspaceId");
+      }
+
       router.push("/superadminlogin");
     }
   };
@@ -199,7 +159,10 @@ export function SuperAdminSidebar({
             <SidebarMenuItem>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <SidebarMenuButton size="lg" className="cursor-pointer">
+                  <SidebarMenuButton
+                    size="lg"
+                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  >
                     <Avatar className="h-8 w-8 rounded-lg">
                       <AvatarFallback className="rounded-lg">
                         {getInitials(superAdminName)}
@@ -213,19 +176,39 @@ export function SuperAdminSidebar({
                         {superAdminEmail}
                       </span>
                     </div>
+                    <ChevronsUpDown className="ml-auto size-4" />
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                  side="top"
+                  className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+                  side={isMobile ? "bottom" : "right"}
                   align="end"
-                  className="w-[--radix-popper-anchor-width]"
+                  sideOffset={4}
                 >
+                  <DropdownMenuLabel className="p-0 font-normal">
+                    <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                      <Avatar className="h-8 w-8 rounded-lg">
+                        <AvatarFallback className="rounded-lg">
+                          {getInitials(superAdminName)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="grid flex-1 text-left text-sm leading-tight">
+                        <span className="truncate font-medium">
+                          {superAdminName}
+                        </span>
+                        <span className="truncate text-xs">
+                          {superAdminEmail}
+                        </span>
+                      </div>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={handleLogout}
-                    className="cursor-pointer"
+                    disabled={logoutMutation.isPending}
                   >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Logout</span>
+                    <LogOut />
+                    {logoutMutation.isPending ? "Logging out..." : "Log out"}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

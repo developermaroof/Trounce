@@ -17,6 +17,7 @@ import { MathCaptcha } from "@/components/auth/math-captcha";
 import { useSuperAdminLogin } from "@/services/auth.service";
 import { captureBrowserInfo, canCaptureBrowserInfo } from "@/lib/browser-info";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
+import { useUserAuthStore } from "@/store/use-auth-user-store";
 import { Loader2 } from "lucide-react";
 
 export default function SuperAdminLoginPage() {
@@ -28,7 +29,31 @@ export default function SuperAdminLoginPage() {
   const [browserInfo, setBrowserInfo] = useState<any>(null);
   const [isCheckingIP, setIsCheckingIP] = useState(true);
   const setToken = useAuthTokenStore((state) => state.setToken);
+  const clearToken = useAuthTokenStore((state) => state.clearToken);
+  const clearAuth = useUserAuthStore((state) => state.clearAuth);
   const loginMutation = useSuperAdminLogin();
+
+  // Clear all authentication data when login page loads
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      // Clear token store
+      clearToken();
+      
+      // Clear user auth store (this also clears the persisted localStorage)
+      clearAuth();
+      
+      // Clear any remaining auth-related localStorage items
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("superadmin_user_id");
+      localStorage.removeItem("user-auth-storage");
+      localStorage.removeItem("twitter_auth_mode");
+      localStorage.removeItem("twitter_auth_workspaceId");
+      localStorage.removeItem("facebook_auth_workspaceId");
+      localStorage.removeItem("linkedin_auth_workspaceId");
+      
+      // Note: We keep 'theme' as it's a user preference, not auth-related
+    }
+  }, [clearToken, clearAuth]);
 
   // Check IP on component mount
   useEffect(() => {
