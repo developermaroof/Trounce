@@ -632,6 +632,25 @@ export const agencyApi = {
     return response.data;
   },
 
+  // Get SuperAdmin by ID
+  superAdminGetById: async (userId: string): Promise<{
+    userType: string;
+    message: string;
+    result: {
+      success: boolean;
+      data: {
+        _id: string;
+        firstName: string;
+        lastName: string;
+        email: string;
+        [key: string]: any;
+      };
+    };
+  }> => {
+    const response = await instance.get(`/superAdmin/superAdminGetById/${userId}`);
+    return response.data;
+  },
+
   // SuperAdmin Logout
   superAdminLogout: async (
     data: SuperAdminLogoutPayload

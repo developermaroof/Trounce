@@ -22,10 +22,6 @@ export async function GET(request: NextRequest) {
   // Get allowed IPs from environment variable
   const allowedIPs = process.env.NEXT_PUBLIC_SUPERADMIN_ALLOWED_IPS || "";
 
-  // Debug logging
-  console.log("[check-ip API] Raw allowedIPs from env:", allowedIPs);
-  console.log("[check-ip API] allowedIPs length:", allowedIPs.length);
-
   if (!allowedIPs) {
     return NextResponse.json({
       allowed: false,
@@ -39,14 +35,11 @@ export async function GET(request: NextRequest) {
   const cleanedIPs = allowedIPs
     .replace(/^["']|["']$/g, "") // Remove surrounding quotes
     .replace(/\\,/g, ","); // Handle escaped commas
-  
+
   const allowedIPList = cleanedIPs
     .split(",")
     .map((ip) => ip.trim())
     .filter(Boolean);
-
-  console.log("[check-ip API] Parsed allowedIPList:", allowedIPList);
-  console.log("[check-ip API] Number of allowed IPs:", allowedIPList.length);
 
   // Get request hostname for additional check in development
   const requestHost = request.headers.get("host")?.split(":")[0] || null;

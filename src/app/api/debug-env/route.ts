@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 /**
  * Debug endpoint to check environment variable configuration
  * This helps diagnose issues with comma-separated IPs on Heroku
- * 
+ *
  * Access: GET /api/debug-env
  */
 export async function GET(request: NextRequest) {
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const cleanedIPs = rawEnvValue
     .replace(/^["']|["']$/g, "") // Remove surrounding quotes
     .replace(/\\,/g, ","); // Handle escaped commas
-  
+
   const parsedArray = cleanedIPs
     .split(",")
     .map((ip) => ip.trim())
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   const forwardedFor = request.headers.get("x-forwarded-for");
   const realIP = request.headers.get("x-real-ip");
   const cfConnectingIP = request.headers.get("cf-connecting-ip");
-  
+
   let userIP =
     forwardedFor?.split(",")[0]?.trim() ||
     realIP?.trim() ||
@@ -73,5 +73,3 @@ export async function GET(request: NextRequest) {
     }),
   });
 }
-
-
