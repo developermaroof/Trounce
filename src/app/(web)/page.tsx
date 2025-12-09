@@ -18,6 +18,9 @@ import Testimonials from "@/components/web/testimonials";
 import Faqs from "@/components/web/faqs";
 import FeaturesTwo from "@/components/web/features-two";
 import ProfessionalTabs from "@/components/web/professionaltabs";
+import Servicechatbot from "@/components/web/servicechatbot";
+import CommunityService from "@/components/web/servicechatbot";
+import AdvanceProfileCard from "@/components/web/advanceprofilecard";
 
 const heroContent = {
   title: "AI meets Social Media",
@@ -251,8 +254,9 @@ function Home() {
     <>
       {/* <Hero {...heroContent} /> */}
       <ProfessionalTabs tabs={heroContent.tabs} />
-
       <TrustedByCompanies />
+      <CommunityService />
+      {/* <AdvanceProfileCard/> */}
       <Features {...featuresContent} />
       <Integration />
       <Timeline {...timelineContent} />
