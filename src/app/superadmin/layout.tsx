@@ -7,7 +7,7 @@ import { SuperAdminSidebar } from "@/components/layout/sidebar/superadmin-sideba
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
-import { Toaster } from "sonner";
+import { Toaster, toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
 import { agencyApi } from "@/routes/agency.api";
@@ -62,6 +62,73 @@ export default function SuperAdminLayout({
 
     verifyAccess();
   }, [router]);
+
+  // Inactivity timeout: Auto-logout after 15 minutes of inactivity
+  useEffect(() => {
+    if (!isAuthorized) return;
+
+    const INACTIVITY_TIMEOUT = 15 * 60 * 1000; // 15 minutes in milliseconds
+    let inactivityTimer: NodeJS.Timeout;
+
+    const handleLogout = () => {
+      // Show notification
+      toast.error("Session expired due to inactivity", {
+        description: "You have been logged out after 15 minutes of inactivity.",
+        duration: 5000,
+      });
+
+      // Small delay to show the toast before redirect
+      setTimeout(() => {
+        // Clear all authentication data
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("superadmin_user_id");
+        useAuthTokenStore.getState().clearToken();
+        
+        // Redirect to login
+        router.push("/superadminlogin");
+      }, 1000);
+    };
+
+    const resetTimer = () => {
+      // Clear existing timer
+      if (inactivityTimer) {
+        clearTimeout(inactivityTimer);
+      }
+
+      // Set new timer
+      inactivityTimer = setTimeout(() => {
+        handleLogout();
+      }, INACTIVITY_TIMEOUT);
+    };
+
+    // Activity events to track
+    const activityEvents = [
+      "mousedown",
+      "mousemove",
+      "keypress",
+      "scroll",
+      "touchstart",
+      "click",
+    ];
+
+    // Add event listeners for all activity events
+    activityEvents.forEach((event) => {
+      document.addEventListener(event, resetTimer);
+    });
+
+    // Initialize timer
+    resetTimer();
+
+    // Cleanup
+    return () => {
+      if (inactivityTimer) {
+        clearTimeout(inactivityTimer);
+      }
+      activityEvents.forEach((event) => {
+        document.removeEventListener(event, resetTimer);
+      });
+    };
+  }, [isAuthorized, router]);
 
   return (
     <html lang="en" suppressHydrationWarning>

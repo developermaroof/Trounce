@@ -60,15 +60,8 @@ function UsersPageContent() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   const [updateFormData, setUpdateFormData] = useState({
-    firstName: "",
-    lastName: "",
     email: "",
     password: "",
-    address: "",
-    city: "",
-    state: "",
-    zipCode: "",
-    country: "",
   });
 
   // API hooks
@@ -221,27 +214,15 @@ function UsersPageContent() {
 
     setSelectedUser(user);
     setUpdateFormData({
-      firstName: user.firstName,
-      lastName: user.lastName,
       email: user.email,
       password: "", // Don't pre-fill password
-      address: user.address || "",
-      city: user.city || "",
-      state: user.state || "",
-      zipCode: user.zipcode || "",
-      country: user.country || "",
     });
     setIsUpdateModalOpen(true);
   };
 
   const handleUpdateSubmit = async () => {
-    if (
-      !selectedUser ||
-      !updateFormData.firstName ||
-      !updateFormData.lastName ||
-      !updateFormData.email
-    ) {
-      toast.error("Please fill in all required fields");
+    if (!selectedUser || !updateFormData.email) {
+      toast.error("Please fill in the email field");
       return;
     }
 
@@ -277,15 +258,15 @@ function UsersPageContent() {
         workspaceId: validWorkspaceId,
         data: {
           userId: userId,
-          firstName: updateFormData.firstName.trim(),
-          lastName: updateFormData.lastName.trim(),
+          firstName: selectedUser.firstName,
+          lastName: selectedUser.lastName,
           email: updateFormData.email.trim(),
           password: updateFormData.password || "KeepCurrentPassword123!",
-          address: updateFormData.address.trim() || "N/A",
-          city: updateFormData.city.trim() || "N/A",
-          state: updateFormData.state.trim() || "N/A",
-          zipCode: updateFormData.zipCode.trim() || "00000",
-          country: updateFormData.country.trim() || "N/A",
+          address: selectedUser.address || "N/A",
+          city: selectedUser.city || "N/A",
+          state: selectedUser.state || "N/A",
+          zipCode: selectedUser.zipcode || "00000",
+          country: selectedUser.country || "N/A",
           roleId:
             typeof selectedUser.userRoleId === "string"
               ? selectedUser.userRoleId
@@ -306,15 +287,8 @@ function UsersPageContent() {
       setIsUpdateModalOpen(false);
       setSelectedUser(null);
       setUpdateFormData({
-        firstName: "",
-        lastName: "",
         email: "",
         password: "",
-        address: "",
-        city: "",
-        state: "",
-        zipCode: "",
-        country: "",
       });
     } catch (error: any) {
       const errorResponse = error?.response?.data;
@@ -361,7 +335,9 @@ function UsersPageContent() {
           onClick={() => {
             const agencyIdParam = searchParams.get("agencyId");
             if (agencyIdParam) {
-              router.push(`/superadmin/agencies/workspaces?agencyId=${agencyIdParam}`);
+              router.push(
+                `/superadmin/agencies/workspaces?agencyId=${agencyIdParam}`
+              );
             } else {
               router.push("/superadmin/agencies/workspaces");
             }
@@ -717,42 +693,10 @@ function UsersPageContent() {
               Update User
             </DialogTitle>
             <DialogDescription className="text-xs sm:text-sm">
-              Update user information
+              Update user email and password
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-3 py-4 overflow-y-auto flex-1 min-h-0">
-            <div className="grid gap-2">
-              <Label htmlFor="update-firstName" className="text-xs sm:text-sm">
-                First Name
-              </Label>
-              <Input
-                id="update-firstName"
-                placeholder="Enter first name"
-                value={updateFormData.firstName}
-                onChange={(e) =>
-                  setUpdateFormData({
-                    ...updateFormData,
-                    firstName: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="update-lastName" className="text-xs sm:text-sm">
-                Last Name
-              </Label>
-              <Input
-                id="update-lastName"
-                placeholder="Enter last name"
-                value={updateFormData.lastName}
-                onChange={(e) =>
-                  setUpdateFormData({
-                    ...updateFormData,
-                    lastName: e.target.value,
-                  })
-                }
-              />
-            </div>
+          <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="update-email" className="text-xs sm:text-sm">
                 Email *
@@ -787,90 +731,6 @@ function UsersPageContent() {
                 }
               />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="update-address" className="text-xs sm:text-sm">
-                Address
-              </Label>
-              <Input
-                id="update-address"
-                placeholder="Enter address"
-                value={updateFormData.address}
-                onChange={(e) =>
-                  setUpdateFormData({
-                    ...updateFormData,
-                    address: e.target.value,
-                  })
-                }
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="grid gap-2">
-                <Label htmlFor="update-city" className="text-xs sm:text-sm">
-                  City
-                </Label>
-                <Input
-                  id="update-city"
-                  placeholder="Enter city"
-                  value={updateFormData.city}
-                  onChange={(e) =>
-                    setUpdateFormData({
-                      ...updateFormData,
-                      city: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="update-state" className="text-xs sm:text-sm">
-                  State
-                </Label>
-                <Input
-                  id="update-state"
-                  placeholder="Enter state"
-                  value={updateFormData.state}
-                  onChange={(e) =>
-                    setUpdateFormData({
-                      ...updateFormData,
-                      state: e.target.value,
-                    })
-                  }
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="grid gap-2">
-                <Label htmlFor="update-zipCode" className="text-xs sm:text-sm">
-                  Zip Code
-                </Label>
-                <Input
-                  id="update-zipCode"
-                  placeholder="Enter zip code"
-                  value={updateFormData.zipCode}
-                  onChange={(e) =>
-                    setUpdateFormData({
-                      ...updateFormData,
-                      zipCode: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="update-country" className="text-xs sm:text-sm">
-                  Country
-                </Label>
-                <Input
-                  id="update-country"
-                  placeholder="Enter country"
-                  value={updateFormData.country}
-                  onChange={(e) =>
-                    setUpdateFormData({
-                      ...updateFormData,
-                      country: e.target.value,
-                    })
-                  }
-                />
-              </div>
-            </div>
           </div>
           <DialogFooter className="mt-auto pt-4 border-t">
             <Button
@@ -879,15 +739,8 @@ function UsersPageContent() {
                 setIsUpdateModalOpen(false);
                 setSelectedUser(null);
                 setUpdateFormData({
-                  firstName: "",
-                  lastName: "",
                   email: "",
                   password: "",
-                  address: "",
-                  city: "",
-                  state: "",
-                  zipCode: "",
-                  country: "",
                 });
               }}
             >
@@ -895,12 +748,7 @@ function UsersPageContent() {
             </Button>
             <Button
               onClick={handleUpdateSubmit}
-              disabled={
-                !updateFormData.firstName ||
-                !updateFormData.lastName ||
-                !updateFormData.email ||
-                updateUserMutation.isPending
-              }
+              disabled={!updateFormData.email || updateUserMutation.isPending}
             >
               {updateUserMutation.isPending ? (
                 <>

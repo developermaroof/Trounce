@@ -28,6 +28,7 @@ export default function SuperAdminLoginPage() {
   const [error, setError] = useState("");
   const [browserInfo, setBrowserInfo] = useState<any>(null);
   const [isCheckingIP, setIsCheckingIP] = useState(true);
+  const [isAuthorized, setIsAuthorized] = useState(false);
   const setToken = useAuthTokenStore((state) => state.setToken);
   const clearToken = useAuthTokenStore((state) => state.clearToken);
   const clearAuth = useUserAuthStore((state) => state.clearAuth);
@@ -38,10 +39,10 @@ export default function SuperAdminLoginPage() {
     if (typeof window !== "undefined") {
       // Clear token store
       clearToken();
-      
+
       // Clear user auth store (this also clears the persisted localStorage)
       clearAuth();
-      
+
       // Clear any remaining auth-related localStorage items
       localStorage.removeItem("auth_token");
       localStorage.removeItem("superadmin_user_id");
@@ -50,7 +51,7 @@ export default function SuperAdminLoginPage() {
       localStorage.removeItem("twitter_auth_workspaceId");
       localStorage.removeItem("facebook_auth_workspaceId");
       localStorage.removeItem("linkedin_auth_workspaceId");
-      
+
       // Note: We keep 'theme' as it's a user preference, not auth-related
     }
   }, [clearToken, clearAuth]);
@@ -63,15 +64,19 @@ export default function SuperAdminLoginPage() {
         const data = await response.json();
 
         if (!data.allowed) {
-          // IP not allowed, redirect to regular login
-          router.push("/login");
+          // IP not allowed, show unauthorized message
+          setIsAuthorized(false);
+          setIsCheckingIP(false);
           return;
         }
 
+        // IP is allowed
+        setIsAuthorized(true);
         setIsCheckingIP(false);
       } catch (error) {
-        // On error, redirect to regular login for security
-        router.push("/login");
+        // On error, show unauthorized message for security
+        setIsAuthorized(false);
+        setIsCheckingIP(false);
       }
     };
 
@@ -150,6 +155,35 @@ export default function SuperAdminLoginPage() {
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
           <p className="text-sm text-muted-foreground">Verifying access...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show unauthorized message if IP is not allowed
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <div className="w-full max-w-md">
+          <Card>
+            <CardHeader className="space-y-1">
+              <CardTitle className="text-2xl font-bold text-center text-destructive">
+                Access Denied
+              </CardTitle>
+              <CardDescription className="text-center">
+                You are not authorized to access this page
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                onClick={() => router.push("/")}
+                className="w-full"
+                variant="default"
+              >
+                Back to Home
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
     );
