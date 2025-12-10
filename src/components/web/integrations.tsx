@@ -95,7 +95,7 @@ const IntegrationCard = ({ icon, iconComponent, title, description }: any) => {
   );
 };
 
-const Integration = () => {
+const integrations = () => {
   const firstRow = DATA.slice(0, DATA.length / 2);
   const secondRow = DATA.slice(DATA.length / 2);
 
@@ -127,4 +127,4 @@ const Integration = () => {
   );
 };
 
-export default Integration;
+export default integrations;

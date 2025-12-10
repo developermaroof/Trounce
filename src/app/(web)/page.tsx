@@ -256,7 +256,7 @@ function Home() {
       <ProfessionalTabs tabs={heroContent.tabs} />
       <TrustedByCompanies />
       <CommunityService />
-      {/* <AdvanceProfileCard/> */}
+      <AdvanceProfileCard/>
       <Features {...featuresContent} />
       <Integration />
       <Timeline {...timelineContent} />

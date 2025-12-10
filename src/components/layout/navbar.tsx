@@ -136,7 +136,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
 
                 <NavigationMenuItem>
                   <NavigationMenuLink
-                    href="/#integrations"
+                    href="/integrations"
                     className={navigationMenuTriggerStyle()}
                   >
                     Integrations
@@ -145,7 +145,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
 
                 <NavigationMenuItem>
                   <NavigationMenuLink
-                    href="/#testimonials"
+                    href="/testimonials"
                     className={navigationMenuTriggerStyle()}
                   >
                     Testimonials
@@ -245,13 +245,13 @@ ${isScrolled ? "gap-1" : "gap-4"}
                     </Accordion>
 
                     <div className="flex flex-col gap-4">
-                      <Link href="/#integrations" className="font-medium">
+                      <Link href="/integrations" className="font-medium">
                         Integrations
                       </Link>
-                      <Link href="/#testimonials" className="font-medium">
+                      <Link href="/testimonials" className="font-medium">
                         Testimonials
                       </Link>
-                      <Link href="/#faqs" className="font-medium">
+                      <Link href="/faqs" className="font-medium">
                         FAQs
                       </Link>
                     </div>
