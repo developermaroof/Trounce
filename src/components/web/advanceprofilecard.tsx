@@ -140,7 +140,7 @@ export default function NeonCardCarousel() {
                 top: `calc(50% + ${y}px)`,
                 left: `calc(50% + ${x}px)`,
                 transform: `translate(-50%, -50%) scale(${scale})`,
-                zIndex: Math.round(scale * 100),
+                zIndex: Math.round(scale * 10),
                 filter: `drop-shadow(0 0 ${
                   scale * 20
                 }px rgba(255,255,255,0.7))`,
@@ -151,13 +151,13 @@ export default function NeonCardCarousel() {
 
               {/* SVG + Titles */}
               <div className="relative w-full h-full flex flex-col items-center justify-center p-2 text-center">
-                <div className="relative z-20">{card.svg}</div>
+                <div className="">{card.svg}</div>
 
-                <span className="text-white font-semibold mt-2 text-sm z-20">
+                <span className="text-white font-semibold mt-2 text-sm ">
                   {card.title}
                 </span>
 
-                <p className="text-gray-300 text-xs mt-1 px-2 z-20">
+                <p className="text-gray-300 text-xs mt-1 px-2">
                   {card.desc}
                 </p>
               </div>
