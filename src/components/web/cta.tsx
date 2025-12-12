@@ -33,7 +33,7 @@ const CtaProfessional = ({
         {Array.from({ length: 15 }).map((_, idx) => (
           <div
             key={idx}
-            className="absolute bg-white/10 rounded-full animate-float"
+            className="absolute bg-foreground/10 rounded-full animate-float"
             style={{
               width: `${Math.random() * 12 + 8}px`,
               height: `${Math.random() * 12 + 8}px`,
@@ -49,16 +49,22 @@ const CtaProfessional = ({
       <div className="container mx-auto relative z-10">
         <div className="flex justify-center">
           <div className="max-w-5xl">
-            <div className="flex flex-col md:flex-row items-start justify-between gap-10 bg-gradient-to-r from-white/80 via-white/60 to-white/80 rounded-3xl p-8 lg:p-16 shadow-2xl hover:shadow-3xl transition-shadow duration-500">
-              
+            <div className="flex flex-col md:flex-row items-start justify-between gap-10 bg-card/80 border-2 border-border rounded-3xl p-8 lg:p-16 shadow-2xl hover:shadow-3xl transition-shadow duration-500">
               {/* Left side: heading + description + button */}
               <div className="md:w-1/2 flex flex-col gap-6">
                 <h4 className="text-3xl md:text-4xl font-extrabold text-gradient">
                   {title}
                 </h4>
-                <p className="text-gray-700 text-lg">{description}</p>
-                <Button className="mt-4 w-fit bg-gradient-to-r from-[#4f46e5] to-[#14b8a6] text-white hover:scale-105 transition-transform duration-300" asChild>
-                  <a href={buttonUrl} target="_blank" className="flex items-center gap-2">
+                <p className="text-muted-foreground text-lg">{description}</p>
+                <Button
+                  className="mt-4 w-fit bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105 transition-transform duration-300"
+                  asChild
+                >
+                  <a
+                    href={buttonUrl}
+                    target="_blank"
+                    className="flex items-center gap-2"
+                  >
                     {buttonText} <ArrowRight className="size-4" />
                   </a>
                 </Button>
@@ -69,10 +75,10 @@ const CtaProfessional = ({
                 {items.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-3 text-gray-800 font-medium opacity-0 animate-fade-up"
+                    className="flex items-center gap-3 text-foreground font-medium opacity-0 animate-fade-up"
                     style={{ animationDelay: `${idx * 150}ms` }}
                   >
-                    <Check className="text-[#4f46e5] size-5 animate-bounce-slow" />
+                    <Check className="text-primary size-5 animate-bounce-slow" />
                     {item}
                   </div>
                 ))}
@@ -84,29 +90,56 @@ const CtaProfessional = ({
 
       <style jsx>{`
         .text-gradient {
-          background: linear-gradient(90deg, #4f46e5, #14b8a6);
+          background: linear-gradient(90deg, var(--primary), var(--accent));
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
+          background-clip: text;
         }
 
         @keyframes float {
-          0% { transform: translateY(0) translateX(0); opacity: 0.6; }
-          50% { transform: translateY(-15px) translateX(10px); opacity: 0.9; }
-          100% { transform: translateY(0) translateX(0); opacity: 0.6; }
+          0% {
+            transform: translateY(0) translateX(0);
+            opacity: 0.6;
+          }
+          50% {
+            transform: translateY(-15px) translateX(10px);
+            opacity: 0.9;
+          }
+          100% {
+            transform: translateY(0) translateX(0);
+            opacity: 0.6;
+          }
         }
-        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float {
+          animation: float 6s ease-in-out infinite;
+        }
 
         @keyframes fadeUp {
-          0% { opacity: 0; transform: translateY(10px); }
-          100% { opacity: 1; transform: translateY(0); }
+          0% {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
-        .animate-fade-up { animation: fadeUp 0.6s forwards; }
+        .animate-fade-up {
+          animation: fadeUp 0.6s forwards;
+        }
 
         @keyframes bounceSlow {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-4px); }
+          0%,
+          100% {
+            transform: translateY(0);
+          }
+          50% {
+            transform: translateY(-4px);
+          }
         }
-        .animate-bounce-slow { animation: bounceSlow 2s infinite; }
+        .animate-bounce-slow {
+          animation: bounceSlow 2s infinite;
+        }
       `}</style>
     </section>
   );

@@ -14,7 +14,12 @@ interface HeroSplitProps {
   };
 }
 
-const HeroSplit = ({ heading, description, buttons, badge }: HeroSplitProps) => {
+const HeroSplit = ({
+  heading,
+  description,
+  buttons,
+  badge,
+}: HeroSplitProps) => {
   return (
     <section className="relative py-32 px-6 bg-background overflow-hidden">
       {/* Ambient Digital Background */}
@@ -39,7 +44,7 @@ const HeroSplit = ({ heading, description, buttons, badge }: HeroSplitProps) => 
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="text-4xl md:text-6xl font-extrabold leading-tight text-gray-900"
+            className="text-4xl md:text-6xl font-extrabold leading-tight text-foreground"
           >
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-cyan-500">
               {heading}
@@ -50,7 +55,7 @@ const HeroSplit = ({ heading, description, buttons, badge }: HeroSplitProps) => 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1 }}
-            className="mt-6 text-gray-600 max-w-xl text-lg lg:text-xl leading-relaxed"
+            className="mt-6 text-muted-foreground max-w-xl text-lg lg:text-xl leading-relaxed"
           >
             {description}
           </motion.p>
@@ -72,7 +77,7 @@ const HeroSplit = ({ heading, description, buttons, badge }: HeroSplitProps) => 
           </div>
 
           {/* Trust Indicators */}
-          <div className="mt-12 flex flex-wrap gap-8 text-sm font-medium text-gray-500">
+          <div className="mt-12 flex flex-wrap gap-8 text-sm font-medium text-muted-foreground">
             <span>✔ Enterprise-grade Security</span>
             <span>✔ 24/7 Monitoring</span>
             <span>✔ 500+ Clients Worldwide</span>
@@ -84,14 +89,16 @@ const HeroSplit = ({ heading, description, buttons, badge }: HeroSplitProps) => 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1 }}
-          className="flex-1 relative p-10 rounded-3xl bg-white/70 backdrop-blur-xl border border-gray-200 shadow-2xl"
+          className="flex-1 relative p-10 rounded-3xl bg-card/70 backdrop-blur-xl border border-border shadow-2xl"
         >
           {/* Animated Lines */}
           <div className="absolute inset-0 rounded-3xl overflow-hidden">
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
-                className={`absolute w-full h-px bg-gradient-to-r from-transparent via-indigo-300 to-transparent top-[${10 + i * 15}%] animate-pulse`}
+                className={`absolute w-full h-px bg-gradient-to-r from-transparent via-indigo-300 to-transparent top-[${
+                  10 + i * 15
+                }%] animate-pulse`}
               />
             ))}
           </div>
@@ -106,10 +113,12 @@ const HeroSplit = ({ heading, description, buttons, badge }: HeroSplitProps) => 
             ].map((item, i) => (
               <div
                 key={i}
-                className="p-6 rounded-xl bg-white border border-gray-100 shadow-sm hover:shadow-lg transition"
+                className="p-6 rounded-xl bg-card border border-border shadow-sm hover:shadow-lg transition"
               >
-                <p className="text-sm text-gray-500">{item.label}</p>
-                <h3 className="text-2xl font-bold text-gray-900 mt-1">{item.value}</h3>
+                <p className="text-sm text-muted-foreground">{item.label}</p>
+                <h3 className="text-2xl font-bold text-foreground mt-1">
+                  {item.value}
+                </h3>
               </div>
             ))}
           </div>

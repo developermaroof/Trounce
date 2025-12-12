@@ -100,15 +100,15 @@ export function LoginForm({
         )}
       >
         {/* TAB SWITCHER */}
-        <div className="flex border border-gray-300 rounded-full overflow-hidden">
+        <div className="flex border border-border rounded-full overflow-hidden">
           <button
             type="button"
             onClick={() => setActiveTab("login")}
             className={cn(
               "flex-1 py-2 font-medium transition-colors",
               activeTab === "login"
-                ? "bg-[#7033ff] text-white"
-                : "bg-white text-gray-500 hover:bg-gray-100"
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted"
             )}
           >
             Use Password
@@ -119,8 +119,8 @@ export function LoginForm({
             className={cn(
               "flex-1 py-2 font-medium transition-colors",
               activeTab === "magic"
-                ? "bg-[#7033ff] text-white"
-                : "bg-white text-gray-500 hover:bg-gray-100"
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted"
             )}
           >
             Use Magic Link

@@ -57,34 +57,34 @@ export default function CommunityService() {
       <div className="max-w-7xl mx-auto h-full flex flex-col md:flex-row items-center px-4 md:px-8 pt-16 md:pt-0">
         {/* LEFT TEXT AREA */}
         <div className="w-full md:w-1/2 space-y-6 text-center md:text-left">
-          <p className="text-sm tracking-widest text-gray-600 font-semibold uppercase">
+          <p className="text-sm tracking-widest text-muted-foreground font-semibold uppercase">
             Join the Community
           </p>
 
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight">
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground leading-tight">
             Millions across 40+
             <br className="hidden md:block" /> countries rely on
             <br className="hidden md:block" /> our services
           </h1>
 
-          <p className="text-gray-600 max-w-md mx-auto md:mx-0">
+          <p className="text-muted-foreground max-w-md mx-auto md:mx-0">
             Dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit
             aspernatur aut odit aut fugit.
           </p>
 
           <div className="flex items-center justify-center md:justify-start gap-4 pt-4 flex-wrap">
-            <button className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-semibold shadow-lg hover:bg-indigo-700 transition">
+            <button className="px-8 py-3 bg-primary text-primary-foreground rounded-xl font-semibold shadow-lg hover:bg-primary/90 transition">
               About Us
             </button>
 
             <button
               onClick={() => setOpenVideo(true)}
-              className="flex items-center gap-2 bg-white px-4 py-3 rounded-full shadow hover:shadow-md transition"
+              className="flex items-center gap-2 bg-card px-4 py-3 rounded-full shadow hover:shadow-md transition"
             >
-              <div className="w-10 h-10 flex items-center justify-center bg-gray-100 text-black rounded-full text-xl">
+              <div className="w-10 h-10 flex items-center justify-center bg-muted text-foreground rounded-full text-xl">
                 ▶
               </div>
-              <span className="font-medium text-gray-700">
+              <span className="font-medium text-foreground">
                 Video Presentation
               </span>
             </button>
@@ -128,8 +128,8 @@ export default function CommunityService() {
         onClose={() => setOpenVideo(false)}
         className="fixed inset-0 z-50"
       >
-        <div className="flex items-center justify-center min-h-screen bg-black/60 p-4">
-          <div className="bg-white p-4 rounded-xl w-full max-w-2xl shadow-xl">
+        <div className="flex items-center justify-center min-h-screen bg-background/60 backdrop-blur-sm p-4">
+          <div className="bg-card p-4 rounded-xl w-full max-w-2xl shadow-xl">
             <iframe
               width="100%"
               height="350"
@@ -142,7 +142,7 @@ export default function CommunityService() {
             />
 
             <button
-              className="mt-4 w-full py-2 bg-black text-white rounded-lg"
+              className="mt-4 w-full py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
               onClick={() => setOpenVideo(false)}
             >
               Close
@@ -157,19 +157,21 @@ export default function CommunityService() {
         onClose={() => setOpenChat(false)}
         className="fixed inset-0 z-50"
       >
-        <div className="flex items-center justify-center min-h-screen bg-black/50 p-4">
-          <div className="bg-white p-6 rounded-xl w-full max-w-md shadow-xl">
-            <h2 className="text-xl font-bold mb-4">Chat Support</h2>
-            <div className="border p-3 h-40 rounded-md overflow-y-auto text-gray-600 bg-gray-50">
+        <div className="flex items-center justify-center min-h-screen bg-background/50 backdrop-blur-sm p-4">
+          <div className="bg-card p-6 rounded-xl w-full max-w-md shadow-xl">
+            <h2 className="text-xl font-bold mb-4 text-foreground">
+              Chat Support
+            </h2>
+            <div className="border border-border p-3 h-40 rounded-md overflow-y-auto text-muted-foreground bg-muted">
               Hello! How can we help you today?
             </div>
             <input
               type="text"
               placeholder="Type your message..."
-              className="mt-3 w-full border rounded-md p-2"
+              className="mt-3 w-full border border-border rounded-md p-2 bg-input text-foreground"
             />
             <button
-              className="mt-4 w-full py-2 bg-indigo-500 text-white rounded-lg"
+              className="mt-4 w-full py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
               onClick={() => setOpenChat(false)}
             >
               Close

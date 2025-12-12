@@ -157,12 +157,12 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
 
         {/* Display posts for this day */}
         {day.posts && day.posts.length > 0 && (
-          <div className="px-2 pb-2 max-h-20 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
+          <div className="px-2 pb-2 max-h-20 overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
             <div className="space-y-1">
               {day.posts.map((post, index) => (
                 <div
                   key={post._id}
-                  className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded px-1.5 py-0.5 truncate cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-800/50 transition-colors"
+                  className="text-xs bg-primary/10 text-primary-foreground rounded px-1.5 py-0.5 truncate cursor-pointer hover:bg-primary/20 transition-colors"
                   title={post.caption}
                   onClick={(e) => handlePostClick(post as Post, e)}
                 >
@@ -181,16 +181,16 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
 
         {/* Visual indicator for days with posts */}
         {day.posts && day.posts.length > 0 && !day.isToday && (
-          <div className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+          <div className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-primary rounded-full"></div>
         )}
 
         {/* If today has posts, show both indicators */}
         {day.isToday && day.posts && day.posts.length > 0 && (
-          <div className="absolute top-1.5 right-3.5 w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+          <div className="absolute top-1.5 right-3.5 w-1.5 h-1.5 bg-primary rounded-full"></div>
         )}
 
         {(!day.posts || day.posts.length === 0) && (
-          <div 
+          <div
             className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-card/95 border border-border rounded-sm m-0.5 p-2 backdrop-blur-sm cursor-pointer"
             onClick={handleOpenCreatePost}
           >
@@ -207,7 +207,7 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
                 <div className="text-xs font-medium text-foreground">
                   {day.posts.length} post{day.posts.length > 1 ? "s" : ""}
                 </div>
-                <div className="max-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
+                <div className="max-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
                   <div className="space-y-2">
                     {day.posts.map((post) => (
                       <div
@@ -215,7 +215,7 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
                         className="text-xs cursor-pointer hover:bg-muted/50 rounded p-2 transition-colors"
                         onClick={(e) => handlePostClick(post as Post, e)}
                       >
-                        <div className="font-medium text-blue-600 dark:text-blue-400 mb-1">
+                        <div className="font-medium text-primary mb-1">
                           {post.platform}
                         </div>
                         <div className="text-muted-foreground line-clamp-2">

@@ -53,8 +53,8 @@ export const PostDetailsModal: React.FC<PostDetailsModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-              <Globe className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Globe className="h-5 w-5 text-primary" />
             </div>
             <div>
               <h2 className="text-xl font-semibold capitalize">

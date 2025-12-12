@@ -27,7 +27,7 @@ export default function PremiumFeatures({
   features,
 }: PremiumFeaturesProps) {
   return (
-    <section className="relative py-36 bg-background text-slate-900 dark:text-white overflow-hidden">
+    <section className="relative py-36 bg-background text-foreground overflow-hidden">
       {/* Subtle premium background texture */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
 
@@ -48,7 +48,7 @@ export default function PremiumFeatures({
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.1 }}
-              className="mt-6 max-w-3xl mx-auto text-slate-600 text-lg leading-relaxed"
+              className="mt-6 max-w-3xl mx-auto text-muted-foreground text-lg leading-relaxed"
             >
               {subheading}
             </motion.p>
@@ -72,7 +72,9 @@ export default function PremiumFeatures({
                 <div className="relative group">
                   <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 blur-xl opacity-0 group-hover:opacity-100 transition duration-700" />
                   <div className="relative w-40 h-40 rounded-3xl flex items-center justify-center bg-gradient-to-br from-indigo-600 to-cyan-500 shadow-2xl">
-                    {feature.icon ?? <Sparkles size={42} className="text-white" />}
+                    {feature.icon ?? (
+                      <Sparkles size={42} className="text-white" />
+                    )}
                   </div>
                 </div>
               </div>
@@ -96,7 +98,7 @@ export default function PremiumFeatures({
                   {feature.title}
                 </h3>
 
-                <p className="text-lg text-slate-600 leading-relaxed max-w-2xl">
+                <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
                   {feature.description}
                 </p>
 

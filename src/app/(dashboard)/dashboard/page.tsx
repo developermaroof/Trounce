@@ -223,48 +223,48 @@ export default function Home() {
             <div className="space-y-2">
               <div className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center">
-                    <Share2 className="h-5 w-5 text-blue-500" />
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Share2 className="h-5 w-5 text-primary" />
                   </div>
-                  <span className="font-medium">Twitter</span>
+                  <span className="font-medium text-foreground">Twitter</span>
                 </div>
-                <div className="text-2xl font-bold">
+                <div className="text-2xl font-bold text-foreground">
                   {connectedAccounts?.counts?.twitter || 0}
                 </div>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-600/10 flex items-center justify-center">
-                    <Share2 className="h-5 w-5 text-blue-600" />
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Share2 className="h-5 w-5 text-primary" />
                   </div>
-                  <span className="font-medium">LinkedIn</span>
+                  <span className="font-medium text-foreground">LinkedIn</span>
                 </div>
-                <div className="text-2xl font-bold">
+                <div className="text-2xl font-bold text-foreground">
                   {connectedAccounts?.counts?.linkedin || 0}
                 </div>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-700/10 flex items-center justify-center">
-                    <Share2 className="h-5 w-5 text-blue-700" />
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Share2 className="h-5 w-5 text-primary" />
                   </div>
-                  <span className="font-medium">Facebook</span>
+                  <span className="font-medium text-foreground">Facebook</span>
                 </div>
-                <div className="text-2xl font-bold">
+                <div className="text-2xl font-bold text-foreground">
                   {connectedAccounts?.counts?.facebook || 0}
                 </div>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-pink-500/10 flex items-center justify-center">
-                    <Share2 className="h-5 w-5 text-pink-500" />
+                  <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
+                    <Share2 className="h-5 w-5 text-accent-foreground" />
                   </div>
-                  <span className="font-medium">Instagram</span>
+                  <span className="font-medium text-foreground">Instagram</span>
                 </div>
-                <div className="text-2xl font-bold">
+                <div className="text-2xl font-bold text-foreground">
                   {connectedAccounts?.counts?.instagram || 0}
                 </div>
               </div>
