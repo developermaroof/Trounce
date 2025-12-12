@@ -3,9 +3,60 @@
 import { useState } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import Image from "next/image";
-import { Dialog } from "@headlessui/react";
+import { Play } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
-// FULLY RESPONSIVE + CLEAN + SMOOTH ANIMATIONS
+interface Flag {
+  src: string;
+  pos: string;
+  country: string;
+}
+
+const FLAGS: Flag[] = [
+  {
+    src: "/img/canada-300x300.webp",
+    pos: "top-4 right-12 md:top-10 md:right-36",
+    country: "Canada",
+  },
+  {
+    src: "/img/germany-300x300.webp",
+    pos: "top-32 right-24 md:top-40 md:right-80",
+    country: "Germany",
+  },
+  {
+    src: "/img/italy-300x300.webp",
+    pos: "top-64 right-16 md:top-72 md:right-72",
+    country: "Italy",
+  },
+  {
+    src: "/img/spain-300x300.webp",
+    pos: "top-40 right-4 md:top-48 md:right-10",
+    country: "Spain",
+  },
+  {
+    src: "/img/sweden-150x150.png",
+    pos: "top-80 right-10 md:top-96 md:right-40",
+    country: "Sweden",
+  },
+  {
+    src: "/img/united-kingdom-300x300.webp",
+    pos: "top-56 right-24 md:top-72 md:right-96",
+    country: "United Kingdom",
+  },
+  {
+    src: "/img/united-states-300x300.webp",
+    pos: "top-[350px] right-20 md:top-[420px] md:right-72",
+    country: "United States",
+  },
+];
+
 export default function CommunityService() {
   const [openVideo, setOpenVideo] = useState(false);
   const [openChat, setOpenChat] = useState(false);
@@ -14,37 +65,6 @@ export default function CommunityService() {
   const y = useMotionValue(0);
   const rotateX = useTransform(y, [0, 600], [10, -10]);
   const rotateY = useTransform(x, [0, 600], [-10, 10]);
-
-  const flags = [
-    {
-      src: "/img/canada-300x300.webp",
-      pos: "top-4 right-12 md:top-10 md:right-36",
-    }, // USA
-    {
-      src: "/img/germany-300x300.webp",
-      pos: "top-32 right-24 md:top-40 md:right-80",
-    }, // UK
-    {
-      src: "/img/italy-300x300.webp",
-      pos: "top-64 right-16 md:top-72 md:right-72",
-    }, // Canada
-    {
-      src: "/img/spain-300x300.webp",
-      pos: "top-40 right-4 md:top-48 md:right-10",
-    }, // Australia
-    {
-      src: "/img/sweden-150x150.png",
-      pos: "top-80 right-10 md:top-96 md:right-40",
-    }, // Germany
-    {
-      src: "/img/united-kingdom-300x300.webp",
-      pos: "top-56 right-24 md:top-72 md:right-96",
-    }, // Italy
-    {
-      src: "/img/united-states-300x300.webp",
-      pos: "top-[350px] right-20 md:top-[420px] md:right-72",
-    }, // Sweden
-  ];
 
   return (
     <section
@@ -73,21 +93,21 @@ export default function CommunityService() {
           </p>
 
           <div className="flex items-center justify-center md:justify-start gap-4 pt-4 flex-wrap">
-            <button className="px-8 py-3 bg-primary text-primary-foreground rounded-xl font-semibold shadow-lg hover:bg-primary/90 transition">
+            <Button size="lg" className="px-8">
               About Us
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="outline"
+              size="lg"
               onClick={() => setOpenVideo(true)}
-              className="flex items-center gap-2 bg-card px-4 py-3 rounded-full shadow hover:shadow-md transition"
+              className="flex items-center gap-2"
             >
-              <div className="w-10 h-10 flex items-center justify-center bg-muted text-foreground rounded-full text-xl">
-                ▶
+              <div className="w-10 h-10 flex items-center justify-center bg-muted rounded-full">
+                <Play className="h-4 w-4 fill-current" />
               </div>
-              <span className="font-medium text-foreground">
-                Video Presentation
-              </span>
-            </button>
+              <span>Video Presentation</span>
+            </Button>
           </div>
         </div>
 
@@ -104,15 +124,15 @@ export default function CommunityService() {
             className="opacity-60 absolute right-0 top-0 w-full md:w-[600px]"
           />
 
-          {flags.map((f, i) => (
+          {FLAGS.map((flag, index) => (
             <motion.div
-              key={i}
+              key={`${flag.country}-${index}`}
               style={{ x: rotateY, y: rotateX }}
-              className={`absolute ${f.pos}`}
+              className={`absolute ${flag.pos}`}
             >
               <Image
-                src={f.src}
-                alt="flag"
+                src={flag.src}
+                alt={`${flag.country} flag`}
                 width={70}
                 height={70}
                 className="rounded-full shadow-xl"
@@ -122,62 +142,44 @@ export default function CommunityService() {
         </motion.div>
       </div>
 
-      {/* VIDEO POPUP */}
-      <Dialog
-        open={openVideo}
-        onClose={() => setOpenVideo(false)}
-        className="fixed inset-0 z-50"
-      >
-        <div className="flex items-center justify-center min-h-screen bg-background/60 backdrop-blur-sm p-4">
-          <div className="bg-card p-4 rounded-xl w-full max-w-2xl shadow-xl">
+      {/* VIDEO DIALOG */}
+      <Dialog open={openVideo} onOpenChange={setOpenVideo}>
+        <DialogContent className="max-w-2xl p-0 gap-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Video Presentation</DialogTitle>
+          </DialogHeader>
+          <div className="relative w-full aspect-video bg-muted rounded-t-lg overflow-hidden">
             <iframe
-              width="100%"
-              height="350"
               src="https://player.vimeo.com/video/282496707"
-              title="Vimeo Video"
-              frameBorder="0"
+              title="Video Presentation"
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
-              className="rounded-lg"
+              className="absolute inset-0 w-full h-full"
             />
-
-            <button
-              className="mt-4 w-full py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
-              onClick={() => setOpenVideo(false)}
-            >
-              Close
-            </button>
           </div>
-        </div>
+        </DialogContent>
       </Dialog>
 
-      {/* CHAT POPUP */}
-      <Dialog
-        open={openChat}
-        onClose={() => setOpenChat(false)}
-        className="fixed inset-0 z-50"
-      >
-        <div className="flex items-center justify-center min-h-screen bg-background/50 backdrop-blur-sm p-4">
-          <div className="bg-card p-6 rounded-xl w-full max-w-md shadow-xl">
-            <h2 className="text-xl font-bold mb-4 text-foreground">
-              Chat Support
-            </h2>
-            <div className="border border-border p-3 h-40 rounded-md overflow-y-auto text-muted-foreground bg-muted">
-              Hello! How can we help you today?
+      {/* CHAT DIALOG */}
+      <Dialog open={openChat} onOpenChange={setOpenChat}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Chat Support</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="border border-border p-4 h-40 rounded-md overflow-y-auto text-muted-foreground bg-muted/50">
+              <p className="text-sm">Hello! How can we help you today?</p>
             </div>
-            <input
-              type="text"
-              placeholder="Type your message..."
-              className="mt-3 w-full border border-border rounded-md p-2 bg-input text-foreground"
-            />
-            <button
-              className="mt-4 w-full py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
-              onClick={() => setOpenChat(false)}
-            >
-              Close
-            </button>
+            <div className="flex gap-2">
+              <Input
+                type="text"
+                placeholder="Type your message..."
+                className="flex-1"
+              />
+              <Button onClick={() => setOpenChat(false)}>Send</Button>
+            </div>
           </div>
-        </div>
+        </DialogContent>
       </Dialog>
     </section>
   );

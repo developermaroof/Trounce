@@ -39,7 +39,7 @@ const TrustedByCompanies = ({
 
       <div className="relative mx-auto lg:container overflow-hidden">
         {/* Add BorderBeam around Carousel */}
-        <div className="relative w-full">
+        <div className="relative w-full py-2">
           <Carousel
             opts={{ loop: true }}
             plugins={[AutoScroll({ playOnInit: true, speed: 2 })]}
@@ -54,9 +54,9 @@ const TrustedByCompanies = ({
                   <div
                     className="relative group mx-8 flex items-center justify-center
                     py-4 px-6 rounded-xl 
-                    backdrop-blur-md bg-white/5 border border-white/10
-                    shadow-[0_8px_25px_-8px_rgba(255,255,255,0.15)]
-                    hover:shadow-[0_12px_32px_-6px_rgba(255,255,255,0.25)]
+                    backdrop-blur-md bg-card/50 border border-border
+                    shadow-md
+                    hover:shadow-lg
                     transition-all duration-300 cursor-pointer
                     hover:-translate-y-1"
                   >
