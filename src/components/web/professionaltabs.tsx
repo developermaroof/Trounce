@@ -33,7 +33,6 @@ export default function ProfessionalTabs({ tabs }: { tabs: Tab[] }) {
   return (
     <section className="py-30 px-4 bg-background">
       <div className="max-w-6xl mx-auto text-center relative">
-
         {/* TABS BUTTONS */}
         <div className="flex justify-center gap-1 mb-4 flex-wrap">
           {tabs.map((tab, idx) => (
@@ -42,9 +41,10 @@ export default function ProfessionalTabs({ tabs }: { tabs: Tab[] }) {
               onClick={() => setActive(idx)}
               className={`
                 flex items-center gap-1 px-5 py-1 rounded-lg border transition-all text-sm font-medium
-                ${active === idx 
-                  ? "bg-primary text-white border-primary shadow-md" 
-                  : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"
+                ${
+                  active === idx
+                    ? "bg-primary text-primary-foreground border-primary shadow-md"
+                    : "bg-card text-foreground border-border hover:bg-muted"
                 }
               `}
             >
@@ -56,7 +56,6 @@ export default function ProfessionalTabs({ tabs }: { tabs: Tab[] }) {
 
         {/* IMAGE DISPLAY */}
         <div className="relative w-full h-96 rounded-2xl overflow-hidden shadow-2xl group">
-
           <Image
             src={tabs[active].image}
             alt={tabs[active].title}
@@ -83,12 +82,9 @@ export default function ProfessionalTabs({ tabs }: { tabs: Tab[] }) {
             <p className="text-white text-xs uppercase tracking-wider opacity-80">
               Live Activity
             </p>
-            <div className="text-3xl font-bold text-white mt-1">
-              {count}
-            </div>
-            <div className="mt-2 h-1.5 w-24 bg-green-400 rounded-full animate-pulse " />
+            <div className="text-3xl font-bold text-white mt-1">{count}</div>
+            <div className="mt-2 h-1.5 w-24 bg-primary/60 rounded-full animate-pulse" />
           </div>
-
         </div>
       </div>
     </section>

@@ -65,11 +65,15 @@ export default function HelpCenterPage() {
               Search our knowledge base or browse categories below
             </p>
             <div className="relative max-w-2xl mx-auto">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
+              <Search
+                className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5"
+                aria-hidden="true"
+              />
               <Input
                 type="search"
                 placeholder="Search for help articles..."
                 className="pl-12 py-6 text-lg"
+                aria-label="Search help articles"
               />
             </div>
           </div>
@@ -79,14 +83,16 @@ export default function HelpCenterPage() {
       {/* Help Categories */}
       <section className="py-16 px-4">
         <div className="container mx-auto max-w-6xl">
-          <h2 className="text-3xl font-bold text-center mb-12">Browse by Category</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <h2 className="text-3xl font-bold text-center mb-12">
+            Browse by Category
+          </h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
             {categories.map((category, idx) => (
               <motion.div
                 key={idx}
                 whileHover="hover"
-                className="relative p-6 text-sm shadow-md border border-zinc-200 group overflow-hidden transition-all duration-300 bg-white text-zinc-700"
-                style={{ borderRadius: 0 }}
+                className="relative p-6 text-sm shadow-md border border-border group overflow-hidden transition-all duration-300 bg-card text-foreground hover:border-primary/50 hover:shadow-lg rounded-lg"
+                role="listitem"
               >
                 <motion.div
                   initial={{ y: 0 }}
@@ -102,11 +108,14 @@ export default function HelpCenterPage() {
                         initial: { opacity: 1 },
                       }}
                       initial="initial"
+                      aria-hidden="true"
                     >
                       {category.icon}
                     </motion.div>
 
-                    <h3 className="text-xl font-semibold mb-3">{category.title}</h3>
+                    <h3 className="text-xl font-semibold mb-3 text-foreground">
+                      {category.title}
+                    </h3>
                     <p className="text-muted-foreground mb-4 transition-colors duration-300">
                       {category.description}
                     </p>
@@ -115,12 +124,14 @@ export default function HelpCenterPage() {
                   <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <Link
                       href={category.link}
-                      className="font-semibold flex items-center gap-2 text-blue-600 group-hover:text-primary text-sm transition-colors duration-300"
+                      className="font-semibold flex items-center gap-2 text-primary text-sm transition-colors duration-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+                      aria-label={`View articles about ${category.title}`}
                     >
                       View articles{" "}
                       <motion.span
                         animate={{ x: [0, 5, 0] }}
                         transition={{ repeat: Infinity, duration: 1 }}
+                        aria-hidden="true"
                       >
                         &rarr;
                       </motion.span>
@@ -136,34 +147,56 @@ export default function HelpCenterPage() {
       {/* Popular Articles */}
       <section className="py-16 px-4 bg-muted/50">
         <div className="container mx-auto max-w-4xl">
-          <h2 className="text-3xl font-bold text-center mb-12">Popular Articles</h2>
-          <div className="space-y-4">
-            <Card className="p-6 hover:shadow-md transition-shadow">
-              <h3 className="text-lg font-semibold mb-2">
+          <h2 className="text-3xl font-bold text-center mb-12">
+            Popular Articles
+          </h2>
+          <div className="space-y-4" role="list">
+            <Card
+              className="p-6 hover:shadow-md hover:border-primary/50 transition-all duration-300"
+              role="listitem"
+            >
+              <h3 className="text-lg font-semibold mb-2 text-foreground">
                 How do I connect my social media accounts?
               </h3>
               <p className="text-muted-foreground">
-                Learn how to securely connect Facebook, Instagram, Twitter, and LinkedIn to Trounce.
+                Learn how to securely connect Facebook, Instagram, Twitter, and
+                LinkedIn to Trounce.
               </p>
             </Card>
-            <Card className="p-6 hover:shadow-md transition-shadow">
-              <h3 className="text-lg font-semibold mb-2">
+            <Card
+              className="p-6 hover:shadow-md hover:border-primary/50 transition-all duration-300"
+              role="listitem"
+            >
+              <h3 className="text-lg font-semibold mb-2 text-foreground">
                 How to schedule posts across multiple platforms?
               </h3>
               <p className="text-muted-foreground">
-                Step-by-step guide to creating and scheduling content for all your social channels.
+                Step-by-step guide to creating and scheduling content for all
+                your social channels.
               </p>
             </Card>
-            <Card className="p-6 hover:shadow-md transition-shadow">
-              <h3 className="text-lg font-semibold mb-2">Understanding AI-generated content</h3>
+            <Card
+              className="p-6 hover:shadow-md hover:border-primary/50 transition-all duration-300"
+              role="listitem"
+            >
+              <h3 className="text-lg font-semibold mb-2 text-foreground">
+                Understanding AI-generated content
+              </h3>
               <p className="text-muted-foreground">
-                Discover how to use our AI tools to create engaging captions and hashtags.
+                Discover how to use our AI tools to create engaging captions and
+                hashtags.
               </p>
             </Card>
-            <Card className="p-6 hover:shadow-md transition-shadow">
-              <h3 className="text-lg font-semibold mb-2">Managing team members and permissions</h3>
+            <Card
+              className="p-6 hover:shadow-md hover:border-primary/50 transition-all duration-300"
+              role="listitem"
+            >
+              <h3 className="text-lg font-semibold mb-2 text-foreground">
+                Managing team members and permissions
+              </h3>
               <p className="text-muted-foreground">
-                Learn how to invite team members and set up role-based access control.
+                Learn how to invite team members and set up role-based access
+                control.
               </p>
             </Card>
           </div>
