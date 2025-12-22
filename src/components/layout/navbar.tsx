@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sheet";
 import Link from "next/link";
 import { ModeToggle } from "../shared/theme-toggle";
+import { ThemeCustomizer } from "../shared/theme-customizer";
 import { cn } from "@/lib/utils";
 
 export interface FeatureItem {
@@ -79,8 +80,8 @@ const Navbar = ({ features, resources }: NavbarProps) => {
             "z-50",
             "transition-all duration-500 ease-in-out",
             isScrolled
-              ? "w-[70%] max-w-4xl px-4 py-2"
-              : "w-[94%] max-w-6xl px-6 py-3"
+              ? "w-[74%] max-w-5xl px-4 py-2"
+              : "w-[94%] max-w-6xl px-4 py-3"
           )}
           role="navigation"
           aria-label="Main navigation"
@@ -88,7 +89,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
           <div
             className={cn(
               "flex items-center transition-all duration-500 px-2",
-              isScrolled ? "gap-3" : "gap-6"
+              isScrolled ? "gap-2" : "gap-6"
             )}
           >
             <Link
@@ -190,6 +191,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
                 isScrolled ? "gap-2" : "gap-3"
               )}
             >
+              <ThemeCustomizer />
               <ModeToggle />
               <Button variant="outline" asChild>
                 <Link href="/login">Sign in</Link>
@@ -201,6 +203,7 @@ const Navbar = ({ features, resources }: NavbarProps) => {
 
             {/* Mobile Menu */}
             <div className="xl:hidden flex items-center gap-2 ml-auto">
+              <ThemeCustomizer />
               <ModeToggle />
 
               <Sheet>
