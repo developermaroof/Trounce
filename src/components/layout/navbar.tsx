@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { MenuIcon } from "lucide-react";
 import {
   Accordion,
@@ -52,23 +52,25 @@ const Navbar = ({ features, resources }: NavbarProps) => {
   const [lastScrollY, setLastScrollY] = useState(0);
 
   // Smooth shrink on scroll
-  const handleScroll = () => {
+  const handleScroll = useCallback(() => {
     const currentScrollY = window.scrollY;
-    const goingDown = currentScrollY > lastScrollY;
+    setLastScrollY((prevScrollY) => {
+      const goingDown = currentScrollY > prevScrollY;
 
-    if (goingDown && currentScrollY > 60) {
-      setIsScrolled(true);
-    } else {
-      setIsScrolled(false);
-    }
+      if (goingDown && currentScrollY > 60) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
 
-    setLastScrollY(currentScrollY);
-  };
+      return currentScrollY;
+    });
+  }, []);
 
   useEffect(() => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
+  }, [handleScroll]);
 
   return (
     <section className="py-0">

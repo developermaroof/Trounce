@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, BarChart2, Users, Database, Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 
 interface StatsProps {
@@ -63,6 +63,21 @@ const Stats = ({
 }: StatsProps) => {
   const [counts, setCounts] = useState<number[]>(stats.map(() => 0));
 
+  // Memoize floating particles to prevent recalculation on every render
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 15 }).map((_, idx) => ({
+        id: idx,
+        width: Math.random() * 8 + 4,
+        height: Math.random() * 8 + 4,
+        top: Math.random() * 100,
+        left: Math.random() * 100,
+        duration: Math.random() * 6 + 4,
+        delay: Math.random() * 5,
+      })),
+    []
+  );
+
   useEffect(() => {
     const duration = 2000; // total animation duration in ms
     const frameRate = 30; // frames per second
@@ -91,17 +106,17 @@ const Stats = ({
     <section className="py-32 px-4 bg-gradient-to-b from-background/95 to-background/50 relative overflow-hidden">
       {/* Floating particles */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        {Array.from({ length: 15 }).map((_, idx) => (
+        {particles.map((particle) => (
           <div
-            key={idx}
+            key={particle.id}
             className="absolute bg-foreground/10 rounded-full animate-float"
             style={{
-              width: `${Math.random() * 8 + 4}px`,
-              height: `${Math.random() * 8 + 4}px`,
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animationDuration: `${Math.random() * 6 + 4}s`,
-              animationDelay: `${Math.random() * 5}s`,
+              width: `${particle.width}px`,
+              height: `${particle.height}px`,
+              top: `${particle.top}%`,
+              left: `${particle.left}%`,
+              animationDuration: `${particle.duration}s`,
+              animationDelay: `${particle.delay}s`,
             }}
           />
         ))}

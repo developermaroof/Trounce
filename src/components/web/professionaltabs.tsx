@@ -14,20 +14,24 @@ export default function ProfessionalTabs({ tabs }: { tabs: Tab[] }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    let start = 0;
     const end = 120 + active * 35;
-    const speed = 10;
+    const duration = 2000; // 2 seconds
+    const startTime = Date.now();
+    let animationFrameId: number;
 
-    const timer = setInterval(() => {
-      start += 3;
-      if (start >= end) {
-        clearInterval(timer);
-        start = end;
+    const animate = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const current = Math.floor(end * progress);
+      setCount(current);
+
+      if (progress < 1) {
+        animationFrameId = requestAnimationFrame(animate);
       }
-      setCount(start);
-    }, speed);
+    };
 
-    return () => clearInterval(timer);
+    animationFrameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationFrameId);
   }, [active]);
 
   return (

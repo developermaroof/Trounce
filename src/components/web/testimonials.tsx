@@ -8,7 +8,7 @@ import {
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 
 const testimonialsData = [
@@ -49,6 +49,21 @@ const testimonialsData = [
 const TestimonialsWithTopImage = () => {
   const [mounted, setMounted] = useState(false);
 
+  // Memoize floating particles to prevent recalculation on every render
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 20 }).map((_, idx) => ({
+        id: idx,
+        width: Math.random() * 6 + 4,
+        height: Math.random() * 6 + 4,
+        top: Math.random() * 100,
+        left: Math.random() * 100,
+        duration: Math.random() * 6 + 4,
+        delay: Math.random() * 5,
+      })),
+    []
+  );
+
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
 
@@ -56,17 +71,17 @@ const TestimonialsWithTopImage = () => {
     <section className="relative py-20 px-4 bg-background/95 overflow-hidden">
       {/* Floating particles */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        {Array.from({ length: 20 }).map((_, idx) => (
+        {particles.map((particle) => (
           <div
-            key={idx}
+            key={particle.id}
             className="absolute bg-foreground/10 rounded-full animate-float"
             style={{
-              width: `${Math.random() * 6 + 4}px`,
-              height: `${Math.random() * 6 + 4}px`,
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animationDuration: `${Math.random() * 6 + 4}s`,
-              animationDelay: `${Math.random() * 5}s`,
+              width: `${particle.width}px`,
+              height: `${particle.height}px`,
+              top: `${particle.top}%`,
+              left: `${particle.left}%`,
+              animationDuration: `${particle.duration}s`,
+              animationDelay: `${particle.delay}s`,
             }}
           />
         ))}
