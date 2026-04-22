@@ -15,7 +15,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useUserAuthStore } from "@/store/use-auth-user-store";
-import instance from "@/lib/axios";
+import { toast } from "sonner";
 
 import facebook from "@/assets/facebook.svg";
 import instagram from "@/assets/instagram.svg";
@@ -65,144 +65,96 @@ export default function AccountsSheet() {
     const success = searchParams.get("success");
     const error = searchParams.get("error");
 
-    if (success === "linkedin_connected") {
-      console.log("LinkedIn account connected successfully!");
-    } else if (success === "twitter_connected") {
-      console.log("Twitter account connected successfully!");
-    } else if (success === "facebook_connected") {
-      console.log("Facebook account connected successfully!");
-    }
+    const successMessages: Record<string, string> = {
+      linkedin_connected: "LinkedIn account connected",
+      twitter_connected: "Twitter account connected",
+      facebook_connected: "Facebook account connected",
+    };
+    const errorMessages: Record<string, string> = {
+      linkedin_auth_failed: "LinkedIn authentication failed. Please try again.",
+      twitter_auth_failed: "Twitter authentication failed. Please try again.",
+      facebook_auth_failed: "Facebook authentication failed. Please try again.",
+      missing_code: "Authentication failed. Missing authorization code.",
+      connection_failed: "Failed to connect account. Please try again.",
+      missing_workspace: "Select a workspace first, then try again.",
+    };
 
-    if (error === "linkedin_auth_failed") {
-      console.error("LinkedIn authentication failed. Please try again.");
-    } else if (error === "twitter_auth_failed") {
-      console.error("Twitter authentication failed. Please try again.");
-    } else if (error === "facebook_auth_failed") {
-      console.error("Facebook authentication failed. Please try again.");
-    } else if (error === "missing_code") {
-      console.error("Authentication failed. Missing authorization code.");
-    } else if (error === "connection_failed") {
-      console.error("Failed to connect account. Please try again.");
-    } else if (error === "missing_workspace") {
-      console.error("Missing workspace information. Please try again.");
-    }
+    if (success && successMessages[success]) toast.success(successMessages[success]);
+    if (error && errorMessages[error]) toast.error(errorMessages[error]);
   }, [searchParams]);
 
   const handlePlatformConnect = async (platformName: string) => {
-    if (platformName === "Twitter") {
-      try {
-        // Store workspaceId and mode in localStorage before redirect
-        if (user?.workspaceId) {
-          localStorage.setItem("twitter_auth_workspaceId", user.workspaceId);
-          localStorage.setItem("twitter_auth_mode", "connect");
-          console.log(
-            "Stored Twitter workspaceId and mode in localStorage:",
-            user.workspaceId,
-            "connect"
-          );
-        } else {
-          console.warn("No workspaceId found in user data");
-        }
+    if (!user?.workspaceId) {
+      toast.error("Select a workspace first, then try again.");
+      return;
+    }
 
-        const response = await twitterAuthMutation.mutateAsync();
-
-        if (response.data?.authorizeUrl) {
-          window.location.href = response.data.authorizeUrl;
-        } else {
-          console.error("Failed to get Twitter authorization URL");
+    const remember = (prefix: string, extra?: Record<string, string>) => {
+      localStorage.setItem(`${prefix}_auth_workspaceId`, user.workspaceId);
+      if (extra) {
+        for (const [k, v] of Object.entries(extra)) {
+          localStorage.setItem(`${prefix}_auth_${k}`, v);
         }
-      } catch (error) {
-        console.error("Twitter authorization error:", error);
       }
-    } else if (platformName === "LinkedIn") {
-      try {
-        // Store workspaceId for LinkedIn as well
-        if (user?.workspaceId) {
-          localStorage.setItem("linkedin_auth_workspaceId", user.workspaceId);
-          console.log(
-            "Stored LinkedIn workspaceId in localStorage:",
-            user.workspaceId
-          );
-        } else {
-          console.warn("No workspaceId found in user data");
-          return; // Don't proceed without workspaceId
-        }
+    };
 
-        const response = await linkedInAuthMutation.mutateAsync();
-
-        if (response.data?.authURL) {
-          window.location.href = response.data.authURL;
-        } else {
-          console.error("Failed to get LinkedIn authorization URL");
-        }
-      } catch (error) {
-        console.error("LinkedIn authorization error:", error);
-      }
-    } else if (platformName === "Facebook Page") {
-      try {
-        // Store workspaceId for Facebook
-        if (user?.workspaceId) {
-          localStorage.setItem("facebook_auth_workspaceId", user.workspaceId);
-          console.log(
-            "Stored Facebook workspaceId in localStorage:",
-            user.workspaceId
-          );
-        } else {
-          console.warn("No workspaceId found in user data");
-          return; // Don't proceed without workspaceId
-        }
-
-        // Make GET request to get the Facebook OAuth URL
-        const response = await facebookAuthMutation.mutateAsync();
-
-        // The API returns the OAuth URL as a string (either in data or as the response itself)
-        let oauthUrl: string;
-
-        if (typeof response.data === "string") {
-          // The API returns the OAuth URL as a JSON string (with quotes)
-          // Try to parse it as JSON first to remove quotes
-          try {
-            const parsed = JSON.parse(response.data);
-            oauthUrl =
-              typeof parsed === "string"
-                ? parsed
-                : parsed.url || parsed.authURL || parsed.redirectUrl;
-          } catch {
-            // If parsing fails, it's already a plain string URL
-            // Remove any surrounding quotes that might be present
-            oauthUrl = response.data.replace(/^["']|["']$/g, "").trim();
+    const extractUrl = (data: unknown): string | null => {
+      if (!data) return null;
+      if (typeof data === "string") {
+        try {
+          const parsed = JSON.parse(data);
+          if (typeof parsed === "string") return parsed;
+          if (parsed && typeof parsed === "object") {
+            const p = parsed as Record<string, unknown>;
+            return (
+              (p.authorizeUrl as string | undefined) ||
+              (p.authURL as string | undefined) ||
+              (p.url as string | undefined) ||
+              (p.redirectUrl as string | undefined) ||
+              null
+            );
           }
-        } else if (
-          response.data?.authURL ||
-          response.data?.redirectUrl ||
-          response.data?.url
-        ) {
-          // If the URL is nested in the response object
-          oauthUrl =
-            response.data.authURL ||
-            response.data.redirectUrl ||
-            response.data.url;
-        } else {
-          console.error(
-            "Failed to get Facebook authorization URL from response:",
-            response
-          );
-          return;
+        } catch {
+          return data.replace(/^["']|["']$/g, "").trim();
         }
-
-        // Ensure we have a valid URL (starts with http)
-        if (!oauthUrl || !oauthUrl.startsWith("http")) {
-          console.error("Invalid OAuth URL:", oauthUrl);
-          return;
-        }
-
-        // Redirect to Facebook OAuth URL
-        window.location.href = oauthUrl;
-      } catch (error) {
-        console.error("Facebook authorization error:", error);
       }
-    } else {
-      console.log(`${platformName} connection coming soon!`);
+      if (typeof data === "object") {
+        const p = data as Record<string, unknown>;
+        return (
+          (p.authorizeUrl as string | undefined) ||
+          (p.authURL as string | undefined) ||
+          (p.url as string | undefined) ||
+          (p.redirectUrl as string | undefined) ||
+          null
+        );
+      }
+      return null;
+    };
+
+    try {
+      let response: { data: unknown } | null = null;
+      if (platformName === "Twitter") {
+        remember("twitter", { mode: "connect" });
+        response = await twitterAuthMutation.mutateAsync();
+      } else if (platformName === "LinkedIn") {
+        remember("linkedin");
+        response = await linkedInAuthMutation.mutateAsync();
+      } else if (platformName === "Facebook Page") {
+        remember("facebook");
+        response = await facebookAuthMutation.mutateAsync();
+      } else {
+        toast.info(`${platformName} connection coming soon.`);
+        return;
+      }
+
+      const target = extractUrl(response?.data);
+      if (!target) {
+        toast.error(`Couldn't start ${platformName} connection. Please try again.`);
+        return;
+      }
+      window.location.href = target;
+    } catch {
+      toast.error(`Couldn't connect ${platformName}. Please try again.`);
     }
   };
 

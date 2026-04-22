@@ -81,8 +81,8 @@ export function NavUser({
       if (token) {
         await logoutMutation.mutateAsync(token);
       }
-    } catch (error) {
-      console.error("Logout error:", error);
+    } catch {
+      // Swallow logout errors — we still clear local state below.
     } finally {
       // Clear local state regardless of API call success
       clearToken();

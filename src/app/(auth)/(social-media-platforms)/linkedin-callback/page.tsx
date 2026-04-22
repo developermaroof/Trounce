@@ -19,81 +19,37 @@ export default function LinkedInCallback() {
 
   useEffect(() => {
     const handleCallback = async () => {
+      const workspaceId =
+        localStorage.getItem("linkedin_auth_workspaceId") || undefined;
+
       if (error) {
-        console.error("LinkedIn OAuth error:", error, error_description);
         router.push("/accounts?error=linkedin_auth_failed");
         return;
       }
-
       if (!code) {
-        console.error("Missing LinkedIn authorization code");
         router.push("/accounts?error=missing_code");
+        return;
+      }
+      if (!workspaceId) {
+        router.push("/accounts?error=missing_workspace");
         return;
       }
 
       try {
-        console.log("Processing LinkedIn callback...");
-        console.log("Authorization code:", code);
-        console.log("State:", state);
-
-        // Get workspaceId from localStorage like Twitter does
-        const storedWorkspaceId = localStorage.getItem(
-          "linkedin_auth_workspaceId"
-        );
-        console.log(
-          "Retrieved workspaceId from localStorage:",
-          storedWorkspaceId
-        );
-
-        if (!storedWorkspaceId) {
-          console.error("No workspaceId found in localStorage");
-          router.push("/accounts?error=missing_workspace");
-          return;
-        }
-
-        const response = await linkedInCallback({
-          code,
-          workspaceId: storedWorkspaceId,
-        });
-
-        console.log("LinkedIn callback response:", response.data);
-
-        if (response.data) {
-          console.log("LinkedIn account connected successfully!");
-
-          if (response.data.sub) {
-            console.log(
-              "Connected LinkedIn user:",
-              response.data.fullName || response.data.email
-            );
-          }
-
-          // Invalidate React Query caches to refresh data
-          queryClient.invalidateQueries({ queryKey: ["agency-social-accounts"] });
-          queryClient.invalidateQueries({ queryKey: ["workspace-accounts"] });
-
-          // Clean up localStorage after successful connection
-          localStorage.removeItem("linkedin_auth_workspaceId");
-
-          router.push("/accounts?success=linkedin_connected");
-        } else {
-          throw new Error("Unexpected response from server");
-        }
-      } catch (error: any) {
-        console.error("LinkedIn callback error:", error);
-        const errorMessage = error.response?.data?.error || "connection_failed";
-
-        // Clean up localStorage on error as well
-        localStorage.removeItem("linkedin_auth_workspaceId");
-
-        router.push(`/accounts?error=${errorMessage}`);
+        await linkedInCallback({ code, workspaceId });
+        queryClient.invalidateQueries({ queryKey: ["agency-social-accounts"] });
+        queryClient.invalidateQueries({ queryKey: ["workspace-accounts"] });
+        router.push("/accounts?success=linkedin_connected");
+      } catch {
+        router.push("/accounts?error=connection_failed");
       } finally {
+        localStorage.removeItem("linkedin_auth_workspaceId");
         setIsProcessing(false);
       }
     };
 
     handleCallback();
-  }, [code, state, error, error_description, router]);
+  }, [code, state, error, error_description, router, queryClient]);
 
   return (
     <>

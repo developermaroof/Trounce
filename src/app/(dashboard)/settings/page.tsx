@@ -17,6 +17,7 @@ import { useAgencyStore } from "./store/use-agency-store";
 import { agencyService } from "@/services/agency.service";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
 import { useUpdateUser, useUpdatePassword } from "@/services/auth.service";
+import { toast } from "sonner";
 
 const Settings = () => {
   const { user, setUser } = useUserAuthStore();
@@ -118,12 +119,12 @@ const Settings = () => {
     const file = event.target.files?.[0];
     if (file) {
       if (!file.type.match(/^image\/(png|jpg|jpeg)$/)) {
-        alert("Please upload a PNG or JPG image only.");
+        toast.error("Please upload a PNG or JPG image only.");
         return;
       }
 
       if (file.size > 5 * 1024 * 1024) {
-        alert("File size must be less than 5MB.");
+        toast.error("File size must be less than 5MB.");
         return;
       }
 
@@ -154,9 +155,9 @@ const Settings = () => {
       await uploadAgencyImage(formData.agencyImage, user.agencyId, token);
       // Reset the file input after successful upload
       setFormData((prev) => ({ ...prev, agencyImage: null }));
-      console.log("Image uploaded successfully");
-    } catch (error) {
-      console.error("Error uploading agency image:", error);
+      toast.success("Image uploaded.");
+    } catch {
+      toast.error("Failed to upload image. Please try again.");
     }
   };
 
@@ -201,8 +202,7 @@ const Settings = () => {
 
       setSuccessMessage("Name saved successfully!");
       setTimeout(() => setSuccessMessage(""), 3000);
-    } catch (error) {
-      console.error("Error saving name:", error);
+    } catch {
       setErrorMessage("Failed to save name. Please try again.");
       setTimeout(() => setErrorMessage(""), 5000);
     }
@@ -241,8 +241,7 @@ const Settings = () => {
 
       setSuccessMessage("Email saved successfully!");
       setTimeout(() => setSuccessMessage(""), 3000);
-    } catch (error) {
-      console.error("Error saving email:", error);
+    } catch {
       setErrorMessage("Failed to save email. Please try again.");
       setTimeout(() => setErrorMessage(""), 5000);
     }
@@ -293,8 +292,7 @@ const Settings = () => {
       setShowPasswordConfirmation(false);
       setSuccessMessage("Password saved successfully!");
       setTimeout(() => setSuccessMessage(""), 3000);
-    } catch (error) {
-      console.error("Error saving password:", error);
+    } catch {
       setErrorMessage("Failed to save password. Please try again.");
       setTimeout(() => setErrorMessage(""), 5000);
     }

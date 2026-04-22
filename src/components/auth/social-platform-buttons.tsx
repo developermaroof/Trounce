@@ -145,17 +145,9 @@ export function TwitterButton() {
     }
   }, []);
 
-  const handleTwitterLogin = () => {
-    // For now, we'll use a mock token. In a real implementation, you'd integrate with Twitter OAuth
-    const mockTwitterToken = "mock-twitter-token-" + Date.now();
-
-    const loginData = {
-      token: mockTwitterToken,
-      ...browserInfo, // Include browser info
-    };
-
-    // Twitter login integration coming soon
-    alert("Twitter login integration coming soon!");
+  const handleTwitterLogin = async () => {
+    const { toast } = await import("sonner");
+    toast.info("Twitter login coming soon.");
   };
 
   return (

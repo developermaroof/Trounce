@@ -71,17 +71,15 @@ export default function PermRegisterForm() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     const payload = { ...values };
     signInMutation.mutate(payload, {
-      onSuccess: (data) => {
-        if (data.statusText === "Created") {
-          const userData = data.data;
+      onSuccess: (response) => {
+        const userData = response?.data?.data;
+        if (userData?.token) {
           setUser(userData);
-
           useAuthTokenStore.getState().setToken(userData.token);
-
-          return router.replace("/billing");
+          return router.replace("/dashboard");
         }
       },
-      onError: (data: any) => {
+      onError: () => {
         // Handle registration errors silently
       },
     });

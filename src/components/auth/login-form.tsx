@@ -16,7 +16,8 @@ import {
 import { ApiButton } from "../shared/api-button";
 import Link from "next/link";
 import { GoogleButton, TwitterButton } from "./social-platform-buttons";
-import { useLogin } from "@/services/auth.service";
+import { useLogin, useDemoLogin } from "@/services/auth.service";
+import { Sparkles } from "lucide-react";
 import { captureBrowserInfo, canCaptureBrowserInfo } from "@/lib/browser-info";
 import { useRouter } from "next/navigation";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
@@ -45,6 +46,36 @@ export function LoginForm({
   });
 
   const loginMutation = useLogin();
+  const demoLoginMutation = useDemoLogin();
+
+  function onDemoLogin() {
+    demoLoginMutation.mutate(undefined, {
+      onSuccess: (response) => {
+        const data = response?.data?.data;
+        if (data?.token) {
+          setToken(data.token);
+          setUser({
+            userType: "Existing user",
+            userID: data.userID,
+            userId: data.userId,
+            agencyId: data.agencyId,
+            agencyName: data.agencyName,
+            email: data.email,
+            message: data.message,
+            token: data.token,
+            workspaceId: data.workspaceId,
+            workspaceName: data.workspaceName,
+            firstName: data.firstName,
+            lastName: data.lastName,
+            fullName: data.fullName,
+            isPaymentVerified: true,
+            userRole: data.userRole,
+          });
+          router.replace("/dashboard");
+        }
+      },
+    });
+  }
 
   useEffect(() => {
     if (canCaptureBrowserInfo()) setBrowserInfo(captureBrowserInfo());
@@ -191,6 +222,21 @@ export function LoginForm({
             </div>
           </div>
         </div>
+
+        {/* DEMO LOGIN — portfolio visitors can skip straight in */}
+        <button
+          type="button"
+          onClick={onDemoLogin}
+          disabled={demoLoginMutation.isPending}
+          className={cn(
+            "flex w-full items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-60",
+          )}
+        >
+          <Sparkles className="h-4 w-4" />
+          {demoLoginMutation.isPending
+            ? "Loading demo…"
+            : "Explore as demo user"}
+        </button>
 
         {/* BOTTOM AREA */}
         <div className="after:border-border relative text-center text-sm my-4 after:absolute after:inset-0 after:top-1/2 after:-z-0 after:flex after:items-center after:border-t">

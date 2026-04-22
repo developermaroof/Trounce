@@ -98,9 +98,9 @@ export const useVoiceRecorderStore = create<VoiceRecorderState>((set, get) => ({
       setMediaRecorder(mediaRecorder);
       setAudioContext(audioContext);
       setAnalyser(analyser);
-    } catch (err) {
-      console.error("Microphone access error:", err);
-      alert("Could not access microphone. Please check your permissions.");
+    } catch {
+      const { toast } = await import("sonner");
+      toast.error("Could not access microphone. Please check your permissions.");
       setIsRecording(false);
       setIsRecordingModalOpen(false);
     }

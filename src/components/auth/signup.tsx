@@ -19,6 +19,7 @@ import { ApiButton } from "../shared/api-button";
 import { useState, useEffect } from "react";
 import { ConfirmationCard } from "./confirmation-card";
 import { captureBrowserInfo, canCaptureBrowserInfo } from "@/lib/browser-info";
+import { useAuthTokenStore } from "@/store/use-auth-token-store";
 
 const formSchema = z.object({
   email: z.string().min(1, "Email is required").email("Invalid email address")
@@ -27,7 +28,9 @@ const formSchema = z.object({
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState("");
+  const [issuedToken, setIssuedToken] = useState<string | undefined>(undefined);
   const [browserInfo, setBrowserInfo] = useState<any>(null);
+  const setAuthToken = useAuthTokenStore((state) => state.setToken);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -46,7 +49,14 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
     signUpMutation.mutate(
       { ...values, ...browserInfo },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
+          const tempToken = response?.data?.data?.token;
+          if (tempToken) {
+            // In demo mode there is no mail service — stash the temp token
+            // so /register-user can pick it up when the user continues.
+            setAuthToken(tempToken);
+            setIssuedToken(tempToken);
+          }
           setSubmittedEmail(values.email);
           setIsSubmitted(true);
         },
@@ -59,7 +69,8 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
     );
   }
 
-  if (isSubmitted) return <ConfirmationCard email={submittedEmail} />;
+  if (isSubmitted)
+    return <ConfirmationCard email={submittedEmail} token={issuedToken} />;
 
   return (
     <Form {...form}>

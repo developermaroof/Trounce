@@ -20,83 +20,35 @@ export default function FacebookCallbackPage() {
 
   useEffect(() => {
     const handleCallback = async () => {
+      const workspaceId =
+        localStorage.getItem("facebook_auth_workspaceId") || undefined;
+
       if (error) {
-        console.error("Facebook OAuth error:", error, error_description);
         router.push("/accounts?error=facebook_auth_failed");
         return;
       }
-
       if (!code) {
-        console.error("Missing Facebook authorization code");
         router.push("/accounts?error=missing_code");
         return;
       }
 
-      try {
-        console.log("Processing Facebook callback...");
-        console.log("code:", code);
-        console.log("state:", state);
-
-        // Get workspaceId from localStorage
-        const storedWorkspaceId = localStorage.getItem(
-          "facebook_auth_workspaceId"
-        );
-        console.log(
-          "Retrieved workspaceId from localStorage:",
-          storedWorkspaceId
-        );
-
-        facebookCallbackMutation.mutate(
-          {
-            code,
-            state: state || undefined,
-            workspaceId: storedWorkspaceId || undefined,
+      facebookCallbackMutation.mutate(
+        { code, state: state || undefined, workspaceId },
+        {
+          onSuccess: () => {
+            queryClient.invalidateQueries({
+              queryKey: ["agency-social-accounts"],
+            });
+            queryClient.invalidateQueries({ queryKey: ["workspace-accounts"] });
+            localStorage.removeItem("facebook_auth_workspaceId");
+            router.push("/accounts?success=facebook_connected");
           },
-          {
-            onSuccess: (response) => {
-              console.log("Facebook callback response:", response.data);
-
-              if (response.data?.message === "Facebook account connected!") {
-                console.log("Facebook account connected successfully!");
-
-                if (response.data.userDetails) {
-                  console.log(
-                    "Connected Facebook user:",
-                    response.data.userDetails
-                  );
-                }
-
-                // Invalidate React Query caches to refresh data
-                queryClient.invalidateQueries({
-                  queryKey: ["agency-social-accounts"],
-                });
-                queryClient.invalidateQueries({
-                  queryKey: ["workspace-accounts"],
-                });
-
-                // Clean up localStorage after successful connection
-                localStorage.removeItem("facebook_auth_workspaceId");
-
-                // Redirect to accounts page
-                router.push("/accounts?success=facebook_connected");
-              } else {
-                throw new Error("Unexpected response from server");
-              }
-            },
-            onError: (error: any) => {
-              console.error("Facebook callback error:", error);
-              router.push(
-                `/accounts?error=${
-                  error?.response?.data?.message || "callback_failed"
-                }`
-              );
-            },
-          }
-        );
-      } catch (error: any) {
-        console.error("Facebook callback error:", error);
-        router.push("/accounts?error=callback_failed");
-      }
+          onError: () => {
+            localStorage.removeItem("facebook_auth_workspaceId");
+            router.push("/accounts?error=connection_failed");
+          },
+        }
+      );
     };
 
     handleCallback();

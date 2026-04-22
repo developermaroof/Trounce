@@ -261,8 +261,6 @@ const PixabayContent: React.FC = () => {
         setPage(pageNum);
         setHasMore(results.length === perPage);
       } catch (err: any) {
-        console.error("[Pixabay] fetchMedia error:", err);
-
         if (err?.response) {
           if (err.response.status === 400) {
             setError(

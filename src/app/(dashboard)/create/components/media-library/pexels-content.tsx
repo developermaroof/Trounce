@@ -241,8 +241,6 @@ const PexelsContent: React.FC = () => {
         setPage(pageNum);
         setHasMore(results.length === perPage);
       } catch (err: any) {
-        console.error("[Pexels] fetchMedia error:", err);
-
         if (err?.response) {
           if (err.response.status === 401) {
             setError(

@@ -18,6 +18,7 @@ import PostButton from "./main-content-sub-comp/post-button";
 import AccountsSheet from "@/app/(dashboard)/accounts/components/accounts-sheet";
 import LinkedInRestrictionModal from "./linkedin-restriction-modal";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -138,7 +139,7 @@ const Content: React.FC = () => {
 
     // Prevent selecting LinkedIn if multiple media files are selected and it's not already selected
     if (isLinkedIn && mediaFiles.length > 1 && !isCurrentlySelected) {
-      alert(
+      toast.warning(
         "LinkedIn doesn't support multiple images/videos in a single post. Please unselect some media files or create separate posts."
       );
       return;
@@ -179,7 +180,7 @@ const Content: React.FC = () => {
       voiceRecorder.setAudioFile(file);
       voiceRecorder.setAudioSrc(URL.createObjectURL(file));
     } else {
-      alert("Please select a valid audio file (MP3, WebM, or WAV)");
+      toast.error("Please select a valid audio file (MP3, WebM, or WAV).");
     }
   };
 
@@ -216,12 +217,12 @@ const Content: React.FC = () => {
 
   const handlePost = async () => {
     if (!caption.trim() && mediaFiles.length === 0 && videoUrls.length === 0) {
-      alert("Please add some content or media to post");
+      toast.error("Please add some content or media to post.");
       return;
     }
 
     if (selectedProfiles.length === 0) {
-      alert("Please select at least one social profile");
+      toast.error("Please select at least one social profile.");
       return;
     }
 
@@ -307,7 +308,7 @@ const Content: React.FC = () => {
       const result = await generateAICaption(caption, voiceRecorder.audioFile);
       setCaption(result);
     } catch (error: any) {
-      alert(error.message);
+      toast.error(error?.message ?? "Couldn't generate a caption.");
     } finally {
       setIsGeneratingCaption(false);
     }
@@ -319,7 +320,7 @@ const Content: React.FC = () => {
       const result = await generateHashtags(caption);
       setCaption(`${caption} ${result}`);
     } catch (error: any) {
-      alert(error.message);
+      toast.error(error?.message ?? "Couldn't generate hashtags.");
     } finally {
       setIsGeneratingHashtags(false);
     }
@@ -327,7 +328,7 @@ const Content: React.FC = () => {
 
   const handleGenerateTranscript = async () => {
     if (!voiceRecorder.audioFile) {
-      alert("Please upload or record a voice note first.");
+      toast.error("Please upload or record a voice note first.");
       return;
     }
 
@@ -337,7 +338,7 @@ const Content: React.FC = () => {
       const newCaption = caption ? `${caption}\n\n${transcript}` : transcript;
       setCaption(newCaption);
     } catch (error: any) {
-      alert(error.message);
+      toast.error(error?.message ?? "Couldn't transcribe the audio.");
     } finally {
       setIsTranscribing(false);
     }

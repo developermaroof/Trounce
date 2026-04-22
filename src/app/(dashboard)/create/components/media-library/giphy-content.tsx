@@ -204,8 +204,6 @@ const GiphyContent: React.FC = () => {
         setPage(pageNum);
         setHasMore(results.length === perPage);
       } catch (err: any) {
-        console.error("[Giphy] fetchMedia error:", err);
-
         if (err?.response) {
           if (err.response.status === 401) {
             setError("Invalid Giphy API key. Please check your configuration.");

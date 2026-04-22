@@ -15,18 +15,28 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-
-import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { Card } from "../ui/card";
 import { UseStripePaymentExecution } from "@/services/payment-plan.service";
 import { useRouter } from "next/navigation";
 import AuthLoading from "@/app/(auth)/loading";
+import { AlertCircle } from "lucide-react";
+
+// Demo payment form — no real Stripe SDK, no real card processing. The server
+// handler at /stripe/pay accepts any submission and returns success. This is
+// intentional for the portfolio build.
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
   address: z.string().min(1, "Address is required"),
   country: z.string().min(2, "Country is required"),
+  cardNumber: z
+    .string()
+    .regex(/^[0-9 ]{12,23}$/, "Enter 12–19 digits"),
+  cardExpiry: z
+    .string()
+    .regex(/^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/, "MM/YY"),
+  cardCvc: z.string().regex(/^\d{3,4}$/, "3–4 digits"),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -37,40 +47,13 @@ interface StripePaymentFormProps {
   paymentPlanId: string;
 }
 
-/* ------------------------------------------------------------------ */
-/* ✔ SAFE COLOR EXTRACTOR - Filters out OKLCH, LAB, LCH, etc.         */
-/* ------------------------------------------------------------------ */
-const safeColor = (variable: string, fallback: string) => {
-  if (typeof window === "undefined") return fallback;
-
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue(variable)
-    .trim();
-
-  // Stripe only accepts HEX, RGB, HSL
-  if (
-    value.startsWith("oklch") ||
-    value.startsWith("oklab") ||
-    value.startsWith("lch") ||
-    value.startsWith("lab")
-  ) {
-    return fallback;
-  }
-
-  return value || fallback;
-};
-
 export const StripePaymentForm = ({
   agencyId,
   amount,
   paymentPlanId,
 }: StripePaymentFormProps) => {
-  const stripe = useStripe();
-  const elements = useElements();
-
-  const [cardError, setCardError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const router = useRouter();
   const stripePaymentExecutionMutation = UseStripePaymentExecution();
@@ -82,55 +65,25 @@ export const StripePaymentForm = ({
       email: "",
       address: "",
       country: "",
+      cardNumber: "4242 4242 4242 4242",
+      cardExpiry: "12 / 34",
+      cardCvc: "123",
     },
   });
 
-  /* ------------------------------------------------------------------ */
-  /* 🎯 FORM SUBMIT HANDLER                                              */
-  /* ------------------------------------------------------------------ */
-  const onSubmit = async (values: FormValues) => {
-    setIsSubmitting(true);
-    setCardError("");
+  const onSubmit = (values: FormValues) => {
+    setSubmitError("");
     setSuccessMessage("");
-
-    if (!stripe || !elements) {
-      setCardError("Stripe is not loaded");
-      setIsSubmitting(false);
-      return;
-    }
-
-    const cardElement = elements.getElement(CardElement);
-    if (!cardElement) {
-      setCardError("Card element not found");
-      setIsSubmitting(false);
-      return;
-    }
-
-    const { paymentMethod, error } = await stripe.createPaymentMethod({
-      type: "card",
-      card: cardElement,
-      billing_details: {
-        name: values.name,
-        email: values.email,
-        address: {
-          line1: values.address,
-          country: values.country,
-        },
-      },
-    });
-
-    if (error) {
-      setCardError(error.message || "Card error");
-      setIsSubmitting(false);
-      return;
-    }
 
     const payload = {
       agencyId,
       token: {
-        ...values,
+        name: values.name,
+        email: values.email,
+        address: values.address,
+        country: values.country,
       },
-      paymentMethodId: paymentMethod!.id,
+      paymentMethodId: `demo-${Date.now()}`,
       amount,
       paymentPlanId,
       paymentPlan: "Diamond",
@@ -139,36 +92,13 @@ export const StripePaymentForm = ({
 
     stripePaymentExecutionMutation.mutate(payload, {
       onSuccess: () => {
-        setSuccessMessage("Payment successful!");
-        setCardError("");
+        setSuccessMessage("Payment successful (demo)");
         router.replace("/dashboard");
       },
       onError: () => {
-        setCardError("Payment failed. Try again.");
+        setSubmitError("Demo payment failed — please try again.");
       },
     });
-
-    setIsSubmitting(false);
-  };
-
-  /* ------------------------------------------------------------------ */
-  /* 🎨 SAFE COLORS FOR STRIPE STYLING                                   */
-  /* ------------------------------------------------------------------ */
-
-  const stripeStyles = {
-    base: {
-      fontSize: "16px",
-      color: safeColor("--foreground", "#000000"),
-      iconColor: safeColor("--foreground", "#000000"),
-      backgroundColor: safeColor("--card", "#ffffff"),
-      "::placeholder": {
-        color: safeColor("--muted-foreground", "#888888"),
-      },
-    },
-    invalid: {
-      color: "#ff4d4f",
-      iconColor: "#ff4d4f",
-    },
   };
 
   return (
@@ -182,9 +112,16 @@ export const StripePaymentForm = ({
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-6 p-6 rounded-xl w-full max-w-xl"
             >
-              {/* ---------------------------------------------------------- */}
-              {/* USER FIELDS                                                */}
-              {/* ---------------------------------------------------------- */}
+              <div className="flex items-start gap-2 p-3 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-sm">
+                <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <div>
+                  <span className="font-medium">Demo mode:</span> this form does
+                  not process real payments. Any card details work — the test
+                  number <code className="font-mono">4242 4242 4242 4242</code>{" "}
+                  is pre-filled for you.
+                </div>
+              </div>
+
               <div className="space-y-4">
                 <FormField
                   control={form.control}
@@ -247,35 +184,67 @@ export const StripePaymentForm = ({
                 />
               </div>
 
-              {/* ---------------------------------------------------------- */}
-              {/* CARD ELEMENT                                               */}
-              {/* ---------------------------------------------------------- */}
-              <div className="mt-4">
-                <label className="block text-sm font-medium mb-2 text-foreground">
+              <div className="mt-4 space-y-4">
+                <label className="block text-sm font-medium text-foreground">
                   Card Information
                 </label>
-                <div className="p-3 border border-border rounded-md bg-card">
-                  <CardElement
-                    options={{
-                      style: stripeStyles,
-                    }}
+                <FormField
+                  control={form.control}
+                  name="cardNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Input
+                          placeholder="1234 1234 1234 1234"
+                          inputMode="numeric"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="cardExpiry"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input placeholder="MM / YY" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="cardCvc"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Input
+                            placeholder="CVC"
+                            inputMode="numeric"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
                 </div>
               </div>
 
-              {/* ---------------------------------------------------------- */}
-              {/* ERRORS / STATUS                                            */}
-              {/* ---------------------------------------------------------- */}
-              {cardError && <p className="text-sm text-red-500">{cardError}</p>}
+              {submitError && (
+                <p className="text-sm text-red-500">{submitError}</p>
+              )}
               {successMessage && (
                 <p className="text-sm text-green-500">{successMessage}</p>
               )}
 
-              {/* ---------------------------------------------------------- */}
-              {/* SUBMIT BUTTON                                              */}
-              {/* ---------------------------------------------------------- */}
-              <Button type="submit" disabled={isSubmitting} className="w-full">
-                {isSubmitting ? "Processing..." : `Pay $${amount}.00`}
+              <Button type="submit" className="w-full">
+                {`Pay $${amount}.00 (demo)`}
               </Button>
             </form>
           </Card>

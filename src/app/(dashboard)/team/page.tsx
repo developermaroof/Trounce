@@ -18,6 +18,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { X, ChevronDown, Loader2, Calendar } from "lucide-react";
+import { toast } from "sonner";
 import {
   useMembers,
   useCreateMember,
@@ -62,8 +63,8 @@ const Team = () => {
       setInviteEmail("");
       setInviteRole("member");
       setIsDialogOpen(false);
-    } catch (error) {
-      console.error("Failed to invite member:", error);
+    } catch {
+      toast.error("Couldn't invite that member. Please try again.");
     }
   };
 
@@ -73,16 +74,16 @@ const Team = () => {
         id: memberId,
         data: { role: newRole },
       });
-    } catch (error) {
-      console.error("Failed to update member role:", error);
+    } catch {
+      toast.error("Couldn't update role. Please try again.");
     }
   };
 
   const handleRemove = async (memberId: string) => {
     try {
       await deleteMember.mutateAsync(memberId);
-    } catch (error) {
-      console.error("Failed to remove member:", error);
+    } catch {
+      toast.error("Couldn't remove member. Please try again.");
     }
   };
 

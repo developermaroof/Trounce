@@ -246,24 +246,11 @@ export interface SuperAdminLogoutPayload {
 export const agencyApi = {
   // Get agency by ID
   getAgencyById: async (id: string, token: string): Promise<Agency> => {
-    console.log("📤 [AGENCY API] Getting agency by ID...");
-    console.log("🔐 [AGENCY API] Agency ID:", id);
-    console.log("🔐 [AGENCY API] Token:", token?.substring(0, 20) + "...");
-    
     const response = await instance.get(`/agency/getagency/${id}`, {
       headers: {
-        Authorization: `Bearer ${token}`,  // ✅ Fixed: Add "Bearer " prefix
+        Authorization: `Bearer ${token}`,
       },
-    }).then((res) => {
-      console.log("✅ [AGENCY API] Agency data received:", res.data);
-      return res;
-    }).catch((error) => {
-      console.error("❌ [AGENCY API] Failed to get agency");
-      console.error("📥 [AGENCY API] Error:", error?.response?.data);
-      console.error("📥 [AGENCY API] Status:", error?.response?.status);
-      throw error;
     });
-    
     return response.data;
   },
 

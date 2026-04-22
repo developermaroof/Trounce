@@ -279,8 +279,8 @@ export default function AgenciesPage() {
       });
       setIsCreateModalOpen(false);
       setCreateFormData({ name: "", preferredEmail: "" });
-    } catch (error) {
-      console.error("Error creating agency:", error);
+    } catch {
+      // mutation handles user-facing state
     }
   };
 
@@ -301,8 +301,8 @@ export default function AgenciesPage() {
       setIsUpdateModalOpen(false);
       setSelectedAgency(null);
       setUpdateFormData({ name: "" });
-    } catch (error) {
-      console.error("Error updating agency:", error);
+    } catch {
+      // mutation handles user-facing state
     }
   };
 
@@ -318,8 +318,8 @@ export default function AgenciesPage() {
       await deleteMutation.mutateAsync(selectedAgency._id);
       setIsDeleteModalOpen(false);
       setSelectedAgency(null);
-    } catch (error) {
-      console.error("Error deleting agency:", error);
+    } catch {
+      // mutation handles user-facing state
     }
   };
 
@@ -329,8 +329,8 @@ export default function AgenciesPage() {
         id: agency._id,
         data: { isActive: !agency.isActive }
       });
-    } catch (error) {
-      console.error("Error updating agency status:", error);
+    } catch {
+      // mutation handles user-facing state
     }
   };
 

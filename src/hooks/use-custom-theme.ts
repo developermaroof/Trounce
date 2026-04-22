@@ -53,8 +53,8 @@ export function useCustomTheme() {
         const parsed = JSON.parse(stored);
         setCustomColors(parsed);
         applyCustomColors(parsed);
-      } catch (error) {
-        console.error("Failed to parse custom theme colors:", error);
+      } catch {
+        // corrupt storage — fall back to default theme silently
       }
     }
   }, [applyCustomColors]);

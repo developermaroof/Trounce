@@ -145,3 +145,6 @@ export const superAdminLogin = (data: SuperAdminLoginData) =>
       "Content-Type": "application/json",
     },
   });
+
+// One-click demo login for portfolio visitors.
+export const demoLogin = () => instance.post("/demo/login");

@@ -43,25 +43,18 @@ export const agencyService = {
     return await agencyApi.uploadAgencyImage(formData, token);
   },
 
-  // Get latest agency image with full URL
+  // Get latest agency image (served same-origin via /uploads/...)
   getLatestAgencyImage: (agency: Agency): string => {
     if (agency.images && agency.images.length > 0) {
       const latestImage = agency.images[agency.images.length - 1];
-      // Construct full URL from your backend
-      const baseUrl =
-        process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
-        "http://localhost:5000";
-      return `${baseUrl}/uploads/${latestImage.imageUrl}`;
+      return `/uploads/${latestImage.imageUrl}`;
     }
     return "";
   },
 
   // Helper to get full image URL
   getImageUrl: (imageUrl: string): string => {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
-      "http://localhost:5000";
-    return `${baseUrl}/uploads/${imageUrl}`;
+    return `/uploads/${imageUrl}`;
   },
 };
 

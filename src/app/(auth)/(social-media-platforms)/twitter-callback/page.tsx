@@ -17,74 +17,36 @@ export default function TwitterCallback() {
 
   useEffect(() => {
     const handleCallback = async () => {
+      const workspaceId =
+        localStorage.getItem("twitter_auth_workspaceId") || undefined;
+      const mode = localStorage.getItem("twitter_auth_mode") || "connect";
+
       if (!oauth_token || !oauth_verifier) {
-        console.error("Missing Twitter authorization parameters");
-        router.push("/accounts");
+        router.push("/accounts?error=missing_code");
         return;
       }
 
       try {
-        console.log("Processing Twitter callback...");
-        console.log("oauth_token:", oauth_token);
-        console.log("oauth_verifier:", oauth_verifier);
-
-        // Get workspaceId and mode from localStorage
-        const storedWorkspaceId = localStorage.getItem(
-          "twitter_auth_workspaceId"
-        );
-        const storedMode = localStorage.getItem("twitter_auth_mode");
-        console.log(
-          "Retrieved workspaceId from localStorage:",
-          storedWorkspaceId
-        );
-        console.log("Retrieved mode from localStorage:", storedMode);
-
-        const response = await twitterCallback({
+        await twitterCallback({
           oauth_token,
           oauth_verifier,
-          workspaceId: storedWorkspaceId || undefined,
-          mode: storedMode || "connect", // Default to 'connect' if not found
+          workspaceId,
+          mode,
         });
-
-        console.log("Twitter callback response:", response.data);
-
-        if (response.data?.message === "Twitter account connected!") {
-          console.log("Twitter account connected successfully!");
-
-          if (response.data.userDetails) {
-            console.log("Connected Twitter user:", response.data.userDetails);
-          }
-
-          // Invalidate React Query caches to refresh data
-          queryClient.invalidateQueries({
-            queryKey: ["agency-social-accounts"],
-          });
-          queryClient.invalidateQueries({ queryKey: ["workspace-accounts"] });
-
-          // Clean up localStorage after successful connection
-          localStorage.removeItem("twitter_auth_workspaceId");
-          localStorage.removeItem("twitter_auth_mode");
-
-          // Redirect to accounts page
-          router.push("/accounts");
-        } else {
-          throw new Error("Unexpected response from server");
-        }
-      } catch (error) {
-        console.error("Twitter callback error:", error);
-
-        // Clean up localStorage on error as well
+        queryClient.invalidateQueries({ queryKey: ["agency-social-accounts"] });
+        queryClient.invalidateQueries({ queryKey: ["workspace-accounts"] });
+        router.push("/accounts?success=twitter_connected");
+      } catch {
+        router.push("/accounts?error=twitter_auth_failed");
+      } finally {
         localStorage.removeItem("twitter_auth_workspaceId");
         localStorage.removeItem("twitter_auth_mode");
-
-        router.push("/accounts");
-      } finally {
         setIsProcessing(false);
       }
     };
 
     handleCallback();
-  }, [oauth_token, oauth_verifier, router]);
+  }, [oauth_token, oauth_verifier, router, queryClient]);
 
   return (
     <>

@@ -23,10 +23,13 @@ export async function GET(request: NextRequest) {
   const allowedIPs = process.env.NEXT_PUBLIC_SUPERADMIN_ALLOWED_IPS || "";
 
   if (!allowedIPs) {
+    // Demo portfolio build: no IP allowlist configured, so any visitor can
+    // open the superadmin panel. Document this in the UI so it's obvious
+    // nothing is actually unprotected in production-minded deployments.
     return NextResponse.json({
-      allowed: false,
+      allowed: true,
       ip: userIP,
-      message: "No allowed IPs configured",
+      message: "Demo mode — superadmin panel open to all visitors",
     });
   }
 

@@ -188,7 +188,6 @@ const OpenVerseContent: React.FC = () => {
             "Configured OPENVERSE API base URL is invalid. Check your environment variable (NEXT_PUBLIC_OPENVERSE_API or VITE_OPENVERSE_API)."
           );
           setLoading(false);
-          console.error("Invalid OPENVERSE API URL:", baseUrl);
           return;
         }
 
@@ -266,26 +265,13 @@ const OpenVerseContent: React.FC = () => {
         setHasMore(results.length === perPage);
         setTotalResults(typeof total === "number" ? total : null);
       } catch (err: any) {
-        console.error("[Openverse] fetchMedia error:", err);
-
         if (err?.response) {
-          // server responded with status code outside 2xx
-          console.error("Response status:", err.response.status);
-          console.error("Response data:", err.response.data);
-
           if (err.response.status === 401) {
-            // Try alternative endpoint on 401, but only once
             if (retryCount === 0) {
-              console.warn(
-                "[Openverse] 401 error, trying alternative endpoint..."
-              );
               return fetchMedia(query, pageNum, 1);
             }
-            // If retry also failed, switch to mock data
-            console.warn("[Openverse] API unavailable, switching to mock data");
             setUseMockData(true);
             setError(null);
-            // Retry with mock data
             return fetchMedia(query, pageNum, 0);
           } else if (err.response.status === 403) {
             setError(
@@ -307,12 +293,8 @@ const OpenVerseContent: React.FC = () => {
             );
           }
         } else if (err?.request) {
-          // request made but no response - switch to mock data
-          console.error("No response (request):", err.request);
-          console.warn("[Openverse] Network error, switching to mock data");
           setUseMockData(true);
           setError(null);
-          // Retry with mock data
           return fetchMedia(query, pageNum, 0);
         } else {
           setError(`Error: ${err.message || "Unknown error occurred"}`);

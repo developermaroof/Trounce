@@ -1,9 +1,7 @@
 import instance from "@/lib/axios";
 
-// Constants
-export const UPLOADS_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-).replace("/api", "");
+// Uploads are served same-origin at /uploads/...
+export const UPLOADS_BASE_URL = "";
 
 // Helper function to get auth token
 const getAuthToken = (): string | null => {

@@ -50,9 +50,8 @@ export default function SuperAdminLayout({
           useAuthTokenStore.getState().clearToken();
           router.push("/login");
         }
-      } catch (error) {
-        console.error("[SuperAdminLayout] Authorization failed:", error);
-        // If verification fails, clear credentials and redirect
+      } catch {
+        // If verification fails, clear credentials and redirect silently.
         localStorage.removeItem("auth_token");
         localStorage.removeItem("superadmin_user_id");
         useAuthTokenStore.getState().clearToken();

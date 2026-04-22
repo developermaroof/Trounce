@@ -1,12 +1,12 @@
 import axios from "axios";
 
-// Ensure baseURL always ends with /api
+// Same-origin /api. The frontend and backend (Next.js API routes) are deployed
+// together, so we don't need an absolute URL. In the browser a relative path
+// hits the current origin; on the server (SSR) we fall back to localhost.
 const getBaseURL = () => {
-  const envURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-  // Remove trailing slash if present
-  const cleanURL = envURL.replace(/\/$/, "");
-  // Add /api if not already present
-  return cleanURL.includes("/api") ? cleanURL : `${cleanURL}/api`;
+  if (typeof window !== "undefined") return "/api";
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}/api`;
+  return "http://localhost:3000/api";
 };
 
 const instance = axios.create({

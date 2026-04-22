@@ -11,6 +11,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
 import DashboardGuard from "@/components/dashboard/dashboard-guard";
+import DemoModeBanner from "@/components/shared/demo-mode-banner";
+import { Toaster } from "sonner";
 
 export default function DashboardLayout({
   children,
@@ -40,11 +42,13 @@ export default function DashboardLayout({
                   <DashboardSidebar />
                   <SidebarInset>
                     <Header />
+                    <DemoModeBanner />
                     <CreatePostSheet />
                     <AccountsSheet />
                     {children}
                   </SidebarInset>
                 </SidebarProvider>
+                <Toaster position="top-right" richColors closeButton />
               </DashboardGuard>
             </ThemeProvider>
           </QueryClientProvider>

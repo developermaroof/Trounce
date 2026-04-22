@@ -5,13 +5,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 export function ConfirmationCard({
   email,
+  token,
   className,
 }: {
   email: string;
+  token?: string;
   className?: string;
 }) {
   return (
@@ -22,26 +26,29 @@ export function ConfirmationCard({
       )}
     >
       <CardHeader>
-        <CardTitle className="text-2xl font-bold">Check your inbox</CardTitle>
+        <CardTitle className="text-2xl font-bold">
+          You&apos;re almost there
+        </CardTitle>
       </CardHeader>
 
-      <CardContent className="space-y-2">
+      <CardContent className="space-y-3">
         <p className="text-[var(--color-muted-foreground)] text-base">
-          We’ve sent a magic link to{" "}
+          Normally we&apos;d email a magic link to{" "}
           <span className="font-medium text-[var(--color-foreground)]">
             {email}
           </span>
-          .
+          . This is a demo portfolio build with no mail service, so just click
+          the button below to continue setting up your account.
         </p>
-        <p className="text-sm text-[var(--color-muted-foreground)]">
-          Follow the link in your email to verify your address and complete your
-          registration. If you don’t see the email, check your spam or junk
-          folder.
-        </p>
+        {token && (
+          <Button asChild className="w-full">
+            <Link href="/register-user">Continue registration</Link>
+          </Button>
+        )}
       </CardContent>
 
       <CardFooter className="justify-center text-sm text-[var(--color-muted-foreground)]">
-        Didn’t receive it? Try again in a few minutes.
+        Demo mode — no email is actually sent.
       </CardFooter>
     </Card>
   );

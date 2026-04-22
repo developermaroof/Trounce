@@ -100,35 +100,19 @@ export const workspaceApi = {
     agencyId: string,
     token: string
   ): Promise<WorkspacesResponse> => {
-    console.log("📤 [WORKSPACE API] Getting all workspaces for agency...");
-    console.log("🔐 [WORKSPACE API] Agency ID:", agencyId);
-
     const response = await instance
       .get(`/agency/getAllWorkspaceOfAgency/${agencyId}?details=true`, {
         headers: {
-          Authorization: `Bearer ${token}`, // ✅ Fixed: Add "Bearer " prefix
+          Authorization: `Bearer ${token}`,
         },
       })
       .then((res) => {
-        console.log("✅ [WORKSPACE API] Workspaces response received");
-        console.log("📥 [WORKSPACE API] Response:", res.data);
-
-        // Backend returns { success, length, details } but we need { success, data }
-        // Transform the response to match our interface
+        // Backend returns { success, length, details } but the interface uses
+        // { success, data } — map `details` across.
         if (res.data.details) {
-          return {
-            ...res.data,
-            data: res.data.details, // Map 'details' to 'data'
-          };
+          return { ...res.data, data: res.data.details };
         }
-
         return res.data;
-      })
-      .catch((error) => {
-        console.error("❌ [WORKSPACE API] Failed to get workspaces");
-        console.error("📥 [WORKSPACE API] Error:", error?.response?.data);
-        console.error("📥 [WORKSPACE API] Status:", error?.response?.status);
-        throw error;
       });
 
     return response;

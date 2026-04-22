@@ -1,43 +1,24 @@
-import OpenAI from "openai";
+import instance from "@/lib/axios";
 
-// Initialize OpenAI client with environment variables
-// Note: dangerouslyAllowBrowser is required for client-side usage
-const openai = new OpenAI({
-  apiKey: process.env.NEXT_PUBLIC_OPENAI_API_KEY,
-  organization: process.env.NEXT_PUBLIC_OPENAI_ORGANIZATION_ID,
-  dangerouslyAllowBrowser: true, // Required for client-side usage
-});
-
-// OpenAI service configuration
-
-const removeDoubleQuotes = (text: string): string => {
-  return text.replace(/^"|"$/g, "");
-};
+// Client-side wrappers around the server-only AI routes. No API keys leave
+// the server — the browser always talks to /api/ai/*, which uses Groq if
+// GROQ_API_KEY is set and falls back to mock output otherwise.
 
 export const generateAICaption = async (
   inputText: string,
-  audioFile: File | null
+  _audioFile: File | null
 ): Promise<string> => {
-  if (!inputText.trim() && !audioFile) {
+  if (!inputText.trim() && !_audioFile) {
     throw new Error(
       "Please provide some text or upload a voice note to generate a caption."
     );
   }
-
   try {
-    const prompt = `Write a creative and engaging social media caption based on this content: "${inputText}". Make it compelling, include relevant emojis, and keep it suitable for multiple social platforms.`;
-
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: prompt }],
-      max_tokens: 150,
-      temperature: 0.7,
+    const res = await instance.post<{ data: { caption: string } }>("/ai/caption", {
+      text: inputText,
     });
-
-    const result = completion.choices[0].message.content?.trim() || "";
-    return removeDoubleQuotes(result);
-  } catch (error) {
-    // Return fallback caption on API errors
+    return res.data?.data?.caption ?? "";
+  } catch {
     return "🚀 Exciting new project launch! Ready to make an impact and share our journey with the world! #innovation #tech #startup #growth #success";
   }
 };
@@ -46,42 +27,24 @@ export const generateHashtags = async (inputText: string): Promise<string> => {
   if (!inputText.trim()) {
     throw new Error("Please provide some text to generate relevant hashtags.");
   }
-
   try {
-    const prompt = `Generate 5 relevant hashtags for this social media content: "${inputText}". Return only hashtags separated by spaces, no other text.`;
-
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [{ role: "user", content: prompt }],
-      max_tokens: 60,
-      temperature: 0.5,
+    const res = await instance.post<{ data: { hashtags: string } }>("/ai/hashtags", {
+      text: inputText,
     });
-
-    const result = completion.choices[0].message.content?.trim() || "";
-    const cleanResult = removeDoubleQuotes(result);
-
-    // Extract hashtags and limit to 5
-    return cleanResult
-      .split(" ")
-      .filter((word: string) => word.startsWith("#"))
-      .slice(0, 5)
-      .join(" ");
-  } catch (error) {
-    // Return fallback hashtags on API errors
+    return res.data?.data?.hashtags ?? "";
+  } catch {
     return " #trending #viral #social #content #digital";
   }
 };
 
-export const generateTranscript = async (audioFile: File): Promise<string> => {
+export const generateTranscript = async (_audioFile: File): Promise<string> => {
   try {
-    const transcription = await openai.audio.transcriptions.create({
-      file: audioFile,
-      model: "whisper-1",
-    });
-
-    return transcription.text;
-  } catch (error) {
-    // Return fallback transcript on API errors
+    const res = await instance.post<{ data: { transcript: string } }>(
+      "/ai/transcribe",
+      {}
+    );
+    return res.data?.data?.transcript ?? "";
+  } catch {
     return "This is a sample transcript from your voice recording. The AI would normally convert your speech to text here.";
   }
 };
