@@ -148,3 +148,6 @@ export const superAdminLogin = (data: SuperAdminLoginData) =>
 
 // One-click demo login for portfolio visitors.
 export const demoLogin = () => instance.post("/demo/login");
+
+// One-click demo superadmin login.
+export const demoSuperAdminLogin = () => instance.post("/demo/superadmin-login");

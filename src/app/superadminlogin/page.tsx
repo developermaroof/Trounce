@@ -14,11 +14,14 @@ import {
 } from "@/components/ui/card";
 import Link from "next/link";
 import { MathCaptcha } from "@/components/auth/math-captcha";
-import { useSuperAdminLogin } from "@/services/auth.service";
+import {
+  useSuperAdminLogin,
+  useDemoSuperAdminLogin,
+} from "@/services/auth.service";
 import { captureBrowserInfo, canCaptureBrowserInfo } from "@/lib/browser-info";
 import { useAuthTokenStore } from "@/store/use-auth-token-store";
 import { useUserAuthStore } from "@/store/use-auth-user-store";
-import { Loader2 } from "lucide-react";
+import { Loader2, ShieldCheck } from "lucide-react";
 
 export default function SuperAdminLoginPage() {
   const router = useRouter();
@@ -33,6 +36,26 @@ export default function SuperAdminLoginPage() {
   const clearToken = useAuthTokenStore((state) => state.clearToken);
   const clearAuth = useUserAuthStore((state) => state.clearAuth);
   const loginMutation = useSuperAdminLogin();
+  const demoSuperLoginMutation = useDemoSuperAdminLogin();
+
+  const handleDemoSuperAdminLogin = async () => {
+    setError("");
+    try {
+      const response = await demoSuperLoginMutation.mutateAsync();
+      const token = response?.data?.userToken?.token;
+      const userId =
+        response?.data?.user?._id || response?.data?.userToken?.userId;
+      if (token && userId) {
+        setToken(token);
+        localStorage.setItem("superadmin_user_id", userId);
+        setTimeout(() => router.push("/superadmin/dashboard"), 100);
+      } else {
+        setError("Couldn't start demo superadmin session.");
+      }
+    } catch {
+      setError("Couldn't start demo superadmin session.");
+    }
+  };
 
   // Clear all authentication data when login page loads
   useEffect(() => {
@@ -246,6 +269,29 @@ export default function SuperAdminLoginPage() {
                 {loginMutation.isPending ? "Logging in..." : "Login"}
               </Button>
             </form>
+
+            <div className="after:border-border relative my-6 text-center text-sm after:absolute after:inset-0 after:top-1/2 after:-z-0 after:flex after:items-center after:border-t">
+              <span className="bg-card text-muted-foreground relative z-10 px-2">
+                Portfolio demo
+              </span>
+            </div>
+
+            <Button
+              type="button"
+              onClick={handleDemoSuperAdminLogin}
+              disabled={demoSuperLoginMutation.isPending}
+              variant="outline"
+              className="w-full"
+            >
+              <ShieldCheck className="h-4 w-4 mr-2" />
+              {demoSuperLoginMutation.isPending
+                ? "Loading demo…"
+                : "Explore as demo superadmin"}
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground text-center">
+              No password or captcha required — signs you in with a throwaway
+              demo account so you can try the admin features.
+            </p>
           </CardContent>
         </Card>
 

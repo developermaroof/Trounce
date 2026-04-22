@@ -99,7 +99,11 @@ export async function superAdminHandler(
       return Response.json({ error: "Invalid credentials" }, { status: 401 });
     }
     const jwt = signToken({ userId: String(user._id), email: user.email, type: "superadmin" });
-    return Response.json({ user: toUserObj(user), token: jwt });
+    // Frontend reads response.data.userToken.token and response.data.user._id.
+    return Response.json({
+      user: toUserObj(user),
+      userToken: { token: jwt, userId: String(user._id) },
+    });
   }
 
   // Routes that don't require auth (superadmin panel used without Bearer for some)
