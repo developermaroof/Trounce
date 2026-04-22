@@ -17,8 +17,14 @@ media library), a calendar, a settings area, and a full superadmin panel.
 
 https://<your-vercel-domain>.vercel.app
 
-Click **Explore as demo user** on the login screen to skip straight into the
-dashboard — no signup, no email required.
+Two zero-friction entry points for visitors:
+
+- **User dashboard** — on `/login`, click **Explore as demo user**. No signup,
+  no email required. A demo account with an agency and workspace is seeded on
+  first click.
+- **Superadmin panel** — on `/superadminlogin`, click **Explore as demo
+  superadmin**. No password, no captcha. You can also reach it from the
+  "Try superadmin" button in the demo-mode banner on the user dashboard.
 
 ## Tech stack
 
@@ -58,6 +64,7 @@ paid account or a real OAuth app is mocked. The UI flows are fully wired:
 | Email / magic link   | No mail service — the signup page surfaces a "Continue registration" button instead. |
 | AI caption / hashtags | Uses Groq's free tier when `GROQ_API_KEY` is set; falls back to deterministic mock output otherwise. |
 | Voice-to-text        | Placeholder message (Whisper isn't on the Groq free tier).                    |
+| Superadmin IP gate   | Bypassed when `NEXT_PUBLIC_SUPERADMIN_ALLOWED_IPS` is empty (this demo). In a real deployment, set that variable to restrict access. |
 
 A small "Demo mode" banner in the dashboard explains this to visitors.
 
