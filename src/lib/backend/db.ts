@@ -17,7 +17,10 @@ export async function connectDB(): Promise<typeof mongoose> {
     throw new Error("MONGODB_URI (or MONGO_URI) is not set");
   }
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI);
+    cached.promise = mongoose.connect(MONGODB_URI, {
+      // Fail in 8s instead of 30s, so a sleeping database shows an error quickly.
+      serverSelectionTimeoutMS: 8000,
+    });
   }
   try {
     cached.conn = await cached.promise;
