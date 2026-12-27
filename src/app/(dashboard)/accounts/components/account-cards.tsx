@@ -12,6 +12,18 @@ import { EllipsisVertical, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useDeleteWorkspaceAccount } from "@/services/workspace-social-media-platforms.service";
 
+import facebook from "@/assets/facebook.svg";
+import instagram from "@/assets/instagram.svg";
+import twitter from "@/assets/twitter.svg";
+import linkedin from "@/assets/linkedin.svg";
+
+const platformIcons: Record<string, string> = {
+  facebook,
+  instagram,
+  twitter,
+  linkedin,
+};
+
 type Profile = {
   id: string;
   imageUrl: string;
@@ -71,7 +83,17 @@ export default function AccountCards({ profiles }: { profiles: Profile[] }) {
                   className="rounded-full object-cover"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-full bg-muted" />
+                <div className="flex w-16 h-16 items-center justify-center rounded-full bg-background dark:bg-muted">
+                  {platformIcons[profile.platform] && (
+                    // Decorative: the platform name is written below.
+                    <Image
+                      src={platformIcons[profile.platform]}
+                      alt=""
+                      width={36}
+                      height={36}
+                    />
+                  )}
+                </div>
               )}
 
               <span className="text-sm text-muted-foreground">
