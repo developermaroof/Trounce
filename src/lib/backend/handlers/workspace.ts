@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { connectDB } from "../db";
-import { Workspace, WorkspaceUser, SocialAccount } from "../models";
+import { Member, Workspace, WorkspaceUser, SocialAccount } from "../models";
 import { getBearerToken, verifyToken } from "../auth";
 
 function toWorkspaceObj(w: { _id: unknown; name?: string; agencyId?: unknown; userId?: unknown; createdAt?: unknown; updatedAt?: unknown; __v?: number }) {
@@ -102,8 +102,12 @@ export async function workspaceHandler(
 
   // GET /workspace/getAllWorkspacesUser/:workspaceId
   if (method === "GET" && path[1] === "getAllWorkspacesUser" && path[2]) {
-    const count = await WorkspaceUser.countDocuments({ workspaceId: path[2] });
-    return Response.json({ length: count });
+    const [users, members] = await Promise.all([
+      WorkspaceUser.countDocuments({ workspaceId: path[2] }),
+      Member.countDocuments({ workspaceId: path[2] }),
+    ]);
+    // Invited members plus the owner, as on the Team page.
+    return Response.json({ length: Math.max(users, 1) + members });
   }
 
   // GET /workspace/getAllConnectedAccountOfWorkspace/:workspaceId

@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { connectDB } from "../db";
-import { Agency, AgencyImage, Workspace, WorkspaceUser, SocialAccount } from "../models";
+import { Agency, AgencyImage, Member, Workspace, WorkspaceUser, SocialAccount } from "../models";
 import { getBearerToken, verifyToken } from "../auth";
 
 function toAgencyObj(a: { _id: unknown; name?: string; userId?: unknown; isPaymentVerified?: boolean; isActive?: boolean; createdAt?: unknown; __v?: number }) {
@@ -112,8 +112,12 @@ export async function agencyHandler(
     const agencyId = path[2];
     const workspaces = await Workspace.find({ agencyId }).lean();
     const workspaceIds = workspaces.map((w) => w._id);
-    const count = await WorkspaceUser.countDocuments({ workspaceId: { $in: workspaceIds } });
-    return Response.json({ success: true, totalCount: count });
+    const [users, members] = await Promise.all([
+      WorkspaceUser.countDocuments({ workspaceId: { $in: workspaceIds } }),
+      Member.countDocuments({ workspaceId: { $in: workspaceIds } }),
+    ]);
+    // Invited members plus the owner, as on the Team page.
+    return Response.json({ success: true, totalCount: Math.max(users, 1) + members });
   }
 
   // GET /agency/getAllSocailConnectedAccountsOfAgency/:agencyId
