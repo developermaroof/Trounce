@@ -55,7 +55,8 @@ function Header() {
 
         <div className="flex items-center gap-2">
           {pathname === "/calendar" && (
-            <div className="flex items-center gap-2">
+            // Hidden on phones: the calendar page has its own month controls.
+            <div className="hidden md:flex items-center gap-2">
               <div className="bg-muted text-sm px-4 py-2 rounded-md">
                 {monthLabel}
               </div>

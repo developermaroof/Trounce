@@ -117,7 +117,7 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
       return (
         <div
           key={`empty-${cellIndex}`}
-          className="aspect-square border-r border-b border-border/50 last:border-r-0 bg-background"
+          className="min-h-20 sm:min-h-0 sm:aspect-square border-r border-b border-border/50 last:border-r-0 bg-background"
         />
       );
     }
@@ -130,12 +130,12 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
       <div
         key={`day-${day.date}`}
         className={cn(
-          "relative aspect-square border-r border-b border-border/50 last:border-r-0 cursor-pointer transition-all duration-200 group bg-background",
+          "relative min-h-20 sm:min-h-0 sm:aspect-square border-r border-b border-border/50 last:border-r-0 cursor-pointer transition-all duration-200 group bg-background",
           day.posts && day.posts.length > 0 ? "" : "hover:bg-muted/30"
         )}
         onClick={() => handleDateClick(day)}
       >
-        <div className="flex justify-between items-start p-2">
+        <div className="flex justify-between items-start p-1 sm:p-2">
           <span
             className={cn(
               "text-sm font-medium",
@@ -157,12 +157,12 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
 
         {/* Display posts for this day */}
         {day.posts && day.posts.length > 0 && (
-          <div className="px-2 pb-2 max-h-20 overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+          <div className="px-1 pb-1 sm:px-2 sm:pb-2 max-h-20 overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
             <div className="space-y-1">
               {day.posts.map((post, index) => (
                 <div
                   key={post._id}
-                  className="text-xs bg-primary/10 text-primary-foreground rounded px-1.5 py-0.5 truncate cursor-pointer hover:bg-primary/20 transition-colors"
+                  className="text-xs bg-primary/10 text-foreground rounded px-1 sm:px-1.5 py-0.5 truncate cursor-pointer hover:bg-primary/20 transition-colors"
                   title={post.caption}
                   onClick={(e) => handlePostClick(post as Post, e)}
                 >
@@ -263,9 +263,10 @@ const Calendar: React.FC<CalendarProps> = ({ onDateClick, onAddEvent }) => {
           {dayNames.map((dayName, index) => (
             <div
               key={`header-${index}`}
-              className="px-4 py-3 text-sm font-medium text-muted-foreground bg-muted/30 border-r border-border/50 last:border-r-0"
+              className="px-1 py-2 text-center text-xs sm:px-4 sm:py-3 sm:text-left sm:text-sm font-medium text-muted-foreground bg-muted/30 border-r border-border/50 last:border-r-0"
             >
-              {dayName}
+              <span className="sm:hidden">{dayName.slice(0, 3)}</span>
+              <span className="hidden sm:inline">{dayName}</span>
             </div>
           ))}
 
@@ -303,9 +304,9 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto p-3 sm:p-6 space-y-6">
       {/* Calendar Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-y-2">
         <div className="flex items-center space-x-4">
           <h1 className="text-3xl font-bold">Calendar</h1>
           <div className="flex items-center space-x-2">
