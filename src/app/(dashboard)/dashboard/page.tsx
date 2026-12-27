@@ -19,6 +19,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import Link from "next/link";
+import { PostsPerPlatformChart } from "@/components/dashboard/posts-per-platform-chart";
 import { useUserAuthStore } from "@/store/use-auth-user-store";
 import { useWorkspaceStore } from "@/store/use-workspace-store";
 import { useCreateSheetStore } from "@/app/(dashboard)/create/store/use-create-post-store";
@@ -139,7 +140,7 @@ export default function Home() {
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       {/* Header Section */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
             Agency Dashboard
@@ -290,32 +291,19 @@ export default function Home() {
       {/* Main Graph Section - Big Box */}
       <Card className="col-span-full">
         <CardHeader>
-          <CardTitle>Post Performance Overview</CardTitle>
+          <CardTitle>Posts per platform</CardTitle>
           <CardDescription>
-            Your post engagement and reach metrics over the last 30 days
+            Posts planned this month in {user?.workspaceName || "workspace"}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Placeholder for Chart - Replace with actual chart library when ready */}
-          <div className="h-[400px] flex items-center justify-center border border-dashed rounded-lg">
-            <div className="text-center">
-              <Activity className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">
-                Analytics Chart Coming Soon
-              </h3>
-              <p className="text-sm text-muted-foreground max-w-sm">
-                This area will display your post performance metrics, engagement
-                trends, and platform analytics. You can integrate libraries like
-                Recharts, Chart.js, or Victory for beautiful data visualization.
-              </p>
-            </div>
-          </div>
+          <PostsPerPlatformChart workspaceId={workspaceId} />
         </CardContent>
       </Card>
 
       {/* Quick Actions Banner */}
       <Card className="bg-primary text-primary-foreground">
-        <CardContent className="flex items-center justify-between p-6">
+        <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-lg font-semibold mb-1">
               Ready to grow your agency?
@@ -324,7 +312,7 @@ export default function Home() {
               Add more workspaces, invite team members, or create your next post
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="secondary"
               size="sm"
