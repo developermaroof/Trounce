@@ -237,6 +237,11 @@ export function LoginForm({
             ? "Loading demo…"
             : "Explore as demo user"}
         </button>
+        {demoLoginMutation.isError && (
+          <p role="alert" className="-mt-3 text-center text-sm text-destructive">
+            The demo is waking up. Please try again in a minute.
+          </p>
+        )}
 
         {/* BOTTOM AREA */}
         <div className="after:border-border relative text-center text-sm my-4 after:absolute after:inset-0 after:top-1/2 after:-z-0 after:flex after:items-center after:border-t">
