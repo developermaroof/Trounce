@@ -80,12 +80,16 @@ export async function workspaceHandler(
   // GET /workspace/getworkspaceaccounts/:workspaceId
   if (method === "GET" && path[1] === "getworkspaceaccounts" && path[2]) {
     const accounts = await SocialAccount.find({ workspaceId: path[2] }).lean();
-    return Response.json(accounts.map((a) => ({
-      _id: a._id,
-      platform: a.platform,
-      username: a.username,
-      accountId: a.accountId,
-    })));
+    return Response.json({
+      success: true,
+      data: accounts.map((a) => ({
+        id: String(a._id),
+        name: a.username,
+        platform: a.platform,
+        username: a.username,
+        accountId: a.accountId,
+      })),
+    });
   }
 
   // POST /workspace/deleteworkspaceaccount

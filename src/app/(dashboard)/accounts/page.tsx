@@ -19,12 +19,12 @@ const Accounts = () => {
 
   if (isLoading) return <p>Loading accounts...</p>;
   if (error) return <p>Error loading accounts.</p>;
-  if (!profiles || profiles.length === 0)
+  if (!profiles?.data?.length)
     return <p>No accounts connected to this workspace.</p>;
 
   return (
     <>
-      <AccountCards profiles={profiles?.data} />
+      <AccountCards profiles={profiles.data} />
     </>
   );
 };
