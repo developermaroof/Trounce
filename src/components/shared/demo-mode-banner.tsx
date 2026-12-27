@@ -13,7 +13,7 @@ export default function DemoModeBanner() {
       <Info className="mt-0.5 h-4 w-4 flex-shrink-0" />
       <p className="flex-1 min-w-[200px]">
         <span className="font-medium">Demo mode.</span> Payments, social OAuth,
-        and email are mocked. The UI is fully interactive — create posts,
+        and email are mocked. The UI is fully interactive. Create posts,
         workspaces, and accounts freely.
       </p>
       <Link
