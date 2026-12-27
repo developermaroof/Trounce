@@ -35,18 +35,18 @@ const MEMBERS = [
 
 // In calendar order: the first post lands on day 1, the last on the final day.
 const POSTS = [
-  { platform: "instagram", approvalStatus: "approved", labels: "launch, menu", caption: "New month, new menu. Come in and try our maple oat latte. ☕" },
-  { platform: "linkedin", approvalStatus: "approved", labels: "hiring", caption: "We are hiring a junior designer at Brightfern Studio. Send us your portfolio." },
-  { platform: "facebook", approvalStatus: "rejected", labels: "event", caption: "Live acoustic night this Friday at Maplenook Cafe. Doors open at 7 pm." },
+  { platform: "instagram", approvalStatus: "approved", labels: "launch, menu", caption: "New month, new menu. Swipe to see our maple oat latte. ☕ #coffeetime" },
+  { platform: "linkedin", approvalStatus: "approved", labels: "hiring", caption: "We are hiring a junior designer at Brightfern Studio. You will work with a small team on real client projects. Send us your portfolio." },
+  { platform: "facebook", approvalStatus: "rejected", labels: "event", caption: "Live acoustic night this Friday at Maplenook Cafe. Doors open at 7 pm. Tag a friend you would bring!" },
+  { platform: "instagram", approvalStatus: "approved", labels: "behind the scenes", caption: "A quiet morning in the kitchen. Fresh cinnamon rolls at 8 am. 🥐 #bakery" },
+  { platform: "facebook", approvalStatus: "approved", labels: "offer", caption: "Bring a friend this week and get two coffees for the price of one. See you at the cafe!" },
+  { platform: "instagram", approvalStatus: "pending", labels: "product", caption: "Our new ceramic mugs are here. Which color is yours? 💜 #handmade" },
+  { platform: "linkedin", approvalStatus: "pending", labels: "case study", caption: "How we rebuilt a small shop's website in two weeks, and three lessons we learned about scope, content and testing." },
+  { platform: "facebook", approvalStatus: "approved", labels: "opening hours", caption: "We are opening one hour earlier on weekends. Come in from 7 am for breakfast." },
+  { platform: "instagram", approvalStatus: "pending", labels: "community", caption: "Thank you to everyone who joined our latte art class. Save this post for the next date. 🎨 #latteart" },
+  { platform: "facebook", approvalStatus: "rejected", labels: "survey", caption: "Which cake should we bring back? Carrot, lemon or walnut? Tell us in the comments." },
   { platform: "twitter", approvalStatus: "approved", labels: "tips", caption: "Design tip: if everything is bold, nothing is bold." },
-  { platform: "instagram", approvalStatus: "pending", labels: "behind the scenes", caption: "A quiet morning in the kitchen. Fresh cinnamon rolls are ready at 8 am." },
-  { platform: "facebook", approvalStatus: "approved", labels: "offer", caption: "Bring a friend this week and get two coffees for the price of one." },
-  { platform: "linkedin", approvalStatus: "pending", labels: "case study", caption: "How we rebuilt a small shop's website in two weeks. Three lessons we learned." },
-  { platform: "twitter", approvalStatus: "approved", labels: "question", caption: "Light mode or dark mode? Tell us why." },
-  { platform: "instagram", approvalStatus: "pending", labels: "community", caption: "Thank you to everyone who joined our latte art class. Photos coming soon!" },
-  { platform: "facebook", approvalStatus: "rejected", labels: "survey", caption: "Which cake should we bring back? Carrot, lemon or walnut?" },
-  { platform: "linkedin", approvalStatus: "approved", labels: "team", caption: "Meet the Brightfern team: small studio, big coffee budget." },
-  { platform: "twitter", approvalStatus: "pending", labels: "recap", caption: "That's a wrap for this month. Thanks for following along!" },
+  { platform: "instagram", approvalStatus: "pending", labels: "recap", caption: "That's a wrap for this month. Double tap for your favorite moment. ✨ #monthlyrecap" },
 ];
 
 type Id = mongoose.Types.ObjectId;
