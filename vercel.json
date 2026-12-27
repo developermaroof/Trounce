@@ -10,6 +10,12 @@
       "maxDuration": 30
     }
   },
+  "crons": [
+    {
+      "path": "/api/demo/reset",
+      "schedule": "5 0 * * *"
+    }
+  ],
   "env": {
     "NODE_ENV": "production"
   }

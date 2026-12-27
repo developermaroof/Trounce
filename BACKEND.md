@@ -20,6 +20,7 @@ Add these to **Vercel** (Project → Settings → Environment Variables) and to
 
 | Variable                              | Description                                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `CRON_SECRET`                         | Protects the daily demo reset. When unset, `/api/demo/reset` refuses every request.                          |
 | `GROQ_API_KEY` / `GROQ_MODEL`         | Free AI provider for caption/hashtag generation. When unset, `/api/ai/*` falls back to deterministic mocks.  |
 | `NEXT_PUBLIC_SUPERADMIN_ALLOWED_IPS`  | Comma-separated IPs allowed to access the superadmin panel. When empty, all visitors are allowed (demo).    |
 | `NEXT_PUBLIC_APP_URL` / `VERCEL_URL`  | Used by social OAuth redirect placeholders. Vercel sets `VERCEL_URL` automatically.                          |
@@ -33,7 +34,13 @@ origin, so there is nothing to configure.
 Portfolio visitors can enter the dashboard in one click via the **Explore as
 demo user** button on `/login`. The first click calls `POST /api/demo/login`,
 which creates a `demo@trounce.dev` user + agency + workspace on demand and
-returns a signed JWT. Safe to call repeatedly — it's idempotent.
+returns a signed JWT. Safe to call repeatedly — it's idempotent. An empty demo
+workspace is filled with sample accounts, posts and team members
+(`src/lib/backend/demo-data.ts`).
+
+A Vercel cron calls `GET /api/demo/reset` once a day with
+`Authorization: Bearer <CRON_SECRET>`. It deletes only the demo agency's own data
+and seeds it again, with post dates in the current month.
 
 ## API structure
 
@@ -41,7 +48,7 @@ All backend routes live under **`/api/...`** and are handled by the catch-all
 route `src/app/api/[...path]/route.ts`, which forwards to handlers in
 `src/lib/backend/`:
 
-- **Demo:** `demo/login` (idempotent seed + token issue)
+- **Demo:** `demo/login` (idempotent seed + token issue), `demo/reset` (daily cron)
 - **AI:** `ai/caption`, `ai/hashtags`, `ai/transcribe` (Groq → mock fallback)
 - **Users & auth:** `users`, `tempuser` (sign up, login, JWT)
 - **Agency:** `agency` (get agency, upload image, workspace/user counts)
